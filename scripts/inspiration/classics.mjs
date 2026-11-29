@@ -1777,8 +1777,9 @@ export const CLASSICS = [
     vehicle: 'Motorcycle, 5–7 days',
     kind: 'moto',
     color: '#4d7c0f',
-    summary: '469 miles of the slow, beautiful Blue Ridge Parkway along the crest of the Appalachians from Virginia to the Great Smokies, then the Tail of the Dragon at Deals Gap: 318 curves in 11 miles. The Cherohala Skyway nearby is the locals\' favourite. Mind the 15 mph corners.',
+    summary: '469 miles of the slow, beautiful Blue Ridge Parkway along the crest of the Appalachians from Virginia to the Great Smokies, then the Tail of the Dragon at Deals Gap: 318 curves in 11 miles. The Cherohala Skyway nearby is the locals\' favourite. Mind the 15 mph corners. Hurricane Helene closed much of the Parkway in 2024; by 2026, 458 of its 469 miles had reopened, and the last stretch between Little Switzerland and Mount Mitchell was due to reopen by the end of 2026.',
     sources: [
+      REPORT('NPS: Little Switzerland to Mount Mitchell repairs', 'https://www.nps.gov/blri/learn/news/ongoing-work-to-reopen-the-blue-ridge-parkway-between-mount-mitchell-and-little-switzerland-expected-to-be-complete-by-late-2026.htm'),
       REPORT('Rider Magazine: a father-and-son journey on the Blue Ridge Parkway', 'https://ridermagazine.com/healing-ride-a-father-and-son-journey-on-the-blue-ridge-parkway-and-beyond/'),
       REPORT('Riders Share: Tail of the Dragon, a guide to 318 curves', 'https://www.riders-share.com/blog/article/tail-of-the-dragon'),
     ],
@@ -1802,8 +1803,9 @@ export const CLASSICS = [
     vehicle: 'Adventure motorcycle, 4–6 days return',
     kind: 'moto',
     color: '#475569',
-    summary: 'The 414-mile road built to supply the Alaska pipeline, from the boreal forest across the Arctic Circle and the Brooks Range by Atigun Pass to the oil fields on the Arctic Ocean. Gravel, calcium-chloride mud, trucks and almost no services: 245 miles with no fuel between Coldfoot and Deadhorse.',
+    summary: 'The 414-mile road built to supply the Alaska pipeline, from the boreal forest across the Arctic Circle and the Brooks Range by Atigun Pass to the oil fields on the Arctic Ocean. Gravel, calcium-chloride mud, trucks and almost no services: 245 miles with no fuel between Coldfoot and Deadhorse. A June 2025 flood washed out the road near milepost 315 and closed it for days; permanent repairs went out to tender in 2026, so expect works.',
     sources: [
+      REPORT('Alaska Beacon: flooding washes out the Dalton Highway (2025)', 'https://alaskabeacon.com/briefs/flooding-washes-out-dalton-highway-main-overland-link-to-prudhoe-bay-oil-fields/'),
       REPORT('Ray Jardine: 2025 Moto Alaska (July 2025)', 'https://www.rayjardine.com/adventures/2025-07-Moto-Alaska/index.php'),
       REPORT('Freewheelings: how to survive the Dalton Highway by motorcycle', 'https://www.freewheelings.com/how-to-survive-the-dalton-highway-haul-road-by-motorcycle/'),
     ],
@@ -1852,8 +1854,9 @@ export const CLASSICS = [
     vehicle: 'Car or 4x4 (or motorcycle), 7–10 days',
     kind: 'car',
     color: '#0f766e',
-    summary: 'The "eighth wonder of the world": a highway cut through the Karakoram from Islamabad past the Indus gorges, Nanga Parbat and Rakaposhi to the apricot orchards of Hunza, the Passu Cones and the Khunjerab Pass at about 4,700 m. Landslides happen; mountain welcome is famous.',
+    summary: 'The "eighth wonder of the world": a highway cut through the Karakoram from Islamabad past the Indus gorges, Nanga Parbat and Rakaposhi to the apricot orchards of Hunza, the Passu Cones and the Khunjerab Pass at about 4,700 m. Landslides happen; mountain welcome is famous. In 2026 rain and mudflows closed the KKH several times in Diamer, between Chilas and Tatta Pani.',
     sources: [
+      REPORT('ProPakistani: landslides block the KKH at multiple points (May 2026)', 'https://propakistani.pk/2026/05/20/landslides-block-karakoram-highway-for-all-traffic-at-multiple-points/'),
       REPORT('Tribune: my road trip to Khunjerab and Skardu via the KKH', 'https://tribune.com.pk/article/68892/my-road-trip-to-khunjerab-and-skardu-via-the-engineering-marvel-that-is-the-karakoram-highway'),
       REPORT('South China Morning Post: the KKH\'s ups and downs', 'https://amp.scmp.com/magazines/post-magazine/travel/article/3254603/pakistans-karakoram-highway-ups-and-downs-taking-8th-wonder-world-stunning-views-welcoming-people'),
     ],
@@ -1904,8 +1907,9 @@ export const CLASSICS = [
     vehicle: 'On foot, 12–16 days, refuges (no wild camping)',
     kind: 'walk',
     color: '#9a3412',
-    summary: 'About 180 km and 12,000 m of climbing along Corsica\'s granite spine from Calenzana to Conca: scrambles with chains, high ridges above the sea, mountain lakes and shepherds\' huts selling cheese. The steep, alpine north ends at Vizzavona, with a train out; the gentler south runs through beech forests.',
+    summary: 'About 180 km and 12,000 m of climbing along Corsica\'s granite spine from Calenzana to Conca: scrambles with chains, high ridges above the sea, mountain lakes and shepherds\' huts selling cheese. The steep, alpine north ends at Vizzavona, with a train out; the gentler south runs through beech forests. Refuges are staffed from mid-May to early October (2026: 16 May–4 October), and booking through the park is required, bivouac included.',
     sources: [
+      REPORT('FFRandonnée: GR 20 bookings open for 2026', 'https://www.ffrandonnee.fr/s-informer/actualites/gr-20-ouverture-des-reservations-pour-la-saison-2026'),
       REPORT('Bookatrekking: GR20 stages, difficulty and refuges', 'https://bookatrekking.com/en/blog/gr20-corsica/'),
       REPORT('Much Better Adventures: GR20 guide in 15 stages', 'https://muchbetteradventures.com/magazine/gr20-corsica-guide-15-stages'),
     ],
