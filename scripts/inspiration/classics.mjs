@@ -1987,8 +1987,9 @@ export const CLASSICS = [
     vehicle: 'On foot, 5–7 days, shelters (permit needed)',
     kind: 'walk',
     color: '#15803d',
-    summary: 'About 70 miles of the Appalachian Trail along the crest of Great Smoky Mountains National Park, from Fontana Dam over Clingmans Dome (Kuwohi), the trail\'s highest point at 6,643 ft, to Davenport Gap. Misty ridges, bald meadows, black bears and shelters. Hurricane damage closed the trail north of Davenport Gap in 2025: check the ATC.',
+    summary: 'About 70 miles of the Appalachian Trail along the crest of Great Smoky Mountains National Park, from Fontana Dam over Clingmans Dome (Kuwohi), the trail\'s highest point at 6,643 ft, to Davenport Gap. Misty ridges, bald meadows, black bears and shelters. Hurricane damage closed the trail north of Davenport Gap in 2025: check the ATC. Since 30 April 2026, the park\'s backcountry permits, which you need for the shelters, are booked on Recreation.gov.',
     sources: [
+      REPORT('ATC: Great Smoky Mountains backcountry permit change', 'https://appalachiantrail.org/trail-updates/great-smoky-mtns-np-backcountry-permit-change/'),
       REPORT('ATC: Davenport Gap and I-40 area damage (2025 updates)', 'https://appalachiantrail.org/trail-updates/davenport-gap-i-40-area-damage/'),
       REPORT('Friends of the Smokies: ridgerunners on the A.T., 2025', 'https://friendsofthesmokies.org/blog/ridgerunners-on-appalachian-trail-gsmnp-2025/'),
     ],
@@ -2011,8 +2012,9 @@ export const CLASSICS = [
     vehicle: 'Any bike, 6–9 days',
     kind: 'bike',
     color: '#0891b2',
-    summary: 'From Bordeaux\'s wine country to the coast at Lacanau, then south on traffic-free paths through the pine forests of the Landes behind the surf beaches, past the Dune du Pilat, to Biarritz, Saint-Jean-de-Luz and over the border to San Sebastián. Flat, well signed, and EuroVelo-certified since 2024.',
+    summary: 'From Bordeaux\'s wine country to the coast at Lacanau, then south on traffic-free paths through the pine forests of the Landes behind the surf beaches, past the Dune du Pilat, to Biarritz, Saint-Jean-de-Luz and over the border to San Sebastián. Flat, well signed, and EuroVelo-certified since 2024. A forest fire in July 2026 closed the route between Lacanau and Arès for a while; in the fire season, check before you ride.',
     sources: [
+      REPORT('AF3V: fire closes La Vélodyssée between Lacanau and Arès (July 2026)', 'https://af3v.org/?p=26536'),
       REPORT('La Vélodyssée: 2025 press kit', 'https://www.lavelodyssee.com/sites/velodyssee/files/inline-files/DP-2025-la-velodyssee.pdf'),
       REPORT('Tourisme Landes: La Vélodyssée in the Landes', 'https://www.tourismelandes.com/?p=78151'),
     ],
