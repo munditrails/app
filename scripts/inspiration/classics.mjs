@@ -2113,8 +2113,9 @@ export const CLASSICS = [
     vehicle: 'Mountain bike, 5–7 days',
     kind: 'bike',
     color: '#4338ca',
-    summary: 'The classic Alpencross from the Zugspitze to the palms of Lake Garda: about 350 km and 6–7,000 m of climbing on forest roads and trails through Tyrol, over the Reschen pass, down the Val Venosta\'s apple orchards, past Merano and the Dolomites\' edge to Riva. Hotels and a shuttle back.',
+    summary: 'The classic Alpencross from the Zugspitze to the palms of Lake Garda: about 350 km and 6–7,000 m of climbing on forest roads and trails through Tyrol, over the Reschen pass, down the Val Venosta\'s apple orchards, past Merano and the Dolomites\' edge to Riva. Hotels and a shuttle back. In 2026 the Reschen pass road had works and closures for resurfacing, and the Val Venosta railway was replaced by buses that take no bikes; a bike shuttle ran from Merano to Malles instead.',
     sources: [
+      REPORT('South Tyrol: railway restrictions and BikeLiner shuttle (2026)', 'https://www.suedtirol.info/en/en/information/mobility/traffic-restrictions/traffic-restrictions-railway'),
       REPORT('Bergwelten: from Garmisch to Lake Garda on two routes', 'https://www.bergwelten.com/a/von-garmisch-an-den-gardasee-im-twin-konzept-auf-zwei-verschiedenen-routen-an-den-lago'),
       REPORT('Outdoor Magazin: Alpencross by bike from Garmisch to Riva', 'https://www.outdoor-magazin.com/service/touren-planung/alpencross-mit-dem-fahrrad-von-garmisch-nach-riva.794077.3.htm'),
     ],
@@ -2138,8 +2139,9 @@ export const CLASSICS = [
     vehicle: 'Gravel or touring bike, 3–4 weeks',
     kind: 'bike',
     color: '#0e7490',
-    summary: 'A slice of the 2024 Trans Dinarica cycling route across eight countries: from Ljubljana through Slovenia\'s karst and Croatia\'s Plitvice lakes, the Bosnian highlands, Sarajevo and Mostar\'s bridge, to the fjord-like Bay of Kotor. Gravel, quiet asphalt, no signposts yet: use the official route data.',
+    summary: 'A slice of the 2024 Trans Dinarica cycling route across eight countries: from Ljubljana through Slovenia\'s karst and Croatia\'s Plitvice lakes, the Bosnian highlands, Sarajevo and Mostar\'s bridge, to the fjord-like Bay of Kotor. Gravel, quiet asphalt, no signposts yet: use the official route data. Since 2026, connecting routes link it to the Alpe Adria cycle route from Austria and Italy.',
     sources: [
+      REPORT('Interreg: Alpe Adria – Trans Dinarica connection map', 'https://interreg-danube.eu/projects/transdinarica2/news/alpe-adria-trans-dinarica-trace-map'),
       REPORT('Epic Road Rides: Trans Dinarica in Slovenia (July 2025)', 'https://epicroadrides.com/cycling-blog/trans-dinarica-bike-touring-in-slovenia/'),
       REPORT('Rouleur: making a 3,364 km route across eight countries', 'https://rouleur.cc/blogs/rouleur-explore/what-goes-into-making-a-3-364km-cycle-route-across-eight-countries'),
     ],
@@ -2164,8 +2166,9 @@ export const CLASSICS = [
     vehicle: 'Any bike (rental), 1–2 days',
     kind: 'bike',
     color: '#0284c7',
-    summary: 'About 70 km over the Seto Inland Sea on bridges linking six islands between Onomichi in Hiroshima and Imabari in Shikoku: a blue line painted on the road, citrus groves, temples, salt-making and a dedicated cycle lane on every bridge. Rent a bike at one end, drop it at the other.',
+    summary: 'About 70 km over the Seto Inland Sea on bridges linking six islands between Onomichi in Hiroshima and Imabari in Shikoku: a blue line painted on the road, citrus groves, temples, salt-making and a dedicated cycle lane on every bridge. Rent a bike at one end, drop it at the other. Bikes cross the bridges toll-free until at least 31 March 2028.',
     sources: [
+      REPORT('Hiroshima Prefecture: Shimanami cycling free', 'https://www.pref.hiroshima.lg.jp/soshiki/97/shimanamikaido-cyclingfree2024.html'),
       REPORT('Cycling Mum Japan: Shimanami Kaido (October 2025)', 'https://cyclingmumjapan.blogspot.com/2025/10/shimanami-kaido.html'),
       REPORT('i-tan: cycling islands, Shimanami Kaido (March 2025)', 'https://i-tan.blogspot.com/2025/04/cycling-islands.html'),
     ],
