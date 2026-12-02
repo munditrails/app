@@ -396,6 +396,8 @@ export const PT: Record<string, string> = {
   "Weather isn't available for this day.": 'O tempo não está disponível para este dia.',
   'Rain {pct}%': 'Chuva {pct}%',
   'Slope': 'Declive',
+  'Area: essential travel only (UK advice)': 'Zona: só viagens essenciais (aviso do Reino Unido)',
+  'Area: avoid all travel (UK advice)': 'Zona: evitar qualquer viagem (aviso do Reino Unido)',
   'Unlimited saved trips and documents': 'Viagens e documentos guardados sem limite',
   '20 documents per trip': '20 documentos por viagem',
   'Log in (free) to add more documents to this trip.': 'Inicie sessão (grátis) para adicionar mais documentos a esta viagem.',

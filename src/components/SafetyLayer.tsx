@@ -179,23 +179,24 @@ export const SafetyLayer: React.FC<{ map: maplibregl.Map | null; ready: boolean;
     };
     // Drawn as map layers (not HTML markers) so the globe hides the pins on its far side.
     const point = (at: [number, number], props: Record<string, unknown>) => ({ type: 'Feature' as const, properties: props, geometry: { type: 'Point' as const, coordinates: [at[1], at[0]] } });
-    // Countries only when there is something to say and nothing more precise; the most important pins on top.
+    // Countries (numbered: the advice level) when there is something to say; the areas named in the UK advice as small,
+    // lighter dots under them, so a dot without a number never looks like a country marker. Most important on top.
     const r = [0, 6, 8, 9, 10];
     const fc = {
       type: 'FeatureCollection' as const,
       features: [
-        ...data.countries.map((c, i) => ({ c, i })).filter(({ c }) => (c.level >= 2 || c.recent) && !c.areas)
-          .map(({ c, i }) => point(c.at, { kind: 'country', i, z: c.level, label: String(c.level), color: LEVEL_COLORS[c.level], r: r[c.level], stroke: c.recent ? RECENT : '#ffffff', sw: c.recent ? 3 : 2 })),
-        ...data.areas.map((a, i) => point(a.at, { kind: 'area', i, z: a.level + 0.5, label: '', color: LEVEL_COLORS[a.level], r: 7, stroke: '#ffffff', sw: 2.5 })),
-        ...data.incidents.map((e, i) => point(e.at, { kind: 'incident', i, z: 5, label: String(e.sources), color: INCIDENT, r: Math.min(12, 6 + Math.sqrt(e.sources)), stroke: '#ffffff', sw: 2 })),
-        ...data.events.map((e, i) => point(e.at, { kind: 'event', i, z: 6, label: '!', color: HAZARD, r: e.level === 'Red' ? 10 : 8, stroke: e.level === 'Red' ? '#fecaca' : '#ffffff', sw: 2 })),
+        ...data.countries.map((c, i) => ({ c, i })).filter(({ c }) => c.level >= 2 || c.recent)
+          .map(({ c, i }) => point(c.at, { kind: 'country', i, z: c.level + 1, label: String(c.level), color: LEVEL_COLORS[c.level], r: r[c.level], stroke: c.recent ? RECENT : '#ffffff', sw: c.recent ? 3 : 2, op: 1 })),
+        ...data.areas.map((a, i) => point(a.at, { kind: 'area', i, z: a.level - 3, label: '', color: LEVEL_COLORS[a.level], r: 4.5, stroke: '#ffffff', sw: 1, op: 0.8 })),
+        ...data.incidents.map((e, i) => point(e.at, { kind: 'incident', i, z: 6, label: String(e.sources), color: INCIDENT, r: Math.min(12, 6 + Math.sqrt(e.sources)), stroke: '#ffffff', sw: 2, op: 1 })),
+        ...data.events.map((e, i) => point(e.at, { kind: 'event', i, z: 7, label: '!', color: HAZARD, r: e.level === 'Red' ? 10 : 8, stroke: e.level === 'Red' ? '#fecaca' : '#ffffff', sw: 2, op: 1 })),
       ],
     };
     if (map.getSource('safety')) (map.getSource('safety') as maplibregl.GeoJSONSource).setData(fc);
     else {
       map.addSource('safety', { type: 'geojson', data: fc });
       map.addLayer({ id: 'safety-dot', type: 'circle', source: 'safety', layout: { 'circle-sort-key': ['get', 'z'] }, paint: {
-        'circle-radius': ['get', 'r'], 'circle-color': ['get', 'color'], 'circle-stroke-color': ['get', 'stroke'], 'circle-stroke-width': ['get', 'sw'], 'circle-pitch-alignment': 'viewport' } });
+        'circle-radius': ['get', 'r'], 'circle-color': ['get', 'color'], 'circle-opacity': ['get', 'op'], 'circle-stroke-color': ['get', 'stroke'], 'circle-stroke-width': ['get', 'sw'], 'circle-stroke-opacity': ['get', 'op'], 'circle-pitch-alignment': 'viewport' } });
       map.addLayer({ id: 'safety-label', type: 'symbol', source: 'safety', layout: {
         'text-field': ['get', 'label'], 'text-font': ['Noto Sans Bold'], 'text-size': 11, 'text-allow-overlap': true, 'text-ignore-placement': true },
         paint: { 'text-color': '#ffffff' } });
@@ -242,7 +243,8 @@ export const SafetyLayer: React.FC<{ map: maplibregl.Map | null; ready: boolean;
             <p key={l} className="flex items-center gap-1.5"><span className="flex h-3 w-3 items-center justify-center rounded-full text-[8px] font-extrabold text-white" style={{ background: LEVEL_COLORS[l] }}>{l}</span>{t(LEVEL_WORDS[l])}</p>
           ))}
           <p className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full border-2" style={{ background: LEVEL_COLORS[3], borderColor: RECENT }} />{t('Dark ring: advice changed in the last 2 weeks')}</p>
-          <p className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full border-2 border-white shadow" style={{ background: LEVEL_COLORS[4] }} />{t('Area to avoid (from the UK advice)')}</p>
+          <p className="flex items-center gap-1.5"><span className="mx-0.5 h-2 w-2 rounded-full opacity-80" style={{ background: LEVEL_COLORS[4] }} />{t('Area: avoid all travel (UK advice)')}</p>
+          <p className="flex items-center gap-1.5"><span className="mx-0.5 h-2 w-2 rounded-full opacity-80" style={{ background: LEVEL_COLORS[3] }} />{t('Area: essential travel only (UK advice)')}</p>
           <p className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full" style={{ background: INCIDENT }} />{t('Incidents in the news, last 24 h')}{data ? ` (${data.incidents.length})` : ''}</p>
           <p className="flex items-center gap-1.5"><span className="flex h-3 w-3 items-center justify-center rounded-full text-[8px] font-extrabold text-white" style={{ background: HAZARD }}>!</span>{t('Natural hazard (GDACS)')}{data ? ` (${data.events.length})` : ''}</p>
           {stale && <p className="mt-1 flex items-center gap-1 text-amber-700"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-500" />{t('Getting the latest news…')}</p>}
@@ -284,8 +286,8 @@ export const SafetyPanel: React.FC<{ map: maplibregl.Map | null; onClose: () => 
     const list: Item[] = [
       ...data.events.map((e, i) => ({ kind: 'event', i, at: e.at, date: when(e.to || e.from), color: HAZARD, label: t(e.kind), title: e.name, place: '', text: t(e.level === 'Red' ? 'Red alert' : 'Orange alert') })),
       ...data.incidents.map((e, i) => ({ kind: 'incident', i, at: e.at, date: when(e.last), color: INCIDENT, label: t(e.kind), title: `${e.place}, ${e.country}`, place: '', text: t('{n} news reports in the last 24 hours.', { n: e.sources }) })),
-      ...data.areas.map((a, i) => ({ kind: 'area', i, at: a.at, date: when(a.updated), color: LEVEL_COLORS[a.level], label: t('Area to avoid (from the UK advice)'), title: a.name, place: a.country, text: a.note })),
-      ...data.countries.map((c, i) => ({ c, i })).filter(({ c }) => (c.level >= 2 || c.recent) && !c.areas).map(({ c, i }) => ({
+      ...data.areas.map((a, i) => ({ kind: 'area', i, at: a.at, date: when(a.updated), color: LEVEL_COLORS[a.level], label: t(a.level === 4 ? 'Area: avoid all travel (UK advice)' : 'Area: essential travel only (UK advice)'), title: a.name, place: a.country, text: a.note })),
+      ...data.countries.map((c, i) => ({ c, i })).filter(({ c }) => c.level >= 2 || c.recent).map(({ c, i }) => ({
         kind: 'country', i, at: c.at, date: when(c.reports[0]?.updated || ''), color: LEVEL_COLORS[c.level], label: t(LEVEL_WORDS[c.level]),
         title: c.name, place: '', text: c.reports.find(r => r.latest)?.latest || c.reports[0]?.headline || '',
       })),
