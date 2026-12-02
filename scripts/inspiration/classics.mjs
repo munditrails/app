@@ -2245,8 +2245,9 @@ export const CLASSICS = [
     vehicle: 'Hybrid, gravel or touring bike, 5–7 days',
     kind: 'bike',
     color: '#334155',
-    summary: 'About 335 miles without cars: the Great Allegheny Passage rail trail over the Eastern Continental Divide to Cumberland, then the old C&O canal towpath down the Potomac past lock houses, Paw Paw tunnel and Harpers Ferry to Georgetown. Smooth on the GAP, rougher and muddier on the towpath.',
+    summary: 'About 335 miles without cars: the Great Allegheny Passage rail trail over the Eastern Continental Divide to Cumberland, then the old C&O canal towpath down the Potomac past lock houses, Paw Paw tunnel and Harpers Ferry to Georgetown. Smooth on the GAP, rougher and muddier on the towpath. The footbridge from Harpers Ferry to the towpath was closed in late 2026, with a small free shuttle from the visitor centre to Lock 34 instead; the towpath itself stays open.',
     sources: [
+      REPORT('ATC: Harpers Ferry footbridge closure', 'https://appalachiantrail.org/trail-updates/harpers-ferry-footbridge-closure/'),
       REPORT('Softwhere: GAP and C&O trip logistics and gear (October 2025)', 'https://blog.softwhere.org/2025/10/05/gap-co-trip-logistics-gear'),
       REPORT('NPS: bike the C&O Canal towpath', 'https://www.nps.gov/thingstodo/bike-the-c-o-canal-towpath.htm'),
     ],
@@ -2321,8 +2322,9 @@ export const CLASSICS = [
     vehicle: 'Motorcycle, 8–12 days',
     kind: 'moto',
     color: '#15803d',
-    summary: 'A loop over the Southern Alps\' three great passes: Arthur\'s Pass to the wild West Coast, the pancake rocks of Punakaiki, rainforest and glaciers at Franz Josef and Fox, the Haast Pass to the lakes, Queenstown and the road to Milford Sound, and back past Aoraki/Mount Cook. Rain and floods can close the coast road.',
+    summary: 'A loop over the Southern Alps\' three great passes: Arthur\'s Pass to the wild West Coast, the pancake rocks of Punakaiki, rainforest and glaciers at Franz Josef and Fox, the Haast Pass to the lakes, Queenstown and the road to Milford Sound, and back past Aoraki/Mount Cook. Rain and floods can close the coast road. In 2026 slips and floods closed the Haast Pass (SH6) several times, and the Milford road shuts in winter when the avalanche risk is high; check NZTA Journeys.',
     sources: [
+      REPORT('NZTA: moving slip closes SH6 between Haast and Makarora', 'https://nzta.govt.nz/media-releases/moving-slip-closes-sh6-between-haast-and-makarora-surface-flooding-haast-to-hokitika-avalanche-risk-keeps-te-anau-to-milford-sound-highway-closed/'),
       REPORT('2025 New Zealand South Island: daily trip log (February 2025)', 'https://cross-country-trips.pages.dev/trips/2025-new-zealand-south-island'),
       REPORT('Adventure Bike Rider: the greatest roads on Middle-earth?', 'https://www.adventurebikerider.com/article/the-greatest-roads-on-middle-earth/'),
     ],
