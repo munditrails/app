@@ -2423,8 +2423,12 @@ export const CLASSICS = [
    "vehicle": "Motorbike, 10–14 days",
    "kind": "moto",
    "color": "#15803d",
-   "summary": "Vietnam's highway along the Truong Son mountains, built over the network of jungle tracks that was the Ho Chi Minh Trail in the Vietnam War: from Hanoi past the caves of Phong Nha, the old battlefield of Khe Sanh, an empty western branch through wild forest near the Laos border, the coffee highlands of Kon Tum and Buon Ma Thuot, and Dalat, to Saigon. Far quieter than Highway 1 on the coast.",
+   "summary": "Vietnam's highway along the Truong Son mountains, built over the network of jungle tracks that was the Ho Chi Minh Trail in the Vietnam War: from Hanoi past the caves of Phong Nha, the old battlefield of Khe Sanh, an empty western branch through wild forest near the Laos border, the coffee highlands of Kon Tum and Buon Ma Thuot, and Dalat, to Saigon. Far quieter than Highway 1 on the coast. Storms and landslides cut it in places: the western branch near A Luoi was blocked in late 2025, and a section in Tuyen Quang was declared an emergency in July 2026.",
    "sources": [
+    {
+     "label": "Viet Nam News: emergency over storm damage on the Ho Chi Minh Road (July 2026)",
+     "url": "https://vietnamnews.vn/society/1785720/ministry-declares-emergency-over-storm-damage-on-ho-chi-minh-road.html"
+    },
     {
      "label": "Matador Network: motorcycling the Ho Chi Minh Road",
      "url": "https://matadornetwork.com/read/motorcycle-ho-chi-minh-road-vietnam"
@@ -2518,8 +2522,12 @@ export const CLASSICS = [
    "vehicle": "Motorcycle, 4x4 or overland truck, 2–3 months",
    "kind": "4x4",
    "color": "#c2410c",
-   "summary": "The great West African coast run: down through Morocco and the Western Sahara, the iron-ore train country of Mauritania, Senegal, then the green coast through the Gambia, Guinea-Bissau, Guinea, Sierra Leone, Liberia and Côte d'Ivoire to Accra. The old inland route via Mali and Burkina Faso is today avoided for security reasons; check current advice and visas before going.",
+   "summary": "The great West African coast run: down through Morocco and the Western Sahara, the iron-ore train country of Mauritania, Senegal, then the green coast through the Gambia, Guinea-Bissau, Guinea, Sierra Leone, Liberia and Côte d'Ivoire to Accra. The old inland route via Mali and Burkina Faso is today avoided for security reasons; check current advice and visas before going. Mauritania stopped visas on arrival in 2025: get the e-visa in advance and print it. The new bridge at Rosso, replacing the ferry to Senegal, is due around the end of 2026 or in 2027.",
    "sources": [
+    {
+     "label": "Sahara Overland: Mauritania (updated May 2026)",
+     "url": "https://sahara-overland.com/mauritania/"
+    },
     {
      "label": "Local Adventures: Fes to Ghana overland (81 days)",
      "url": "https://localadventures.travel/tours/fes-morocco-to-ghana-group-overland-tour-qbisemz"
@@ -2527,10 +2535,6 @@ export const CLASSICS = [
     {
      "label": "Horizons Unlimited: Ghana to Morocco solo by motorcycle",
      "url": "https://www.horizonsunlimited.com/hubb/route-planning/ghana-to-morocco-moto-solo-88081?nojs=1"
-    },
-    {
-     "label": "Horizons Unlimited: West Africa route thread",
-     "url": "https://horizonsunlimited.com/hubb/sub-saharan-africa/west-africa-103429"
     }
    ],
    "approximate": "Usual corridor from overland tours and rider reports; roads approximate.",
@@ -2827,8 +2831,12 @@ export const CLASSICS = [
    "vehicle": "Motorcycle or 4x4, 6–10 weeks",
    "kind": "moto",
    "color": "#b45309",
-   "summary": "The ancient caravan road by motorcycle: across Anatolia and Iran, through Turkmenistan to the blue domes of Merv, Bukhara and Samarkand, over the Kyrgyz mountains and the Torugart Pass to Kashgar. Paperwork is the hard part: Iran often needs a guide, Turkmenistan a transit visa and a carnet, and China special permits.",
+   "summary": "The ancient caravan road by motorcycle: across Anatolia and Iran, through Turkmenistan to the blue domes of Merv, Bukhara and Samarkand, over the Kyrgyz mountains and the Torugart Pass to Kashgar. Paperwork is the hard part: Iran often needs a guide, Turkmenistan a transit visa and a carnet, and China special permits. The Torugart crossing closes for Chinese public holidays, so check the dates before you plan the crossing.",
    "sources": [
+    {
+     "label": "Caspian Post: New Year holiday shuts two Kyrgyzstan–China border crossings",
+     "url": "https://caspianpost.com/kyrgyzstan/new-year-holiday-shuts-two-kyrgyzstan-china-border-crossings"
+    },
     {
      "label": "Wikipedia: Silk Road",
      "url": "https://en.wikipedia.org/wiki/Silk_Road"
@@ -2836,14 +2844,6 @@ export const CLASSICS = [
     {
      "label": "Adventure Bike Rider: Chasing the Silk Road",
      "url": "https://www.adventurebikerider.com/article/chasing-the-silk-road/"
-    },
-    {
-     "label": "Mad or Nomad: motorcycle guide to Turkmenistan",
-     "url": "https://www.madornomad.com/motorcycle-travel-guide-turkmenistan/"
-    },
-    {
-     "label": "Horizons Unlimited: Central Asia in two months",
-     "url": "https://www.horizonsunlimited.com/hubb/northern-and-central-asia/central-asia-2-months-101695-print?pp=100"
     }
    ],
    "approximate": "Usual corridor from rider reports; roads approximate.",
