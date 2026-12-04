@@ -2960,8 +2960,12 @@ export const CLASSICS = [
    "vehicle": "Bicycle, 10–14 days",
    "kind": "bike",
    "color": "#0284c7",
-   "summary": "About 800 km down the Rhône from Lake Geneva to the sea, mostly on greenways and quiet roads: Alpine lakes, Lyon, Côtes-du-Rhône vineyards, Roman Orange, the Pont d'Avignon, Arles and the Camargue, ending at Sète. Mostly flat or downhill with the mistral at your back.",
+   "summary": "About 800 km down the Rhône from Lake Geneva to the sea, mostly on greenways and quiet roads: Alpine lakes, Lyon, Côtes-du-Rhône vineyards, Roman Orange, the Pont d'Avignon, Arles and the Camargue, ending at Sète. Mostly flat or downhill with the mistral at your back. In 2026 the ViaRhôna footbridge over the Drôme at Livron was rebuilt, with a signed detour while it was closed.",
    "sources": [
+    {
+     "label": "Livron-sur-Drôme: works order for the ViaRhôna footbridge",
+     "url": "https://www.livron-sur-drome.fr/upload/elfinder/actualites/2025/CRE-2025-356-AT.pdf"
+    },
     {
      "label": "ViaRhôna official site",
      "url": "https://en.viarhona.com/the-route/a-truly-european-cycle-route"
@@ -2969,10 +2973,6 @@ export const CLASSICS = [
     {
      "label": "France Vélo Tourisme: ViaRhôna",
      "url": "https://en.francevelotourisme.com/itineraire/viarhona"
-    },
-    {
-     "label": "Freewheeling France: the ViaRhôna",
-     "url": "https://freewheelingfrance.com/bike-routes-in-france/via-rhona-bike-route.html"
     }
    ],
    "approximate": "Main towns on the route; the path follows cycleways only approximately.",
@@ -3322,8 +3322,12 @@ export const CLASSICS = [
    "vehicle": "Motorcycle, car or road bike, 5–10 days",
    "kind": "moto",
    "color": "#7c3aed",
-   "summary": "About 720 km from Lake Geneva to the Riviera over every great pass of the French Alps: Colombière, Aravis, Iseran (the highest paved pass in the Alps), Galibier, Izoard, Vars, Bonette and Turini. Opened in 1913; the high cols are clear only from mid-June.",
+   "summary": "About 720 km from Lake Geneva to the Riviera over every great pass of the French Alps: Colombière, Aravis, Iseran (the highest paved pass in the Alps), Galibier, Izoard, Vars, Bonette and Turini. Opened in 1913; the high cols are clear only from mid-June. The Lautaret road (RD1091) had works until late October 2026, and the Galibier closes to motor traffic on a few cycling mornings each summer.",
    "sources": [
+    {
+     "label": "Serre Chevalier: roadwork on the RD1091 (2026)",
+     "url": "https://www.serre-chevalier.com/en/lautaret-news"
+    },
     {
      "label": "Wikipedia: Route des Grandes Alpes",
      "url": "https://en.wikipedia.org/wiki/Route_des_Grandes_Alpes"
