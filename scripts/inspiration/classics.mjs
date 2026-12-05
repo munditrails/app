@@ -44,8 +44,9 @@ export const CLASSICS = [
     vehicle: 'On foot, 5–8 days',
     kind: 'walk',
     color: '#4338ca',
-    summary: 'About 154 km from the edge of Glasgow to Fort William at the foot of Ben Nevis: the bonnie banks of Loch Lomond, old drove and military roads, the empty moor of Rannoch and the Devil\'s Staircase into Glen Coe country. Inns, bunkhouses and wild camping all the way.',
+    summary: 'About 154 km from the edge of Glasgow to Fort William at the foot of Ben Nevis: the bonnie banks of Loch Lomond, old drove and military roads, the empty moor of Rannoch and the Devil\'s Staircase into Glen Coe country. Inns, bunkhouses and wild camping all the way. Since June 2026 a new, higher alternative leads into Fort William.',
     sources: [
+      REPORT('Highland Council: new West Highland Way route into Fort William (2026)', 'https://www.highland.gov.uk/news/article/17291/new-west-highland-way-route-offers-an-improved-option-into-fort-william'),
       REPORT('Jodi Bez: West Highland Way, July 2025 (Substack)', 'https://jodibez.substack.com/p/day-5-i-did-it-my-way'),
       REPORT('Grant\'s Tracks: day by day', 'https://grantstracks.com/posts/whw-day1/'),
     ],
@@ -3873,12 +3874,16 @@ export const CLASSICS = [
    "id": "rickshaw-run",
    "title": "Rickshaw Run: Kochi to Jaisalmer",
    "who": "The Adventurists · since 2006",
-   "when": "Three times a year (January, April, August–September)",
+   "when": "Several times a year (2027 runs: New Year, March and late September–October)",
    "vehicle": "A 7-horsepower auto-rickshaw",
    "kind": "rally",
    "color": "#16a34a",
    "summary": "Teams drive three-wheeled auto-rickshaws across India, about 2,800–3,500 km in two weeks, with no set route and no support, raising money for charity. Recent editions run between Fort Kochi in Kerala and Jaisalmer in the Thar Desert, alternating direction; earlier ones went to Shillong, Darjeeling, Gangtok or Kathmandu and Pokhara in Nepal.",
    "sources": [
+    {
+     "label": "The Adventurists: Rickshaw Run prices and dates",
+     "url": "https://www.theadventurists.com/rickshaw-run/rickshaw-run-price-and-dates/"
+    },
     {
      "label": "Wikipedia: Rickshaw Run",
      "url": "https://en.wikipedia.org/wiki/Rickshaw_Run"
@@ -3886,10 +3891,6 @@ export const CLASSICS = [
     {
      "label": "The Adventurists: Rickshaw Run India",
      "url": "https://www.theadventurists.com/?p=2431"
-    },
-    {
-     "label": "Scroll.in: 2,764 km from Cochin to Jaisalmer by auto-rickshaw",
-     "url": "https://scroll.in/video/861469/scroll_in"
     }
    ],
    "approximate": "One common route up the west coast and through Rajasthan; every team picks its own way.",

@@ -20,8 +20,8 @@
   "dakar-1981": "2026-11-16",
   "dakar-1982": "2026-11-16",
   "baja-1000-2025": "2026-11-17",
-  "camino-portugues-coastal": "2026-11-17",
-  "west-highland-way": "2026-11-17",
+  "camino-portugues-coastal": "2026-12-05",
+  "west-highland-way": "2026-12-05",
   "tour-du-mont-blanc": "2026-11-17",
   "pacific-crest-trail": "2026-11-17",
   "north-coast-500": "2026-11-17",
@@ -146,5 +146,9 @@
   "ev8-southern-spain": "2026-12-04",
   "mediterranee-a-velo": "2026-12-04",
   "route-des-grandes-alpes": "2026-12-04",
-  "torino-nice-rally": "2026-12-04"
+  "torino-nice-rally": "2026-12-04",
+  "montanas-vacias": "2026-12-05",
+  "transpyr-mtb": "2026-12-05",
+  "mongol-rally": "2026-12-05",
+  "rickshaw-run": "2026-12-05"
 }
