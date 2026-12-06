@@ -35,8 +35,9 @@ function ensureSafety() {
     current = d; failed = false; notify();
     let tries = 0;
     const recheck = () => {
-      if (!current || Date.now() - Date.parse(current.updated) < STALE || tries++ >= 6) return;
-      setTimeout(() => fetchSafety(true).then(n => { if (Date.parse(n.updated) > Date.parse(current!.updated)) { current = n; notify(); } }).catch(() => undefined).finally(recheck), 45000);
+      // A server that just woke up rebuilds in the background (a few minutes): keep asking for up to 15 minutes.
+      if (!current || Date.now() - Date.parse(current.updated) < STALE || tries++ >= 30) return;
+      setTimeout(() => fetchSafety(true).then(n => { if (Date.parse(n.updated) > Date.parse(current!.updated)) { current = n; notify(); } }).catch(() => undefined).finally(recheck), 30000);
     };
     recheck();
   }).catch(() => { failed = true; notify(); }).finally(() => { loading = null; });

@@ -356,10 +356,14 @@ async function adviceAreas(country: Country, uk: UkAdvice, read: AreaReader | un
   if (!uk.partial && uk.report.level < 4) return [];
   // Same advice as last time: keep the areas already placed (or none, if it was read and named no places).
   const kept = previous.filter(a => a.country === country.name && a.updated === uk.report.updated);
-  if (kept.length || budget.checked[country.name] === uk.report.updated || !read || !uk.warnings || budget.reads >= MAX_AI_READS) return kept;
+  if (kept.length || budget.checked[country.name] === uk.report.updated) return kept;
+  // The advice changed but can't be read now (no AI, or this build's reads are used up): keep the areas of the
+  // previous version until it is read, rather than showing none (next build reads it).
+  const older = previous.filter(a => a.country === country.name);
+  if (!read || !uk.warnings || budget.reads >= MAX_AI_READS) return older;
   budget.reads++;
   let found: Awaited<ReturnType<AreaReader>>;
-  try { found = await read(country.name, uk.warnings); } catch { return kept; } // busy: try again next build
+  try { found = await read(country.name, uk.warnings); } catch { return older; } // busy: try again next build
   budget.checked[country.name] = uk.report.updated;
   const out: SafetyArea[] = [];
   for (const a of found.slice(0, 14)) {
