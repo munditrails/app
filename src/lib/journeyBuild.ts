@@ -42,10 +42,11 @@ export function simplify(points: Pt[], tol = 0.01): Pt[] {
   while (stack.length) {
     const [s, e] = stack.pop()!;
     const [ax, ay] = points[s], [bx, by] = points[e];
-    const dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy) || 1e-12;
+    const dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy);
     let max = 0, at = -1;
     for (let i = s + 1; i < e; i++) {
-      const d = Math.abs(dy * points[i][0] - dx * points[i][1] + bx * ay - by * ax) / len;
+      // A loop (start and end at the same place) has no segment to measure from: measure from the start instead.
+      const d = len < 1e-9 ? Math.hypot(points[i][0] - ax, points[i][1] - ay) : Math.abs(dy * points[i][0] - dx * points[i][1] + bx * ay - by * ax) / len;
       if (d > max) { max = d; at = i; }
     }
     if (max > tol && at > 0) { keep[at] = 1; stack.push([s, at], [at, e]); }
