@@ -365,6 +365,8 @@ const App: React.FC = () => {
   // The AI has understood the request; the map services do the rest: overnight stops along the real
   // route, the route itself, then Places suggestions for every stop.
   const handlePlanTrip = async (intent: TripIntent, baseOptions: RouteOptions = routeOptions): Promise<PlanSummary | null> => {
+    // The trip's vehicle and style are set in the same moment as this runs: the places (and nights) need them now.
+    setTravelContext(intent.travelMode, intent.vehicle || undefined, intent.interests, intent.budgetStyle);
     if (!(await whenMapReady())) return null;
     lastIntentRef.current = intent;
     // The plan's own choice about ferries wins (from the request or the planner's ferry question).
@@ -418,7 +420,7 @@ const App: React.FC = () => {
     const allRefs: StopRef[] = [{ kind: 'start' }, ...stops.map((_, index) => ({ kind: 'stop' as const, index })), { kind: 'end' }];
     const allLocations = [intent.origin, ...stops.map(s => s.position || s.name), intent.destination];
     const eager = stops.length <= MAX_EAGER_STOPS ? allRefs.map((_, i) => i) : [0, allRefs.length - 1];
-    loadSuggestions(eager.map(i => allRefs[i]), eager.map(i => allLocations[i]), intent.travelMode, intent.lodging);
+    loadSuggestions(eager.map(i => allRefs[i]), eager.map(i => allLocations[i]), intent.travelMode, intent.lodging, intent.vehicle || '');
     const totalKm = legs.reduce((sum, l) => sum + (l.distanceMeters || 0), 0) / 1000;
     const ferryTotal = legs.reduce((sum, l) => sum + (l.ferryKm || 0), 0);
     const ferryLeg = legs.reduce<{ i: number; km: number } | null>((best, l, i) =>
@@ -880,7 +882,7 @@ const App: React.FC = () => {
   };
 
   // Fetch place suggestions for several stops (in the background).
-  const loadSuggestions = async (refs: StopRef[], locations: (string | LatLng)[], mode: string, lodgingPref: LodgingPreference) => {
+  const loadSuggestions = async (refs: StopRef[], locations: (string | LatLng)[], mode: string, lodgingPref: LodgingPreference, tripVehicle: string = vehicle || '') => {
     if (!refs.length) return;
     // Each stop's suggestions count as one place search (the costly part of a trip).
     if (!(await takePlaceSearches(refs.length))) {
@@ -904,7 +906,7 @@ const App: React.FC = () => {
       // Only the latest request for a stop counts (it may have moved since an earlier one was sent).
       const key = refKeyOf(ref);
       placesRequestRef.current[key] = batch;
-      placeSuggestions(locations[i], mode, lodgingPref, 3, vehicle || '')
+      placeSuggestions(locations[i], mode, lodgingPref, 3, tripVehicle)
         .then(fresh => {
           if (placesRequestRef.current[key] === batch && fresh.length) updateStopInterests(ref, cats => mergeSuggestions(cats, fresh));
           settled(true);
