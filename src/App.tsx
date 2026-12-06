@@ -4,6 +4,7 @@ const MapView = lazy(() => import('./components/Map'));
 // Screens opened on demand are loaded when first shown (a smaller first download).
 const SavedRoutes = lazy(() => import('./components/SavedRoutes'));
 const LoginDialog = lazy(() => import('./components/LoginDialog'));
+const FeedbackButton = lazy(() => import('./components/FeedbackButton'));
 const BudgetView = lazy(() => import('./components/BudgetView'));
 const DocumentsView = lazy(() => import('./components/DocumentsView'));
 const RideMode = lazy(() => import('./components/RideMode'));
@@ -1467,6 +1468,16 @@ const App: React.FC = () => {
         )}
 
         <ConsentBanner />
+
+        {/* Testers' feedback (FEEDBACK_BUTTON): where they are and their trip go with what they write. */}
+        <Suspense fallback={null}><FeedbackButton signedIn={Boolean(user)} context={() => ({
+          view,
+          trip: routeInfo ? {
+            request: lastIntentRef.current, origin: routeInfo.origin, destination: routeInfo.destination,
+            stops: routeInfo.waypoints.map(w => w.location), distance: routeInfo.distance, travelMode, vehicle: vehicle || '',
+            startDate: startDate || '', savedTripId: currentTripId || '',
+          } : undefined,
+        })} /></Suspense>
 
         {plansReason !== undefined && (
           <Suspense fallback={null}><PlansDialog
