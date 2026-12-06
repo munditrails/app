@@ -150,6 +150,24 @@ input, select, textarea, button {
   box-shadow: 3px 3px 0 rgb(42 38 32 / 0.18) !important;
   border: 1px solid #d6cbb3;
 }
+/* The popup's close button: a little bigger, centred in its own square in the top-right corner. */
+.maplibregl-popup-close-button {
+  top: 6px !important;
+  right: 6px !important;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 !important;
+  font-size: 20px !important;
+  line-height: 1 !important;
+  color: #57534e;
+  border-radius: 4px !important;
+  z-index: 1;
+}
+.maplibregl-popup-close-button:hover { background: rgb(42 38 32 / 0.08) !important; color: #1c1917; }
+.maplibregl-popup-close-button:focus-visible { outline: 2px solid #047857; }
 .maplibregl-popup-anchor-bottom .maplibregl-popup-tip { border-top-color: #faf6ec !important; }
 .maplibregl-popup-anchor-top .maplibregl-popup-tip { border-bottom-color: #faf6ec !important; }
 
