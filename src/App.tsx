@@ -1221,6 +1221,28 @@ const App: React.FC = () => {
     }
   };
 
+  // Share a saved trip straight from the list (without opening it): make its link viewable, then the phone's share
+  // sheet (WhatsApp, email…) where there is one, else copy the link.
+  const handleShareSaved = async (route: RouteInfo) => {
+    if (!route.id || !user) return;
+    const link = `${window.location.origin}${window.location.pathname}?trip=${route.id}`;
+    try {
+      if (!route.shared) await updateDoc(doc(db, 'trips', route.id), { shared: true });
+      setSavedRoutes(list => list.map(r => (r.id === route.id ? { ...r, shared: true } : r)));
+      if (route.id === currentTripId) { setRouteInfo(prev => prev && { ...prev, shared: true }); setShareLink(link); }
+      const title = route.name || `${route.origin.split(',')[0]} → ${route.destination.split(',')[0]}`;
+      if (typeof navigator.share === 'function') {
+        await navigator.share({ title, text: tr('My trip on Munditrails: {name}', { name: title }), url: link }).catch(() => undefined);
+      } else {
+        await navigator.clipboard?.writeText(link).catch(() => undefined);
+        setToast({ message: tr('Share link copied. Anyone with the link can view this trip.'), type: 'success' });
+      }
+    } catch (err) {
+      console.error('Sharing failed:', err);
+      setToast({ message: tr('Could not share the trip. Check the Firestore rules (see README).'), type: 'error' });
+    }
+  };
+
   const handleStopSharing = async () => {
     if (!currentTripId) return;
     try {
@@ -1430,6 +1452,7 @@ const App: React.FC = () => {
             onClose={() => setShowSaved(false)}
             onLoad={handleLoadRoute}
             onDelete={handleDeleteRoute}
+            onShare={handleShareSaved}
           /></Suspense>
         )}
 
