@@ -450,7 +450,9 @@ export function safetyApi(readAreas?: AreaReader): Plugin {
     const body = data || current;
     if (!body) { res.statusCode = 503; res.end('{"error":"safety data unavailable"}'); return; }
     res.setHeader('Content-Type', 'application/json');
-    res.setHeader('Cache-Control', 'public, max-age=900');
+    // Fresh data may be kept for 5 minutes; an old copy (served while rebuilding after a wake-up) never: the browser
+    // must ask again, or it keeps showing the old news after the rebuild.
+    res.setHeader('Cache-Control', Date.now() - Date.parse(body.updated) < FAST ? 'public, max-age=300' : 'no-store');
     res.end(JSON.stringify(body));
   };
   return {

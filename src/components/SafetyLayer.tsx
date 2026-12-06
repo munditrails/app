@@ -23,9 +23,10 @@ const listeners = new Set<() => void>();
 const STALE = 6 * 3600e3;
 const notify = () => listeners.forEach(l => l());
 async function fetchSafety(fresh = false): Promise<SafetyData> {
-  const r = await fetch(`/api/safety${fresh ? `?t=${Date.now()}` : ''}`).catch(() => null);
+  // Always the server's current copy (not one the browser kept from an earlier visit).
+  const r = await fetch(`/api/safety${fresh ? `?t=${Date.now()}` : ''}`, { cache: 'no-cache' }).catch(() => null);
   if (r?.ok) return r.json();
-  const s = await fetch('/safety/latest.json');
+  const s = await fetch('/safety/latest.json', { cache: 'no-cache' });
   if (!s.ok) throw new Error(String(s.status));
   return s.json();
 }
