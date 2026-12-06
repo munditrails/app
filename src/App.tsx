@@ -251,7 +251,7 @@ const App: React.FC = () => {
   const viasRef = useRef<Via[]>([]);
   const updateVias = (next: Via[]) => { viasRef.current = next; setVias(next); };
   // Category names that depend on the trip ("Bike shops", "Mechanics"…).
-  setTravelContext(travelMode, vehicle, tripStyle.interests);
+  setTravelContext(travelMode, vehicle, tripStyle.interests, tripStyle.budgetStyle);
   const passThroughRef = useRef<{ stopsKey: string; via: { name: string; beforeStop: number }[] } | null>(null);
   // Which stop is reading a reservation file ('start', 'stop-2', 'end' or 'any').
   const [attachingKey, setAttachingKey] = useState<string | null>(null);
@@ -929,7 +929,7 @@ const App: React.FC = () => {
     setTripStyle(style);
     setHasChanges(true);
     if ((style.interests || []).join(',') === before) return;
-    setTravelContext(travelMode, vehicle, style.interests);
+    setTravelContext(travelMode, vehicle, style.interests, style.budgetStyle);
     const loaded = allStops().filter(({ ref }) => {
       const cats = ref.kind === 'start' ? routeInfo?.originInterests : ref.kind === 'end' ? routeInfo?.destinationInterests : waypoints[ref.index!]?.interests;
       return cats?.some(c => c.items.some(i => !isOwn(i)));

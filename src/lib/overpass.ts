@@ -9,7 +9,7 @@ import { geoapifyKey, geoapifyNear } from './geoapify';
 import { LatLng, haversineKm } from './geo';
 import { townAt, placeAt, photon, PhotonFeature, nominatim, NominatimPlace } from './geocode';
 import { SERVICES } from './services';
-import { CATEGORIES, travelInterests, type CategoryId, type LodgingPreference } from './places';
+import { CATEGORIES, travelInterests, travelBudget, travelVehicle, type CategoryId, type LodgingPreference } from './places';
 import type { Interest } from '../types';
 
 export interface OsmElement {
@@ -74,6 +74,13 @@ const LODGING: Record<LodgingPreference, string> = {
   hotel: '^(hotel|guest_house|motel)$',
 };
 
+/** Vehicles people sleep in or beside (campervan, 4x4, overland truck): their nights are aires, campsites, motorhome
+ *  parkings and huts rather than hotels, and they need dump stations, water and showers. */
+export const sleepsInVehicle = (vehicle = '') => ['campervan', '4x4', 'truck'].includes(vehicle);
+/** Overnight spots for them (OpenStreetMap tourism values); hotels only when they asked for hotels or hostels. */
+const CAMPER_STAY = '^(camp_site|caravan_site|alpine_hut|wilderness_hut)$';
+const camperStays = (lodging: LodgingPreference, vehicle = '') => sleepsInVehicle(vehicle) && (lodging === 'any' || lodging === 'camping');
+
 /** Shops & repairs by kind of trip: bike shops, sport/outdoor shops, moto shops, or mechanics for cars and vans. */
 export function shopTags(travelMode: string, vehicle = ''): string[] {
   if (travelMode === 'BICYCLING') return ['bicycle', 'sports'];
@@ -84,14 +91,15 @@ export function shopTags(travelMode: string, vehicle = ''): string[] {
 }
 const GROCERY = ['supermarket', 'convenience', 'greengrocer', 'bakery', 'farm', 'deli', 'butcher', 'cheese'];
 /** Utilities by kind of trip: water, toilets and showers on foot and by bike; also fuel and charging with a motor. */
-export function utilityTags(travelMode: string): string[] {
+export function utilityTags(travelMode: string, vehicle = ''): string[] {
   const base = ['drinking_water', 'water_point', 'toilets', 'shower'];
+  if (sleepsInVehicle(vehicle)) return ['sanitary_dump_station', 'water_point', 'drinking_water', 'shower', 'fuel', 'toilets'];
   return travelMode === 'DRIVING' ? ['fuel', 'charging_station', 'water_point', 'toilets', 'sanitary_dump_station'] : base;
 }
 
 const TYPE_LABELS: Record<string, string> = {
   hotel: 'Hotel', hostel: 'Hostel', guest_house: 'Guest house', motel: 'Motel', camp_site: 'Campsite',
-  caravan_site: 'Caravan site', alpine_hut: 'Mountain hut', chalet: 'Chalet', apartment: 'Apartment',
+  caravan_site: 'Motorhome & caravan site', motorhome_parking: 'Motorhome parking', alpine_hut: 'Mountain hut', wilderness_hut: 'Shelter', chalet: 'Chalet', apartment: 'Apartment',
   restaurant: 'Restaurant', cafe: 'Café', bicycle: 'Bike shop', motorcycle: 'Motorcycle shop',
   motorcycle_repair: 'Motorcycle repair', outdoor: 'Outdoor shop', sports: 'Sports shop',
   car_repair: 'Mechanic', tyres: 'Tyres', car_parts: 'Car parts',
@@ -129,7 +137,9 @@ const position = (e: OsmElement): LatLng | null =>
 
 /** Which category an OSM element belongs to. */
 export function classify(tags: Record<string, string>): CategoryId | null {
-  if (/^(hotel|hostel|guest_house|motel|camp_site|caravan_site|alpine_hut|chalet|apartment)$/.test(tags.tourism || '')) return 'stay';
+  if (/^(hotel|hostel|guest_house|motel|camp_site|caravan_site|alpine_hut|wilderness_hut|chalet|apartment)$/.test(tags.tourism || '')) return 'stay';
+  // A parking where motorhomes may stay (an overnight spot for campervans).
+  if (tags.amenity === 'parking' && /^(yes|designated)$/.test(tags.motorhome || '')) return 'stay';
   if (/^(restaurant|cafe|marketplace)$/.test(tags.amenity || '') || GROCERY.includes(tags.shop || '')) return 'food';
   if (/^(drinking_water|water_point|toilets|shower|fuel|charging_station|sanitary_dump_station)$/.test(tags.amenity || '')) return 'water';
   if (tags.shop) return 'shop';
@@ -142,17 +152,35 @@ export function rankScore(tags: Record<string, string>) {
   return (tags.wikidata ? 3 : 0) + (tags.wikipedia ? 2 : 0) + (tags.website || tags['contact:website'] ? 1 : 0) + (tags.stars ? 1 : 0);
 }
 
+/** How well a place to stay fits the trip: the vehicle first (aires and campsites for a campervan), then the budget
+ *  (campsites and hostels on a shoestring, stars for comfort). Added to rankScore for the 'stay' category. */
+export function stayFit(tags: Record<string, string>, budget = '', vehicle = ''): number {
+  const kind = tags.amenity === 'parking' ? 'motorhome_parking' : tags.tourism || '';
+  const stars = Math.min(5, Number.parseFloat(tags.stars || '') || 0);
+  const cheap = /^(camp_site|caravan_site|motorhome_parking|hostel|alpine_hut|wilderness_hut)$/.test(kind);
+  let fit = 0;
+  if (sleepsInVehicle(vehicle)) {
+    fit += ({ caravan_site: 6, motorhome_parking: 5, camp_site: 4, wilderness_hut: vehicle === 'campervan' ? 0 : 2, alpine_hut: vehicle === 'campervan' ? 0 : 1 } as Record<string, number>)[kind] ?? -4;
+    if (tags.fee === 'no') fit += budget === 'comfort' ? 0 : 1;
+  }
+  if (budget === 'shoestring') fit += (cheap ? 3 : 0) + (kind === 'guest_house' ? 1 : 0) - (stars >= 4 ? 3 : 0);
+  else if (budget === 'mid') fit += (kind === 'guest_house' || (stars >= 2 && stars <= 3) ? 2 : 0) - (stars >= 5 ? 1 : 0);
+  else if (budget === 'comfort') fit += (stars ? stars - 1 : 0) + (kind === 'hotel' || kind === 'chalet' ? 2 : 0) - (!sleepsInVehicle(vehicle) && cheap ? 2 : 0);
+  return fit;
+}
+
 export function toItem(e: OsmElement, category: CategoryId): InterestItem | null {
   const tags = e.tags || {};
   const at = position(e);
-  const kind = tags.tourism || tags.amenity || tags.shop || tags.historic || tags.natural || '';
+  const kind = tags.amenity === 'parking' && tags.motorhome ? 'motorhome_parking' : tags.tourism || tags.amenity || tags.shop || tags.historic || tags.natural || '';
   // Water points and toilets rarely have a name: call them by what they are.
   const name = tags.name || (category === 'water' ? TYPE_LABELS[kind] : undefined);
   if (!name || !at) return null;
   const where = [tags['addr:street'], tags['addr:city'] || tags['addr:town'] || tags['addr:village']].filter(Boolean).join(', ');
   return {
     name,
-    description: [TYPE_LABELS[kind] || kind.replace(/_/g, ' '), where].filter(Boolean).join(' · '),
+    description: [TYPE_LABELS[kind] || kind.replace(/_/g, ' '), tags.amenity === 'fuel' && tags['fuel:lpg'] === 'yes' ? 'LPG' : '',
+      category === 'stay' && tags.fee === 'no' ? 'free' : '', where].filter(Boolean).join(' · '),
     source: 'places',
     placeId: `osm:${e.type}/${e.id}`,
     // Its own website when OpenStreetMap has one; otherwise the popup links to Google Maps (reviews, photos).
@@ -160,12 +188,12 @@ export function toItem(e: OsmElement, category: CategoryId): InterestItem | null
     lat: at.lat,
     lng: at.lng,
     category,
-    ...(category === 'stay' ? { stayKind: OSM_STAY_KINDS[tags.tourism || ''] || 'hotel' } : {}),
+    ...(category === 'stay' ? { stayKind: OSM_STAY_KINDS[kind] || OSM_STAY_KINDS[tags.tourism || ''] || 'hotel' } : {}),
   };
 }
 
 const OSM_STAY_KINDS: Record<string, InterestItem['stayKind']> = {
-  camp_site: 'camping', caravan_site: 'camping', alpine_hut: 'hostel', wilderness_hut: 'camping',
+  camp_site: 'camping', caravan_site: 'camping', motorhome_parking: 'camping', alpine_hut: 'hostel', wilderness_hut: 'camping',
   hostel: 'hostel', guest_house: 'guesthouse', apartment: 'guesthouse', chalet: 'guesthouse',
   hotel: 'hotel', motel: 'hotel',
 };
@@ -177,7 +205,7 @@ const cache = new Map<string, Promise<InterestCategory[]>>();
 
 /** 4 categories × `count` named OSM places near a stop, in one Overpass request. */
 export function osmSuggestions(center: LatLng, travelMode: string, lodging: LodgingPreference, count: number, vehicle = ''): Promise<InterestCategory[]> {
-  const key = [center.lat.toFixed(3), center.lng.toFixed(3), travelMode, lodging, count, vehicle, travelInterests().join(',')].join('|');
+  const key = [center.lat.toFixed(3), center.lng.toFixed(3), travelMode, lodging, count, vehicle, travelInterests().join(','), travelBudget()].join('|');
   if (!cache.has(key)) {
     const pending = fetchSuggestions(center, travelMode, lodging, count, vehicle);
     cache.set(key, pending);
@@ -194,6 +222,7 @@ const GEO_LODGING: Record<LodgingPreference, string[]> = {
   hostel: ['accommodation.hostel'],
   hotel: ['accommodation.hotel', 'accommodation.guest_house', 'accommodation.motel'],
 };
+const GEO_CAMPER = (vehicle = '') => ['camping.caravan_site', 'camping.camp_site', 'camping.camp_pitch', ...(vehicle === 'campervan' ? [] : ['accommodation.hut'])];
 const GEO_FOOD = ['catering.restaurant', 'catering.cafe', 'commercial.supermarket', 'commercial.convenience', 'commercial.food_and_drink.bakery', 'commercial.food_and_drink.farm', 'commercial.marketplace'];
 export function geoShops(travelMode: string, vehicle = ''): string[] {
   if (travelMode === 'BICYCLING') return ['commercial.outdoor_and_sport.bicycle', 'commercial.outdoor_and_sport'];
@@ -202,9 +231,11 @@ export function geoShops(travelMode: string, vehicle = ''): string[] {
   if (['car', 'suv', '4x4', 'campervan', 'truck'].includes(vehicle)) return ['service.vehicle.repair.car'];
   return ['service.vehicle.repair'];
 }
-const geoUtilities = (travelMode: string) => travelMode === 'DRIVING'
-  ? ['service.vehicle.fuel', 'service.vehicle.charging_station', 'amenity.toilet']
-  : ['amenity.drinking_water', 'waterway.water_point', 'amenity.toilet'];
+const geoUtilities = (travelMode: string, vehicle = '') => sleepsInVehicle(vehicle)
+  ? ['waterway.water_point', 'amenity.drinking_water', 'service.vehicle.fuel', 'amenity.toilet']
+  : travelMode === 'DRIVING'
+    ? ['service.vehicle.fuel', 'service.vehicle.charging_station', 'amenity.toilet']
+    : ['amenity.drinking_water', 'waterway.water_point', 'amenity.toilet'];
 const GEO_SIGHTS: Record<Interest, string[]> = {
   nature: ['tourism.attraction.viewpoint', 'natural.mountain.peak', 'natural.mountain.cave_entrance', 'natural.water.hot_spring', 'beach'],
   history: ['tourism.sights.castle', 'tourism.sights.fort', 'tourism.sights.ruines', 'tourism.sights.archaeological_site', 'tourism.sights.city_gate', 'tourism.sights.monastery', 'tourism.sights.memorial.monument', 'entertainment.museum'],
@@ -220,11 +251,17 @@ export function geoSights(interests: Interest[] = []): string[] {
 async function geoapifyElements(center: LatLng, travelMode: string, lodging: LodgingPreference, count: number, vehicle = ''): Promise<OsmElement[]> {
   const r = travelMode === 'DRIVING' ? 8000 : 4000;
   const n = Math.min(Math.max(count * 4, 12), 20);
+  const camper = camperStays(lodging, vehicle);
   const plan: [string[], number][] = [
-    [GEO_LODGING[lodging], r], [GEO_FOOD, r], [geoShops(travelMode, vehicle), r * 4],
-    [geoUtilities(travelMode), Math.round(r * 0.75)], [geoSights(travelInterests()), r * 2],
+    // Overnight spots for a campervan are fewer and farther apart than hotels: look twice as far.
+    [camper ? GEO_CAMPER(vehicle) : GEO_LODGING[lodging], camper ? r * 2 : r], [GEO_FOOD, r], [geoShops(travelMode, vehicle), r * 4],
+    [geoUtilities(travelMode, vehicle), sleepsInVehicle(vehicle) ? r * 2 : Math.round(r * 0.75)], [geoSights(travelInterests()), r * 2],
   ];
-  const found = await Promise.allSettled(plan.map(([cats, radius]) => geoapifyNear(center, cats, radius, n)));
+  const found = await Promise.allSettled([
+    ...plan.map(([cats, radius]) => geoapifyNear(center, cats, radius, n)),
+    // Dump stations and showers aren't Geoapify categories: Photon has them (OpenStreetMap tags).
+    ...(sleepsInVehicle(vehicle) ? [photonNear(center, 20, ['amenity:sanitary_dump_station', 'amenity:shower'], 10)] : []),
+  ]);
   if (found.every(f => f.status === 'rejected')) throw (found[0] as PromiseRejectedResult).reason;
   return found.flatMap(f => (f.status === 'fulfilled' ? f.value : []));
 }
@@ -241,11 +278,12 @@ async function fetchSuggestions(center: LatLng, travelMode: string, lodging: Lod
   const around = (radius: number) => `(around:${radius},${center.lat},${center.lng})`;
   const any = (list: string[]) => `"^(${list.join('|')})$"`;
   const query = `[out:json][timeout:25];(
-    nwr["tourism"~"${LODGING[lodging]}"]["name"]${around(r)};
+    ${camperStays(lodging, vehicle) ? `nwr["tourism"~"${CAMPER_STAY}"]${around(r * 2)};
+    nwr["amenity"="parking"]["motorhome"~"^(yes|designated)$"]${around(r * 2)};` : `nwr["tourism"~"${LODGING[lodging]}"]["name"]${around(r)};`}
     nwr["amenity"~"^(restaurant|cafe|marketplace)$"]["name"]${around(r)};
     nwr["shop"~${any(GROCERY)}]["name"]${around(r)};
     nwr["shop"~${any(shopTags(travelMode, vehicle))}]["name"]${around(r * 4)};
-    nwr["amenity"~${any(utilityTags(travelMode))}]${around(Math.round(r * 0.75))};
+    nwr["amenity"~${any(utilityTags(travelMode, vehicle))}]${around(sleepsInVehicle(vehicle) ? r * 2 : Math.round(r * 0.75))};
     ${sightTags(travelInterests()).map(([k, v]) => `nwr["${k}"~${any(v)}]["name"]${around(r * 2)};`).join('\n    ')}
   );out center tags 400;`;
   let elements: OsmElement[];
@@ -269,11 +307,12 @@ function rankSuggestions(center: LatLng, elements: OsmElement[], count: number):
   const seen = new Set<string>();
   elements = elements.filter(e => { const k = `${e.type}/${e.id}`; if (seen.has(k)) return false; seen.add(k); return true; });
   const byCategory: Record<CategoryId, { e: OsmElement; score: number; km: number }[]> = { stay: [], food: [], shop: [], water: [], sights: [] };
+  const budget = travelBudget(), vehicle = travelVehicle();
   for (const e of elements) {
     const category = e.tags && classify(e.tags);
     const at = position(e);
     if (!category || !at) continue;
-    byCategory[category].push({ e, score: rankScore(e.tags!), km: haversineKm(center, at) });
+    byCategory[category].push({ e, score: rankScore(e.tags!) + (category === 'stay' ? stayFit(e.tags!, budget, vehicle) : 0), km: haversineKm(center, at) });
   }
   const ranked = (list: { e: OsmElement; score: number; km: number }[], category: CategoryId, n: number) => list
     .sort((a, b) => b.score - a.score || a.km - b.km)
@@ -340,9 +379,9 @@ async function photonNear(center: LatLng, radiusKm: number, tags: string[], limi
 async function photonSuggestions(center: LatLng, travelMode: string, lodging: LodgingPreference, count: number, vehicle = ''): Promise<InterestCategory[]> {
   const km = travelMode === 'DRIVING' ? 8 : 4;
   const plan: [CategoryId, string[], number][] = [
-    ['stay', PHOTON_LODGING[lodging], km], ['food', PHOTON_TAGS.food, km],
+    ['stay', camperStays(lodging, vehicle) ? ['tourism:caravan_site', 'tourism:camp_site'] : PHOTON_LODGING[lodging], camperStays(lodging, vehicle) ? km * 2 : km], ['food', PHOTON_TAGS.food, km],
     ['shop', shopTags(travelMode, vehicle).map(v => `shop:${v}`), km * 4],
-    ['water', utilityTags(travelMode).map(v => `amenity:${v}`), km * 0.75],
+    ['water', utilityTags(travelMode, vehicle).map(v => `amenity:${v}`), sleepsInVehicle(vehicle) ? km * 2 : km * 0.75],
     ['sights', sightTags(travelInterests()).flatMap(([k, v]) => v.map(x => `${k}:${x}`)), km * 2],
   ];
   const found = await Promise.allSettled(plan.map(([, tags, r]) => photonNear(center, r, tags, Math.max(count * 4, 12))));
@@ -404,8 +443,9 @@ export async function lodgingNear(points: LatLng[], lodging: LodgingPreference, 
   if (!points.length) return [];
   const r = Math.round(radiusKm * 1000);
   let elements: OsmElement[] = [];
+  const camper = camperStays(lodging, travelVehicle());
   if (geoapifyKey() && !isDown('geoapify')) {
-    const found = await Promise.allSettled(points.map(p => geoapifyNear(p, GEO_LODGING[lodging], r, 20)));
+    const found = await Promise.allSettled(points.map(p => geoapifyNear(p, camper ? GEO_CAMPER(travelVehicle()) : GEO_LODGING[lodging], r, 20)));
     if (found.some(f => f.status === 'fulfilled')) {
       elements = found.flatMap(f => (f.status === 'fulfilled' ? f.value : []));
       const spots: { at: LatLng | null; name?: string }[] = elements.map(e => ({ at: position(e), name: e.tags?.name }));
@@ -414,12 +454,12 @@ export async function lodgingNear(points: LatLng[], lodging: LodgingPreference, 
     console.warn('Geoapify unavailable; places to stay from Overpass instead.', (found[0] as PromiseRejectedResult).reason);
   }
   try {
-    const clauses = points.map(p => `nwr["tourism"~"${LODGING[lodging]}"](around:${r},${p.lat.toFixed(5)},${p.lng.toFixed(5)});`).join('\n');
+    const clauses = points.map(p => `nwr["tourism"~"${camper ? CAMPER_STAY : LODGING[lodging]}"](around:${r},${p.lat.toFixed(5)},${p.lng.toFixed(5)});`).join('\n');
     // Planning waits for this: at most 10 s on Overpass, then Photon.
     elements = await overpass(`[out:json][timeout:25];(${clauses});out center tags;`, 10000);
   } catch (err) {
     console.warn('No Overpass server answered; places to stay from Photon instead.', err);
-    const found = await Promise.allSettled(points.map(p => photonNear(p, radiusKm, PHOTON_LODGING[lodging], 20)));
+    const found = await Promise.allSettled(points.map(p => photonNear(p, radiusKm, camper ? ['tourism:caravan_site', 'tourism:camp_site'] : PHOTON_LODGING[lodging], 20)));
     elements = found.flatMap(f => (f.status === 'fulfilled' ? f.value : []));
   }
   const spots: { at: LatLng | null; name?: string }[] = elements.map(e => ({ at: position(e), name: e.tags?.name }));
