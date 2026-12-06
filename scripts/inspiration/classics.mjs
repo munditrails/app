@@ -71,11 +71,11 @@ export const CLASSICS = [
     vehicle: 'On foot, 7–11 days, refuges',
     kind: 'walk',
     color: '#0f766e',
-    summary: 'A loop of about 170 km and 10,000 m of climbing round the Mont Blanc massif, through three countries: high cols, glaciers in view almost every day, and nights in mountain refuges where dinner is shared. Book the huts months ahead.',
+    summary: 'A loop of about 170 km and 10,000 m of climbing round the Mont Blanc massif, through three countries: high cols, glaciers in view almost every day, and nights in mountain refuges where dinner is shared. Book the huts months ahead. From 2027 the French side plans to require a booked place for every night (refuge, campsite or approved bivouac area) and to ban wild camping; refuge bookings for 2027 opened on 15 October 2026.',
     sources: [
+      REPORT('Haute-Savoie tourism: TMB soon impossible without a reservation', 'https://tourisme-haute-savoie.com/en/news-from-haute-savoie/tour-du-mont-blanc-soon-impossible-to-leave-without-a-reservation'),
       REPORT('Patrick Lam: TMB trip report, July–August 2025', 'https://patricklam.ca/post/20250824-tmb'),
       REPORT('Kenji Saito: TMB day by day (September 2025)', 'https://kenjisaito.com/tour-du-mont-blanc-tmb-day-2'),
-      REPORT('Mon Tour du Mont Blanc: booking a refuge, the complete guide', 'https://montourdumontblanc.com/en/actualites/booking-a-refuge-the-complete-guide'),
     ],
     approximate: 'The classic anticlockwise stages; the line follows mountain paths near the official route.',
     stops: [
@@ -101,11 +101,11 @@ export const CLASSICS = [
     vehicle: 'On foot, 4–6 months',
     kind: 'walk',
     color: '#a16207',
-    summary: 'About 4,265 km from the Mexican border to Canada through California, Oregon and Washington: desert, the High Sierra, volcanoes and old forest. A few thousand people start each year; most hike northbound, timing the desert before summer and the Sierra after the snow.',
+    summary: 'About 4,265 km from the Mexican border to Canada through California, Oregon and Washington: desert, the High Sierra, volcanoes and old forest. A few thousand people start each year; most hike northbound, timing the desert before summer and the Sierra after the snow. Canada ended its PCT entry permit in 2025, so you can no longer walk on into Canada; the last miles to the northern terminus reopened in September 2026 after a fire closure.',
     sources: [
+      REPORT('WTA: PCT to the northern terminus reopens (September 2026)', 'https://www.wta.org/news/signpost/hiker-headlines-pct-to-northern-terminus-white-river-road-at-rainier-reopens-now-hiring-9-10-26'),
       REPORT('Halfway Anywhere: PCT best moments, class of 2025', 'https://www.halfwayanywhere.com/trails/pacific-crest-trail/pct-best-moments-2025/'),
       REPORT('Halfway Anywhere: PCT tips from the class of 2025', 'https://www.halfwayanywhere.com/trails/pacific-crest-trail/pacific-crest-trail-tips-2025-2026/'),
-      REPORT('KUOW: new monument marks the northern end of the fire-blocked PCT (2026)', 'https://www.kuow.org/climate/2026-08-14/new-monument-marks-northern-end-of-fire-blocked-pacific-crest-trail'),
     ],
     approximate: 'The usual resupply towns and landmarks; the line follows trails near the PCT where they were found.',
     stops: [
