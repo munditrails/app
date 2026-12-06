@@ -1,4 +1,4 @@
-// Adventure Planner service worker: makes the app installable and lets it open without a connection.
+// Munditrails service worker: makes the app installable and lets it open without a connection.
 // - The page: network first (it carries the server's settings), the last copy when offline.
 // - Built files (/assets/*, hashed names): cache first, they never change.
 // - Icons and the manifest: cache, refreshed in the background.

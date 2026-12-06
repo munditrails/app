@@ -48,7 +48,7 @@ export default defineConfig(({ mode, command }) => {
     preview: {
       port,
       host: '0.0.0.0',
-      // Allow the hosting service's domain (e.g. adventure-planner.onrender.com).
+      // Allow the hosting service's domain (e.g. munditrails.onrender.com).
       allowedHosts: true,
     },
     plugins: [

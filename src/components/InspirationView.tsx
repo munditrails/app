@@ -176,7 +176,7 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin }) => {
   const [ready, setReady] = useState(false);
   // Close-up basemap: topographic (default) or satellite; remembered on this device.
   const [basemap, setBasemap] = useState<'topo' | 'satellite'>(() => {
-    try { return localStorage.getItem('adventure-planner.inspire-basemap') === 'satellite' ? 'satellite' : 'topo'; } catch { return 'topo'; }
+    try { return localStorage.getItem('munditrails.inspire-basemap') === 'satellite' ? 'satellite' : 'topo'; } catch { return 'topo'; }
   });
   // Journeys published with the import tool, and whether this user may import (admins only).
   const [published, setPublished] = useState<Journey[]>([]);
@@ -357,7 +357,7 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin }) => {
     if (!ready || !map) return;
     map.setLayoutProperty('satClose', 'visibility', basemap === 'satellite' ? 'visible' : 'none');
     map.setLayoutProperty('base', 'visibility', basemap === 'satellite' ? 'none' : 'visible');
-    try { localStorage.setItem('adventure-planner.inspire-basemap', basemap); } catch { /* not remembered */ }
+    try { localStorage.setItem('munditrails.inspire-basemap', basemap); } catch { /* not remembered */ }
   }, [ready, basemap]);
 
   // All journeys (the chosen one bright, the others faint).

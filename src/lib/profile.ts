@@ -41,7 +41,7 @@ export interface TravellerProfile {
 /** The first version (one set of habits per travel mode), read once and turned into styles. */
 interface LegacyProfile { modes?: Partial<Record<TravelMode, ModeHabits>>; lastMode?: string }
 
-const KEY = 'adventure-planner.profile';
+const KEY = 'munditrails.profile';
 const MAX_NOTES = 10;
 const MAX_STYLES = 12;
 export const emptyProfile = (): TravellerProfile => ({ styles: {}, notes: [], updatedAt: 0 });

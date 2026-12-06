@@ -23,7 +23,7 @@ const configured = (): AffiliateConfig =>
 
 // ---- Consent (remembered on this device) ----
 
-const CONSENT_KEY = 'adventure-planner.consent';
+const CONSENT_KEY = 'munditrails.consent';
 export type Consent = 'accepted' | 'essential' | null;
 
 export function getConsent(): Consent {
