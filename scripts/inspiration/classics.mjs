@@ -284,8 +284,9 @@ export const CLASSICS = [
     vehicle: 'Adventure motorcycle, 7–10 days',
     kind: 'moto',
     color: '#dc2626',
-    summary: 'From Marrakech over the High Atlas by the Tizi n\'Tichka, past kasbahs and film-set Ouarzazate, through the Dades and Todra gorges to the dunes of Merzouga, and back by the Draa valley palm groves. Tarmac for most, with endless dirt tracks for those who want them.',
+    summary: 'From Marrakech over the High Atlas by the Tizi n\'Tichka, past kasbahs and film-set Ouarzazate, through the Dades and Todra gorges to the dunes of Merzouga, and back by the Draa valley palm groves. Tarmac for most, with endless dirt tracks for those who want them. The Tizi n\'Tichka can close for snow and rockfalls, as in January 2026; a tunnel via the Ourika valley is planned but has no start date.',
     sources: [
+      REPORT('Le360: rockfalls revive the Tichka tunnel debate', 'https://fr.le360.ma/politique/les-eboulements-relancent-le-debat-sur-le-tunnel-du-tichka_GAAEZNFRRRFHPP5GIZUAKOQO3E/'),
       REPORT('Mosko Moto: lightweight dual-sport route across Morocco (November 2025)', 'https://moskomoto.com/blogs/mosko-moto-blog/trip-report-lightweight-dual-sport-route-across-morocco'),
       REPORT('Rider Magazine: Morocco adventure tour review (March 2025)', 'https://ridermagazine.com/2025/03/07/imtbike-morocco-adventure-motorcycle-tour-review/'),
     ],
@@ -341,11 +342,11 @@ export const CLASSICS = [
     vehicle: 'Motorcycle or car, 8–12 days',
     kind: 'moto',
     color: '#0d9488',
-    summary: 'A Himalayan loop from Shimla up the Sutlej gorge through Kinnaur, into the cold desert of Spiti with its cliff-top monasteries and villages above 4,000 m, then over the Kunzum La past Chandratal lake and down to Manali. Do it this way round for the altitude.',
+    summary: 'A Himalayan loop from Shimla up the Sutlej gorge through Kinnaur, into the cold desert of Spiti with its cliff-top monasteries and villages above 4,000 m, then over the Kunzum La past Chandratal lake and down to Manali. Do it this way round for the altitude. Landslides on the NH5 in Kinnaur, near Nigulsari and Nesang, blocked the road for days in the 2026 monsoon; keep spare days.',
     sources: [
+      REPORT('Amar Ujala: NH5 closed after the Nigulsari landslide (August 2026)', 'https://www.amarujala.com/himachal-pradesh/rampur-bushahar/kinnaur-nigulsari-landslide-nh5-closed-traffic-jam-august-2026-2026-08-06'),
       REPORT('Walk with Vicky: Chennai to Spiti (October 2025)', 'https://walkwithvicky.blogspot.com/2025/10/chennai-to-spiti-ultimate-himalayan-adventure.html'),
       REPORT('Discover with Dheeraj: Kinnaur–Spiti circuit itinerary', 'https://discoverwithdheeraj.com/kinnaur-spiti-circuit-itinerary-2026/'),
-      REPORT('Travel Coffee: Spiti Valley road status (May 2026)', 'https://travelcoffee.in/blog/spiti-valley-road-status'),
     ],
     approximate: 'The common clockwise loop and overnight villages.',
     stops: [
@@ -395,11 +396,11 @@ export const CLASSICS = [
     vehicle: 'Royal Enfield or any motorcycle, 8–12 days',
     kind: 'moto',
     color: '#16a34a',
-    summary: 'From Bengaluru through Mysuru\'s palace and the coffee hills of Coorg, the forests of Wayanad, the hairpins up to Ooty and Kodaikanal, the tea estates of Munnar, then down to Kerala\'s backwaters and Kochi. Twisty, green and full of spices.',
+    summary: 'From Bengaluru through Mysuru\'s palace and the coffee hills of Coorg, the forests of Wayanad, the hairpins up to Ooty and Kodaikanal, the tea estates of Munnar, then down to Kerala\'s backwaters and Kochi. Twisty, green and full of spices. Tourist vehicles need a free e-pass, applied for online, to enter Ooty (the Nilgiris) and Kodaikanal; there are separate passes for each.',
     sources: [
+      REPORT('Outlook Traveller: the Nilgiris and Kodaikanal e-pass explained', 'https://www.outlooktraveller.com/whats-new/e-pass-system-in-nilgiris-and-kodaikanal'),
       REPORT('Vintage Rides: The Spices Route, a travel story', 'https://www.vintagerides.com/gb/blog/the-spices-route-a-travel-story-by-paul-ollett/'),
       REPORT('xBHP: the southern escapade, riding solo across 5 states', 'https://www.xbhp.com/talkies/tourer/30136-the-southern-escapade-riding-solo-across-5-states'),
-      REPORT('Bike India: Coorg–Ooty–Munnar crowned the world\'s ultimate riding wonder', 'https://bikeindia.in/india-route-crowned-the-worlds-ultimate-riding-wonder/'),
     ],
     approximate: 'A common loop of hill stations; the roads are the router\'s choice.',
     stops: [
