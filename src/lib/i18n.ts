@@ -396,6 +396,7 @@ export const PT: Record<string, string> = {
   "Weather isn't available for this day.": 'O tempo não está disponível para este dia.',
   'Rain {pct}%': 'Chuva {pct}%',
   'Slope': 'Declive',
+  'Legend': 'Legenda',
   'Tip: paste a screenshot with Ctrl+V. The page you are on is added automatically.': 'Dica: cole uma captura de ecrã com Ctrl+V. A página onde está é adicionada automaticamente.',
   'Screenshot': 'Captura de ecrã',
   'Remove the screenshot': 'Remover a captura de ecrã',

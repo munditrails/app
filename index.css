@@ -177,3 +177,16 @@ input, select, textarea, button {
 .journey-label .maplibregl-popup-content { padding: 4px 9px; font-size: 12px; font-weight: 700; color: #1e293b; border-radius: 8px; pointer-events: none; }
 .journey-label .maplibregl-popup-tip { display: none; }
 .journey-label { pointer-events: none; }
+
+/* ---- Phones: bigger small print, fewer controls ---- */
+@media (max-width: 767px) {
+  /* Pinch to zoom and turn: the +/- and compass buttons only take space. */
+  .maplibregl-ctrl-top-right .maplibregl-ctrl-group { display: none; }
+  /* The smallest text sizes, 1–2 px larger (the app uses fixed px sizes for dense panels). */
+  .text-\[9px\] { font-size: 10.5px !important; }
+  .text-\[9\.5px\] { font-size: 11px !important; }
+  .text-\[10px\] { font-size: 11.5px !important; }
+  .text-\[10\.5px\] { font-size: 12px !important; }
+  .text-\[11px\] { font-size: 12.5px !important; }
+  .text-xs { font-size: 0.8125rem !important; line-height: 1.15rem !important; }
+}
