@@ -1371,7 +1371,7 @@ const App: React.FC = () => {
         />
         </div>
         <main className="absolute inset-0 md:relative md:inset-auto md:min-h-0 md:flex-1">
-          <ViewTabs view={view} onChange={openView} documentCount={documentCount} />
+          <ViewTabs view={view} onChange={openView} documentCount={documentCount} user={user} onLogin={handleLogin} onLogout={handleLogout} onShowSaved={() => setShowSaved(true)} />
           {view === 'ride' && (
             <Suspense fallback={null}><RideMode
               routeInfo={routeInfo}

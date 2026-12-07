@@ -284,10 +284,10 @@ const AIAgent: React.FC<AIAgentProps> = ({ onPlanTrip, initialPrompt, startDate,
 
   return (
     <div className="flex flex-col rounded-xl border border-emerald-200 bg-emerald-50/30 shadow-sm dark:border-emerald-900/30 dark:bg-emerald-950/20">
-      {/* Phones: no title bar, the box to write in comes first (the replies scroll below it). */}
-      <div className="hidden border-b border-emerald-200 p-3 items-center gap-2 text-emerald-700 dark:text-emerald-400 dark:border-emerald-900/30 md:flex">
-        <Sparkles size={18} />
-        <h3 className="text-sm font-bold uppercase tracking-tight">{t('AI trip planner')}</h3>
+      {/* Phones: a slim title line; the box to write in comes right after (the replies scroll below it). */}
+      <div className="order-0 flex items-center gap-1.5 border-b border-emerald-200 px-3 py-1.5 text-emerald-700 dark:border-emerald-900/30 dark:text-emerald-400 md:gap-2 md:p-3">
+        <Sparkles size={15} className="md:h-[18px] md:w-[18px]" />
+        <h3 className="text-xs font-bold uppercase tracking-tight md:text-sm">{t('Smart travel agent')}</h3>
       </div>
       
       {(messages.length > 0 || placesProgress) && (
