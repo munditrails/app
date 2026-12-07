@@ -11,7 +11,7 @@ partner or sold, and so personal email stays separate.
 | What | Suggestion | Notes |
 |---|---|---|
 | Email | A project mailbox, e.g. `hello@<domain>` (Google Workspace ~€7/month) or a free Gmail for now | Use it to own every account below. Turn on 2-step verification. |
-| Domain | e.g. `adventureplanner.app` (~€15–20/year) | Also gives the app a proper address instead of `onrender.com`. |
+| Domain | e.g. `munditrails.com` / `munditrails.app` (~€15–20/year) | Also gives the app a proper address instead of `onrender.com`. |
 | Google Cloud / Firebase | Add the project email as **Owner** of project `gen-lang-client-0295109398` (IAM), later remove the personal account; or create a new project and move | Billing account in the project's name; budget alerts at €1/€10/€50. New Maps key restricted to the app's domains. |
 | Gemini / AI keys | New keys created by the project account | Keep keys only in Render settings and `.env.local`, never in git. |
 | GitHub | Done: organization **munditrails**, repository **munditrails/app** (moved from AntonioNogueira/adventure-planner) | Keeps history; Render reconnects to the new owner. |
@@ -485,6 +485,7 @@ their knowledge, responsible for the text and material) and send it. It needs an
 - Accounts: munditrails@gmail.com (recovery: the founder's personal Gmail); GitHub organization munditrails, repo
   munditrails/app. To do: Instagram/Threads/TikTok/YouTube @munditrails; domains at Cloudflare; hello@munditrails.com
   via Cloudflare Email Routing; Render, Firebase, AI keys and Resend moved to the new email.
-- Kept on purpose: the browser storage keys (`adventure-planner.*`, so users keep their settings).
+- Browser storage keys renamed to `munditrails.*` (Dec 2026); the old `adventure-planner.*` ones are moved on the first
+  visit (src/lib/storageMigration.ts), so users keep their settings.
 - Hosting: one Render service, **munditrails** (Frankfurt, branch main): https://munditrails.onrender.com. The old Oregon
   services (adventure-planner, adventure-planner-open) and the duplicate munditrails-open are suspended.

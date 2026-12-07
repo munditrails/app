@@ -23,9 +23,10 @@ const listeners = new Set<() => void>();
 const STALE = 6 * 3600e3;
 const notify = () => listeners.forEach(l => l());
 async function fetchSafety(fresh = false): Promise<SafetyData> {
-  const r = await fetch(`/api/safety${fresh ? `?t=${Date.now()}` : ''}`).catch(() => null);
+  // Always the server's current copy (not one the browser kept from an earlier visit).
+  const r = await fetch(`/api/safety${fresh ? `?t=${Date.now()}` : ''}`, { cache: 'no-cache' }).catch(() => null);
   if (r?.ok) return r.json();
-  const s = await fetch('/safety/latest.json');
+  const s = await fetch('/safety/latest.json', { cache: 'no-cache' });
   if (!s.ok) throw new Error(String(s.status));
   return s.json();
 }
@@ -35,8 +36,9 @@ function ensureSafety() {
     current = d; failed = false; notify();
     let tries = 0;
     const recheck = () => {
-      if (!current || Date.now() - Date.parse(current.updated) < STALE || tries++ >= 6) return;
-      setTimeout(() => fetchSafety(true).then(n => { if (Date.parse(n.updated) > Date.parse(current!.updated)) { current = n; notify(); } }).catch(() => undefined).finally(recheck), 45000);
+      // A server that just woke up rebuilds in the background (a few minutes): keep asking for up to 15 minutes.
+      if (!current || Date.now() - Date.parse(current.updated) < STALE || tries++ >= 30) return;
+      setTimeout(() => fetchSafety(true).then(n => { if (Date.parse(n.updated) > Date.parse(current!.updated)) { current = n; notify(); } }).catch(() => undefined).finally(recheck), 30000);
     };
     recheck();
   }).catch(() => { failed = true; notify(); }).finally(() => { loading = null; });

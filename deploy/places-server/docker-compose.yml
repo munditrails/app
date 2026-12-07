@@ -1,4 +1,4 @@
-# Adventure Planner place server: an Overpass API with OpenStreetMap data for your region, behind HTTPS.
+# Munditrails place server: an Overpass API with OpenStreetMap data for your region, behind HTTPS.
 # On a small rented Linux server with Docker:  DOMAIN=places.example.com docker compose up -d
 # Then set OVERPASS_URL=https://places.example.com/api/interpreter in the app's settings (Render → Environment).
 services:

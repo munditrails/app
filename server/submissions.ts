@@ -15,7 +15,7 @@ export interface SubmissionEnv {
   ADMIN_EMAIL?: string;
   /** Sender, e.g. "Munditrails <journeys@munditrails.com>"; default Resend's test sender (can only email the account owner). */
   EMAIL_FROM?: string;
-  /** The app's public address for links in emails, e.g. https://adventure-planner-otj3.onrender.com (default: the request's host). */
+  /** The app's public address for links in emails, e.g. https://munditrails.onrender.com (default: the request's host). */
   PUBLIC_URL?: string;
 }
 

@@ -34,7 +34,11 @@ export default defineConfig(({ mode, command }) => {
   const maptilerKey = /^[A-Za-z0-9]{8,64}$/.test((env.MAPTILER_KEY || '').trim()) ? env.MAPTILER_KEY.trim() : undefined;
   // Geoapify Places (places near stops) is a browser key too: restrict it to the app's sites in the Geoapify dashboard.
   const geoapifyKey = /^[A-Za-z0-9]{16,64}$/.test((env.GEOAPIFY_KEY || '').trim()) ? env.GEOAPIFY_KEY.trim() : undefined;
-  const appConfig = JSON.stringify({ authProviders, checkout, affiliates, services, maptilerKey, geoapifyKey }).replace(/</g, '\\u003c');
+  // Who sees the Feedback button: 'testers' (Pro plan, e.g. friends in PLAN_OVERRIDES; the default), 'all' (logged-in) or 'off'.
+  const feedback = ['all', 'testers', 'off'].includes((env.FEEDBACK_BUTTON || '').trim()) ? env.FEEDBACK_BUTTON.trim() : 'testers';
+  // The deployed version (Render sets RENDER_GIT_COMMIT), so feedback says which version it's about.
+  const version = (env.RENDER_GIT_COMMIT || process.env.RENDER_GIT_COMMIT || '').slice(0, 7);
+  const appConfig = JSON.stringify({ authProviders, checkout, affiliates, services, maptilerKey, geoapifyKey, feedback, version }).replace(/</g, '\\u003c');
   const configScript = `<script>window.__APP_CONFIG__ = ${appConfig};</script>`;
   const servePage = (html: string) => html.replace('<!--APP_CONFIG-->', configScript);
   // Hosting services (Render, Cloud Run…) tell the app which port to use.
@@ -48,7 +52,7 @@ export default defineConfig(({ mode, command }) => {
     preview: {
       port,
       host: '0.0.0.0',
-      // Allow the hosting service's domain (e.g. adventure-planner.onrender.com).
+      // Allow the hosting service's domain (e.g. munditrails.onrender.com).
       allowedHosts: true,
     },
     plugins: [

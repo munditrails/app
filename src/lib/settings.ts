@@ -65,7 +65,7 @@ export function detectDefaults(languages: readonly string[], timeZone = ''): App
 
 // ---- The store (shared by every React root, including map popups) ----
 
-const KEY = 'adventure-planner.settings';
+const KEY = 'munditrails.settings';
 
 function browserDefaults(): AppSettings {
   if (typeof navigator === 'undefined') return { units: 'metric', currency: 'EUR', language: 'en' };

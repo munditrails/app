@@ -238,7 +238,8 @@ const MapView: React.FC<MapProps> = ({
     popupRootRef.current = createRoot(content);
     popupRootRef.current.render(node);
     popupRef.current?.remove();
-    popupRef.current = new maplibregl.Popup({ maxWidth: '400px', offset, focusAfterOpen: false })
+    // closeOnClick off: the map's own click closes it (and does nothing else), as in other maps.
+    popupRef.current = new maplibregl.Popup({ maxWidth: '400px', offset, focusAfterOpen: false, closeOnClick: false })
       .setLngLat([at.lng, at.lat]).setDOMContent(content).addTo(map);
     // Keep the whole popup in view as its content loads and grows: clear of the view tabs at the top, the screen
     // edges at the sides and, on phones, the planner sheet at the bottom. Too tall to fit: its top stays in view.
@@ -425,6 +426,12 @@ const MapView: React.FC<MapProps> = ({
 
     map.on('click', (e) => {
       if (justDragged) return;
+      // A popup is open: a click elsewhere on the map only closes it (it doesn't also open the add-a-stop menu).
+      if (popupRef.current?.isOpen()) {
+        popupRef.current.remove();
+        openStopRef.current = null;
+        return;
+      }
       const hit = map.getLayer('route-line') ? map.queryRenderedFeatures([[e.point.x - 4, e.point.y - 4], [e.point.x + 4, e.point.y + 4]], { layers: ['route-line'] }) : [];
       const at = { lat: e.lngLat.lat, lng: e.lngLat.lng };
       if (hit.length) {

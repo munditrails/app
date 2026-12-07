@@ -12,6 +12,10 @@ declare global {
     maptilerKey?: string;
     /** Geoapify's browser key (restricted to the app's sites): places near stops, before Overpass. */
     geoapifyKey?: string;
+    /** Who sees the Feedback button: 'testers' (Pro), 'all' (logged-in) or 'off'. */
+    feedback?: 'testers' | 'all' | 'off';
+    /** The deployed version (short commit). */
+    version?: string;
   } }
 }
 

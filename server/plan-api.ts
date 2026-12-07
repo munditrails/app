@@ -7,6 +7,7 @@ import firebaseConfig from '../firebase-applet-config.json';
 import { verifyIdToken, readPlanRecord, isAdmin, Caller } from './auth';
 import { PlanId, UsageKind, UsageCounter, effectivePlan, limitsFor, parsePlanOverrides, Limits } from '../src/lib/plans';
 import { isLocalUrl, readLink, linkAsText } from './link';
+import { readFeedback, sendFeedback, type FeedbackEnv } from './feedback';
 import { parseQuickIntent, placeLike, isBareCountry, quickReply } from './quickIntent';
 import { applyKnownRoute, findKnownRoute, knownRouteHint } from './knownRoutes';
 import { ChatTurn, ScreeningReport, SubmissionEnv, automaticChecks, buildJourneyChatPrompt, buildScreeningPrompt, emailAdmin, readSubmission, screeningJsonSchema } from './submissions';
@@ -21,7 +22,7 @@ import { ChatTurn, ScreeningReport, SubmissionEnv, automaticChecks, buildJourney
 // Routes, overnight stops and place suggestions come from OpenStreetMap services in the browser, not from the AI.
 // Provider order: Claude (ANTHROPIC_API_KEY), then Gemini (GEMINI_API_KEY), then OpenAI (OPENAI_API_KEY).
 
-export interface PlanEnv extends SubmissionEnv {
+export interface PlanEnv extends SubmissionEnv, FeedbackEnv {
   /** Longest wait for the AI on a plan before the quick reading answers (ms, default 25000). */
   AI_DEADLINE_MS?: string;
   ANTHROPIC_API_KEY?: string;
@@ -44,6 +45,8 @@ export interface PlanEnv extends SubmissionEnv {
 // ---- Plans: who is calling, their plan and today's usage ----
 
 const planUsage = new UsageCounter();
+/** Feedback sent per person today (a cap of 30, against accidents and abuse). */
+const feedbackCount = new Map<string, { day: string; n: number }>();
 
 interface Account { who: string; plan: PlanId; limits: Limits; caller: Caller | null; enforced: boolean }
 
@@ -926,7 +929,7 @@ const SUPPORTED_BINARY = new Set(['application/pdf', 'image/png', 'image/jpeg', 
 
 function createHandler(env: PlanEnv): Connect.NextHandleFunction {
   return async (req, res, next) => {
-    const routes = ['/api/plan', '/api/extract-reservation', '/api/extract-link', '/api/me', '/api/usage', '/api/import-journey', '/api/health', '/api/journey-chat', '/api/submit-journey', '/api/screen-journey'];
+    const routes = ['/api/feedback', '/api/plan', '/api/extract-reservation', '/api/extract-link', '/api/me', '/api/usage', '/api/import-journey', '/api/health', '/api/journey-chat', '/api/submit-journey', '/api/screen-journey'];
     if (!req.url || !routes.includes(req.url)) return next();
     if (req.url === '/api/me') {
       if (req.method !== 'GET') return sendJson(res, 405, { error: 'Method not allowed' });
@@ -956,12 +959,32 @@ function createHandler(env: PlanEnv): Connect.NextHandleFunction {
 
     let body: any;
     try {
-      body = JSON.parse(await readBody(req, req.url === '/api/extract-reservation' || req.url === '/api/journey-chat' ? 15_000_000 : 100_000));
+      body = JSON.parse(await readBody(req, req.url === '/api/extract-reservation' || req.url === '/api/journey-chat' ? 15_000_000 : req.url === '/api/feedback' ? 3_000_000 : 100_000));
     } catch {
       return sendJson(res, 400, { error: 'Invalid or too large request body' });
     }
 
     const acct = await account(env, req);
+    // Feedback from testers: an issue in the private feedback repository (server/feedback.ts).
+    if (req.url === '/api/feedback') {
+      if (!acct.caller) return sendJson(res, 401, { error: 'Log in to send feedback.' });
+      const today = new Date().toISOString().slice(0, 10);
+      const sent = feedbackCount.get(acct.who);
+      const n = sent?.day === today ? sent.n : 0;
+      if (n >= 30) return sendJson(res, 429, { error: "That's a lot of feedback for one day, thank you! More tomorrow." });
+      const f = readFeedback(body);
+      if (!f) return sendJson(res, 400, { error: 'Write a few words first.' });
+      try {
+        const issue = await sendFeedback(env, f, acct.caller, acct.plan);
+        if (issue === null) return sendJson(res, 503, { error: "Feedback isn't set up on the server yet." });
+        feedbackCount.set(acct.who, { day: today, n: n + 1 });
+        return sendJson(res, 200, { ok: true, issue });
+      } catch (err) {
+        console.error('[feedback] failed:', err instanceof Error ? err.message : err);
+        return sendJson(res, 502, { error: "Couldn't send it right now. Please try again in a minute." });
+      }
+    }
+
     if (req.url === '/api/usage') {
       const amount = Math.max(1, Math.min(50, Number(body.amount) || 1));
       if (!allow(res, acct, 'placeSearches', amount)) return;

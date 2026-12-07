@@ -4,6 +4,7 @@ const MapView = lazy(() => import('./components/Map'));
 // Screens opened on demand are loaded when first shown (a smaller first download).
 const SavedRoutes = lazy(() => import('./components/SavedRoutes'));
 const LoginDialog = lazy(() => import('./components/LoginDialog'));
+const FeedbackButton = lazy(() => import('./components/FeedbackButton'));
 const BudgetView = lazy(() => import('./components/BudgetView'));
 const DocumentsView = lazy(() => import('./components/DocumentsView'));
 const RideMode = lazy(() => import('./components/RideMode'));
@@ -251,7 +252,7 @@ const App: React.FC = () => {
   const viasRef = useRef<Via[]>([]);
   const updateVias = (next: Via[]) => { viasRef.current = next; setVias(next); };
   // Category names that depend on the trip ("Bike shops", "Mechanics"…).
-  setTravelContext(travelMode, vehicle, tripStyle.interests);
+  setTravelContext(travelMode, vehicle, tripStyle.interests, tripStyle.budgetStyle);
   const passThroughRef = useRef<{ stopsKey: string; via: { name: string; beforeStop: number }[] } | null>(null);
   // Which stop is reading a reservation file ('start', 'stop-2', 'end' or 'any').
   const [attachingKey, setAttachingKey] = useState<string | null>(null);
@@ -365,6 +366,8 @@ const App: React.FC = () => {
   // The AI has understood the request; the map services do the rest: overnight stops along the real
   // route, the route itself, then Places suggestions for every stop.
   const handlePlanTrip = async (intent: TripIntent, baseOptions: RouteOptions = routeOptions): Promise<PlanSummary | null> => {
+    // The trip's vehicle and style are set in the same moment as this runs: the places (and nights) need them now.
+    setTravelContext(intent.travelMode, intent.vehicle || undefined, intent.interests, intent.budgetStyle);
     if (!(await whenMapReady())) return null;
     lastIntentRef.current = intent;
     // The plan's own choice about ferries wins (from the request or the planner's ferry question).
@@ -418,7 +421,7 @@ const App: React.FC = () => {
     const allRefs: StopRef[] = [{ kind: 'start' }, ...stops.map((_, index) => ({ kind: 'stop' as const, index })), { kind: 'end' }];
     const allLocations = [intent.origin, ...stops.map(s => s.position || s.name), intent.destination];
     const eager = stops.length <= MAX_EAGER_STOPS ? allRefs.map((_, i) => i) : [0, allRefs.length - 1];
-    loadSuggestions(eager.map(i => allRefs[i]), eager.map(i => allLocations[i]), intent.travelMode, intent.lodging);
+    loadSuggestions(eager.map(i => allRefs[i]), eager.map(i => allLocations[i]), intent.travelMode, intent.lodging, intent.vehicle || '');
     const totalKm = legs.reduce((sum, l) => sum + (l.distanceMeters || 0), 0) / 1000;
     const ferryTotal = legs.reduce((sum, l) => sum + (l.ferryKm || 0), 0);
     const ferryLeg = legs.reduce<{ i: number; km: number } | null>((best, l, i) =>
@@ -880,7 +883,7 @@ const App: React.FC = () => {
   };
 
   // Fetch place suggestions for several stops (in the background).
-  const loadSuggestions = async (refs: StopRef[], locations: (string | LatLng)[], mode: string, lodgingPref: LodgingPreference) => {
+  const loadSuggestions = async (refs: StopRef[], locations: (string | LatLng)[], mode: string, lodgingPref: LodgingPreference, tripVehicle: string = vehicle || '') => {
     if (!refs.length) return;
     // Each stop's suggestions count as one place search (the costly part of a trip).
     if (!(await takePlaceSearches(refs.length))) {
@@ -904,7 +907,7 @@ const App: React.FC = () => {
       // Only the latest request for a stop counts (it may have moved since an earlier one was sent).
       const key = refKeyOf(ref);
       placesRequestRef.current[key] = batch;
-      placeSuggestions(locations[i], mode, lodgingPref, 3, vehicle || '')
+      placeSuggestions(locations[i], mode, lodgingPref, 3, tripVehicle)
         .then(fresh => {
           if (placesRequestRef.current[key] === batch && fresh.length) updateStopInterests(ref, cats => mergeSuggestions(cats, fresh));
           settled(true);
@@ -929,7 +932,7 @@ const App: React.FC = () => {
     setTripStyle(style);
     setHasChanges(true);
     if ((style.interests || []).join(',') === before) return;
-    setTravelContext(travelMode, vehicle, style.interests);
+    setTravelContext(travelMode, vehicle, style.interests, style.budgetStyle);
     const loaded = allStops().filter(({ ref }) => {
       const cats = ref.kind === 'start' ? routeInfo?.originInterests : ref.kind === 'end' ? routeInfo?.destinationInterests : waypoints[ref.index!]?.interests;
       return cats?.some(c => c.items.some(i => !isOwn(i)));
@@ -1219,6 +1222,28 @@ const App: React.FC = () => {
     }
   };
 
+  // Share a saved trip straight from the list (without opening it): make its link viewable, then the phone's share
+  // sheet (WhatsApp, email…) where there is one, else copy the link.
+  const handleShareSaved = async (route: RouteInfo) => {
+    if (!route.id || !user) return;
+    const link = `${window.location.origin}${window.location.pathname}?trip=${route.id}`;
+    try {
+      if (!route.shared) await updateDoc(doc(db, 'trips', route.id), { shared: true });
+      setSavedRoutes(list => list.map(r => (r.id === route.id ? { ...r, shared: true } : r)));
+      if (route.id === currentTripId) { setRouteInfo(prev => prev && { ...prev, shared: true }); setShareLink(link); }
+      const title = route.name || `${route.origin.split(',')[0]} → ${route.destination.split(',')[0]}`;
+      if (typeof navigator.share === 'function') {
+        await navigator.share({ title, text: tr('My trip on Munditrails: {name}', { name: title }), url: link }).catch(() => undefined);
+      } else {
+        await navigator.clipboard?.writeText(link).catch(() => undefined);
+        setToast({ message: tr('Share link copied. Anyone with the link can view this trip.'), type: 'success' });
+      }
+    } catch (err) {
+      console.error('Sharing failed:', err);
+      setToast({ message: tr('Could not share the trip. Check the Firestore rules (see README).'), type: 'error' });
+    }
+  };
+
   const handleStopSharing = async () => {
     if (!currentTripId) return;
     try {
@@ -1428,6 +1453,7 @@ const App: React.FC = () => {
             onClose={() => setShowSaved(false)}
             onLoad={handleLoadRoute}
             onDelete={handleDeleteRoute}
+            onShare={handleShareSaved}
           /></Suspense>
         )}
 
@@ -1442,6 +1468,16 @@ const App: React.FC = () => {
         )}
 
         <ConsentBanner />
+
+        {/* Testers' feedback (FEEDBACK_BUTTON): where they are and their trip go with what they write. */}
+        <Suspense fallback={null}><FeedbackButton signedIn={Boolean(user)} context={() => ({
+          view,
+          trip: routeInfo ? {
+            request: lastIntentRef.current, origin: routeInfo.origin, destination: routeInfo.destination,
+            stops: routeInfo.waypoints.map(w => w.location), distance: routeInfo.distance, travelMode, vehicle: vehicle || '',
+            startDate: startDate || '', savedTripId: currentTripId || '',
+          } : undefined,
+        })} /></Suspense>
 
         {plansReason !== undefined && (
           <Suspense fallback={null}><PlansDialog

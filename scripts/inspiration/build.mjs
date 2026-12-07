@@ -116,10 +116,11 @@ function simplify(points, tol = 0.01) {
   while (stack.length) {
     const [s, e] = stack.pop();
     const [ax, ay] = points[s], [bx, by] = points[e];
-    const dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy) || 1e-12;
+    const dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy);
     let max = 0, at = -1;
     for (let i = s + 1; i < e; i++) {
-      const d = Math.abs(dy * points[i][0] - dx * points[i][1] + bx * ay - by * ax) / len;
+      // A loop (start and end at the same place) has no segment to measure from: measure from the start instead.
+      const d = len < 1e-9 ? Math.hypot(points[i][0] - ax, points[i][1] - ay) : Math.abs(dy * points[i][0] - dx * points[i][1] + bx * ay - by * ax) / len;
       if (d > max) { max = d; at = i; }
     }
     if (max > tol && at > 0) { keep[at] = 1; stack.push([s, at], [at, e]); }
@@ -288,7 +289,9 @@ for (const j of JOURNEYS.filter(j => existsSync(new URL(`${j.id}.json`, OUT)))) 
   // A journey that is all crossing (a row across an ocean) is drawn as it is.
   const crossing = !pieces.length;
   if (crossing) pieces.push(full.legs.flatMap(l => l.line));
-  const overview = pieces.map(p => round(simplify(p, 0.3))).filter(p => p.length > 1);
+  // Small loops (a trek, a short circuit) fit inside the 0.3° tolerance: give them finer detail so they still show.
+  const light = p => { const s = simplify(p, 0.3); return s.length <= 3 ? simplify(p, 0.03) : s; };
+  const overview = pieces.map(p => round(light(p))).filter(p => p.length > 1);
   const { stops, legs, ...meta } = full;
   const cover = stops.find(s => s.photo)?.photo || await bookCover(full) || null;
   index.push({ ...meta, stopCount: stops.length, cover, overview, ...(crossing ? { crossing: true } : {}) });

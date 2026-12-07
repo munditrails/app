@@ -23,8 +23,12 @@ export function categoryId(name: string): CategoryId {
 }
 
 // The traveller's mode, vehicle and interests, for names and places that depend on them (set by the app).
-let travel: { mode: string; vehicle?: string; interests?: Interest[] } = { mode: 'DRIVING' };
-export function setTravelContext(mode: string, vehicle?: string, interests?: Interest[]) { travel = { mode, vehicle, interests }; }
+let travel: { mode: string; vehicle?: string; interests?: Interest[]; budget?: string } = { mode: 'DRIVING' };
+export function setTravelContext(mode: string, vehicle?: string, interests?: Interest[], budget?: string) { travel = { mode, vehicle, interests, budget }; }
+/** The trip's budget style ('shoestring', 'mid', 'comfort' or ''), for ordering places to stay. */
+export function travelBudget(): string { return travel.budget || ''; }
+/** The trip's vehicle ('campervan', '4x4', 'motorcycle'… or ''). */
+export function travelVehicle(): string { return travel.vehicle || ''; }
 /** What the traveller likes to stop for (empty: a bit of everything). */
 export function travelInterests(): Interest[] { return travel.interests || []; }
 

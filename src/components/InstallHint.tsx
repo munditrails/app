@@ -3,7 +3,7 @@ import { Smartphone, Share, X } from 'lucide-react';
 import { useInstall } from '../lib/install';
 import { useSettings } from '../lib/settings';
 
-const DISMISSED = 'adventure-planner.install-hint';
+const DISMISSED = 'munditrails.install-hint';
 
 /** "Install the app": a button where the browser offers it (Android, desktop Chrome), instructions on iPhone. */
 const InstallHint: React.FC<{ compact?: boolean; dismissible?: boolean }> = ({ compact, dismissible }) => {

@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { useSettings } from '../lib/settings';
-import { X, Navigation, Trash2, ArrowRight } from 'lucide-react';
+import { X, Navigation, Trash2, ArrowRight, Share2, Link2 } from 'lucide-react';
 import { RouteInfo } from '../types';
 
 interface SavedRoutesProps {
@@ -8,9 +8,11 @@ interface SavedRoutesProps {
   onClose: () => void;
   onLoad: (route: RouteInfo) => void;
   onDelete: (id: string) => void;
+  /** Send the trip to someone (makes its link viewable and opens the share sheet, or copies the link). */
+  onShare: (route: RouteInfo) => void;
 }
 
-const SavedRoutes: React.FC<SavedRoutesProps> = ({ routes, onClose, onLoad, onDelete }) => {
+const SavedRoutes: React.FC<SavedRoutesProps> = ({ routes, onClose, onLoad, onDelete, onShare }) => {
   const { t, localizeText, locale } = useSettings();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -39,9 +41,13 @@ const SavedRoutes: React.FC<SavedRoutesProps> = ({ routes, onClose, onLoad, onDe
           ) : (
             <div className="grid gap-4">
               {sorted.map((route) => (
-                <div 
-                  key={route.id} 
-                  className="group relative rounded-xl border border-emerald-100 bg-background p-4 transition-all hover:border-emerald-500/50 hover:shadow-md"
+                // The whole card opens the trip on the map; Share and Delete act on their own.
+                <div
+                  key={route.id}
+                  role="button" tabIndex={0} title={t('Open on the map')}
+                  onClick={() => onLoad(route)}
+                  onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onLoad(route); } }}
+                  className="group relative cursor-pointer rounded-xl border border-emerald-100 bg-background p-4 transition-all hover:border-emerald-500/50 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600"
                 >
                   <div className="mb-4 flex items-center justify-between">
                     <div className="flex flex-col">
@@ -58,14 +64,19 @@ const SavedRoutes: React.FC<SavedRoutesProps> = ({ routes, onClose, onLoad, onDe
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
+                      {route.shared && (
+                        <span className="flex items-center gap-1 text-[10px] font-semibold text-emerald-700" title={t('Anyone with the link can view this trip.')}><Link2 size={12} />{t('Shared')}</span>
+                      )}
                       <button
-                        onClick={() => onLoad(route)}
-                        className="rounded-lg bg-emerald-600/10 px-3 py-1 text-xs font-bold text-emerald-600 hover:bg-emerald-600 hover:text-white transition-colors"
+                        onClick={(e) => { e.stopPropagation(); onShare(route); }}
+                        title={t('Send this trip to someone')}
+                        className="flex items-center gap-1 rounded-lg bg-emerald-600/10 px-2.5 py-1 text-xs font-bold text-emerald-700 transition-colors hover:bg-emerald-600 hover:text-white"
                       >
-                        {t('Load')}
+                        <Share2 size={13} />{t('Share')}
                       </button>
                       <button
-                        onClick={() => {
+                        onClick={(e) => {
+                          e.stopPropagation();
                           if (window.confirm(t('Delete "{name}"?', { name: route.name || t('this expedition') }))) onDelete(route.id!);
                         }}
                         aria-label={t('Delete expedition')}

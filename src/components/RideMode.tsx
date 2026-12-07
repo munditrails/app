@@ -40,7 +40,7 @@ interface RideModeProps {
 
 type GpsState = 'waiting' | 'ok' | 'denied' | 'unavailable';
 
-const VOICE_KEY = 'adventure-planner.voice';
+const VOICE_KEY = 'munditrails.voice';
 const readVoice = () => { try { return localStorage.getItem(VOICE_KEY) === '1'; } catch { return false; } };
 
 const TURN_ICON: Record<TurnKind, typeof ArrowUp> = {

@@ -144,7 +144,7 @@ if (outro && existsSync(outro)) {
   const lines = text.split('\n');
   const draw = lines.map((l, i) => `drawtext=fontfile=${FONT}:text='${l}':fontcolor=white:fontsize=64:x=(w-text_w)/2:y=h*0.36+${i * 80}:shadowcolor=black@0.6:shadowx=3:shadowy=3`).join(',');
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', '1', '-t', '5', '-i', outro,
-    '-vf', `scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,${draw},drawtext=fontfile=${FONT}:text='ADVENTURE PLANNER · LINK IN BIO':fontcolor=white:fontsize=34:x=(w-text_w)/2:y=h*0.82:shadowcolor=black@0.6:shadowx=2:shadowy=2,fade=t=in:st=0:d=0.4`,
+    '-vf', `scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,${draw},drawtext=fontfile=${FONT}:text='MUNDITRAILS · LINK IN BIO':fontcolor=white:fontsize=34:x=(w-text_w)/2:y=h*0.82:shadowcolor=black@0.6:shadowx=2:shadowy=2,fade=t=in:st=0:d=0.4`,
     '-an', '-c:v', 'libx264', '-crf', '19', '-pix_fmt', 'yuv420p', f]);
   segs.push(f);
 }
