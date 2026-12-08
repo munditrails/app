@@ -451,11 +451,11 @@ export const CLASSICS = [
     vehicle: '4x4 with rooftop tent, 12–16 days',
     kind: '4x4',
     color: '#c2410c',
-    summary: 'The classic self-drive: from Windhoek over the escarpment to the red dunes of Sossusvlei, along the foggy Atlantic coast at Swakopmund and Cape Cross, through Spitzkoppe and the rock art of Damaraland, to the waterholes of Etosha. Long gravel roads, few people, huge skies.',
+    summary: 'The classic self-drive: from Windhoek over the escarpment to the red dunes of Sossusvlei, along the foggy Atlantic coast at Swakopmund and Cape Cross, through Spitzkoppe and the rock art of Damaraland, to the waterholes of Etosha. Long gravel roads, few people, huge skies. Many nationalities now pay for a visa on arrival or an e-visa (NAD 1,600 for non-African visitors); make sure the visa itself is issued before you fly.',
     sources: [
+      REPORT('Namibian.org: Namibia visa travel advice', 'https://namibian.org/namibia/travel-advice-detail?slug=visa'),
       REPORT('This Is Pure Felicity: Namibia road trip, 4,460 km (April 2026)', 'https://thisispurefelicity.blogspot.com/2026/04/namibia-road-trip-4460-kilometers-of.html'),
       REPORT('Lizy Travels the World: Namibia road trip day by day', 'https://lizytravelstheworld.com/namibia-road-trip-two-week-itinerary-day-by-day/'),
-      REPORT('Rough Guides: planning a self-drive safari in Namibia', 'https://www.roughguides.com/namibia/self-drive-safari/'),
     ],
     approximate: 'A common two-week loop; the gravel roads are the router\'s choice.',
     stops: [
@@ -506,8 +506,9 @@ export const CLASSICS = [
     vehicle: 'Touring or road bike, 10–14 days',
     kind: 'bike',
     color: '#0369a1',
-    summary: 'From Cape Town through the Winelands to whale-watching Hermanus, inland over the Tradouw Pass to Route 62 and the ostrich country of the Little Karoo, then over the Outeniqua mountains to the lagoons and forests of the Garden Route at Knysna.',
+    summary: 'From Cape Town through the Winelands to whale-watching Hermanus, inland over the Tradouw Pass to Route 62 and the ostrich country of the Little Karoo, then over the Outeniqua mountains to the lagoons and forests of the Garden Route at Knysna. Floods in May 2026 closed dozens of roads around the Garden Route and Little Karoo, including Meiringspoort and the Robinson Pass; check road status after heavy rain.',
     sources: [
+      REPORT('TimesLive: flooding hits the Garden Route (May 2026)', 'https://www.timeslive.co.za/news/south-africa/2026-05-07-flooding-forces-closure-of-natures-valley-camp-as-severe-weather-hit-garden-route/'),
       REPORT('Exodus: cycling the Garden Route, trip notes (2025)', 'https://www.exodus.co.uk/tripnotes/mzc/20311'),
       REPORT('Cycloscope: Tradouw Pass, Barrydale and the Seven Passes Road', 'https://cycloscope.net/tradouw-pass-barrydale-seven-passes/'),
     ],
