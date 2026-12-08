@@ -181,6 +181,8 @@ const MapView: React.FC<MapProps> = ({
   const [mapType, setMapType] = useState<MapType>('topo');
   // 3D: the map tilted over the terrain (free elevation tiles), to see the climbs of a bike or hiking route.
   const [terrain3d, setTerrain3d] = useState(false);
+  // Phones: the map-type buttons are folded to the current one until tapped.
+  const [typesOpen, setTypesOpen] = useState(false);
   const terrain3dRef = useRef(false);
   terrain3dRef.current = terrain3d;
   const tiltedRef = useRef(false);
@@ -610,7 +612,8 @@ const MapView: React.FC<MapProps> = ({
       )}
 
       {/* Category legend: show or hide suggestion pins */}
-      <div className="absolute left-3 top-[7.25rem] z-10 flex flex-wrap gap-1 md:bottom-8 md:left-6 md:top-auto">
+      {/* Phones: in the same row as the (folded) map-type button, so the map keeps its space. */}
+      <div className={cn("absolute left-[3.6rem] right-3 top-16 z-10 flex-wrap gap-1 md:bottom-8 md:left-6 md:right-auto md:top-auto", waypoints.length || routeInfo ? 'flex' : 'hidden')}>
         {CATEGORY_IDS.map(id => {
           const hidden = hiddenCategories.includes(id);
           return (
@@ -634,16 +637,23 @@ const MapView: React.FC<MapProps> = ({
       </div>
 
       {/* Map style controls */}
-      <div className="absolute left-3 top-16 z-10 md:left-6 md:top-6">
+      {/* Phones: folded to the current type; tapping it shows the others (and 3D). */}
+      <div className="absolute left-3 top-16 z-20 md:left-6 md:top-6">
         <div className="flex flex-row gap-1 overflow-hidden rounded-xl border border-white/20 bg-white/85 p-1 shadow-xl backdrop-blur-md md:flex-col">
           {MAP_TYPES.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
-              onClick={() => setMapType(id)}
+              onClick={() => {
+                const phone = !window.matchMedia('(min-width: 768px)').matches;
+                if (phone && !typesOpen) { setTypesOpen(true); return; }
+                setMapType(id); setTypesOpen(false);
+              }}
               aria-pressed={mapType === id}
+              aria-expanded={typesOpen}
               title={t(label)}
               className={cn(
                 "flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-bold transition-all md:px-3",
+                mapType !== id && !typesOpen && "hidden md:flex",
                 mapType === id ? "bg-emerald-600 text-white shadow-lg shadow-emerald-900/20" : "text-muted-foreground hover:bg-emerald-50 hover:text-emerald-600"
               )}
             >
@@ -652,11 +662,12 @@ const MapView: React.FC<MapProps> = ({
             </button>
           ))}
           <button
-            onClick={() => setTerrain3d(v => !v)}
+            onClick={() => { setTerrain3d(v => !v); setTypesOpen(false); }}
             aria-pressed={terrain3d}
             title={terrain3d ? t('Back to the flat map') : t('Tilt the map to see the terrain in 3D (right-drag or two fingers to turn)')}
             className={cn(
               "flex items-center gap-2 rounded-lg border-emerald-900/10 px-2.5 py-2 text-xs font-bold transition-all md:mt-1 md:border-t md:px-3",
+              !typesOpen && !terrain3d && "hidden md:flex",
               terrain3d ? "bg-emerald-600 text-white shadow-lg shadow-emerald-900/20" : "text-muted-foreground hover:bg-emerald-50 hover:text-emerald-600"
             )}
           >

@@ -284,15 +284,16 @@ const AIAgent: React.FC<AIAgentProps> = ({ onPlanTrip, initialPrompt, startDate,
 
   return (
     <div className="flex flex-col rounded-xl border border-emerald-200 bg-emerald-50/30 shadow-sm dark:border-emerald-900/30 dark:bg-emerald-950/20">
-      <div className="border-b border-emerald-200 p-3 flex items-center gap-2 text-emerald-700 dark:text-emerald-400 dark:border-emerald-900/30">
-        <Sparkles size={18} />
-        <h3 className="text-sm font-bold uppercase tracking-tight">{t('AI trip planner')}</h3>
+      {/* Phones: a slim title line; the box to write in comes right after (the replies scroll below it). */}
+      <div className="order-0 flex items-center gap-1.5 border-b border-emerald-200 px-3 py-1.5 text-emerald-700 dark:border-emerald-900/30 dark:text-emerald-400 md:gap-2 md:p-3">
+        <Sparkles size={15} className="md:h-[18px] md:w-[18px]" />
+        <h3 className="text-xs font-bold uppercase tracking-tight md:text-sm">{t('Smart travel agent')}</h3>
       </div>
       
       {(messages.length > 0 || placesProgress) && (
         <div 
           ref={scrollRef}
-          className="max-h-[320px] overflow-y-auto p-3 space-y-3 border-b border-emerald-200 dark:border-emerald-900/30"
+          className="order-2 max-h-[45dvh] overflow-y-auto p-3 space-y-3 border-t border-emerald-200 dark:border-emerald-900/30 md:order-none md:max-h-[320px] md:border-b md:border-t-0"
         >
           {messages.map((msg, i) => (
             <div 
@@ -348,7 +349,7 @@ const AIAgent: React.FC<AIAgentProps> = ({ onPlanTrip, initialPrompt, startDate,
         </div>
       )}
 
-      <div className="p-3 relative">
+      <div className="order-1 p-2 relative md:order-none md:p-3">
         <textarea
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
@@ -360,13 +361,13 @@ const AIAgent: React.FC<AIAgentProps> = ({ onPlanTrip, initialPrompt, startDate,
           }}
           placeholder={placeholder}
           aria-label={t('Describe your adventure')}
-          className="min-h-[80px] w-full rounded-lg border border-emerald-200 bg-background p-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-emerald-800"
+          className="min-h-[64px] w-full rounded-lg border border-emerald-200 bg-background p-3 pr-12 text-[16px] focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-emerald-800 md:min-h-[80px] md:text-sm"
         />
         <button
           onClick={() => handlePlan()}
           disabled={isPlanning || !prompt.trim()}
           aria-label={t('Plan adventure')}
-          className="absolute bottom-6 right-6 rounded-md bg-emerald-600 p-2 text-white shadow-md transition-all hover:bg-emerald-700 hover:scale-105 disabled:opacity-50"
+          className="absolute bottom-5 right-5 rounded-md bg-emerald-600 p-2 text-white md:bottom-6 md:right-6 shadow-md transition-all hover:bg-emerald-700 hover:scale-105 disabled:opacity-50"
         >
           {isPlanning ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
         </button>

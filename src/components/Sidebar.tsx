@@ -221,10 +221,11 @@ const Sidebar: React.FC<SidebarProps> = ({
         className="sticky top-0 z-10 -mx-4 mb-2 flex flex-col items-center gap-1 bg-card pb-1 pt-2 md:hidden"
         aria-label={sheet === 'full' ? t('Show more map') : t('Show more of the planner')}
       >
-        <span className="h-1.5 w-10 rounded-full bg-muted-foreground/30" />
-        <span className="text-[10px] text-muted-foreground">{sheet === 'full' ? t('Tap to show the map') : t('Tap to expand')}</span>
+        <span className="h-1.5 w-12 rounded-full bg-muted-foreground/35" />
       </button>
-      <div className="mb-4 flex items-center justify-between gap-2">
+      {/* Phones: only history and the account, small, on the right (the name is on the home-screen icon). */}
+      {/* Phones: the account and saved trips are in the bar at the top (person icon, ☰ menu). */}
+      <div className="mb-4 hidden items-center justify-between gap-2 md:flex">
         <div className="flex min-w-0 items-center gap-2">
           <div className="rounded-lg bg-emerald-600 p-1.5 text-white shadow-lg shadow-emerald-900/20">
             <Navigation size={20} />

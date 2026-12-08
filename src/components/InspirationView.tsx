@@ -218,6 +218,8 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin }) => {
   const [adding, setAdding] = useState(false);
   // The overland safety layer (its button sits with "Add your journey").
   const [safety, setSafety] = useState(false);
+  // Phones: the line-colour legend opens on a tap.
+  const [legendOpen, setLegendOpen] = useState(false);
   addingRef.current = adding;
   const [reviewing, setReviewing] = useState<Submission | null>(null);
   const [queue, setQueue] = useState<Submission[]>([]);
@@ -436,10 +438,16 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin }) => {
       <SafetyLayer map={ready ? mapRef.current : null} ready={ready} on={safety} setOn={setSafety} />
       {/* What the line colours mean (only while they're by travel type: no travel filter, no journey open). */}
       {!kind && !journey && !adding && !importing && !reviewing && !safety && (
+        // Phones: a small "Legend" button that opens it; computers: always shown.
         <div className="absolute bottom-[calc(50dvh+8px)] right-2.5 z-10 rounded-md border border-slate-300 bg-white/90 px-2 py-1 text-[10px] text-slate-600 shadow md:bottom-10">
-          {KIND_LEGEND.map(([id, label]) => (
-            <span key={id} className="flex items-center gap-1.5 leading-[15px]"><span className="h-[3px] w-3.5 rounded-full" style={{ background: KIND_COLORS[id] }} />{t(label)}</span>
-          ))}
+          <button onClick={() => setLegendOpen(v => !v)} aria-expanded={legendOpen} className="flex items-center gap-1 font-semibold md:hidden">
+            <span className="flex gap-0.5">{['moto', 'bike', 'walk', '4x4'].map(id => <span key={id} className="h-2.5 w-1 rounded-full" style={{ background: KIND_COLORS[id] }} />)}</span>{t('Legend')}
+          </button>
+          <div className={cn(legendOpen ? 'mt-1 block' : 'hidden', 'md:mt-0 md:block')}>
+            {KIND_LEGEND.map(([id, label]) => (
+              <span key={id} className="flex items-center gap-1.5 leading-[15px]"><span className="h-[3px] w-3.5 rounded-full" style={{ background: KIND_COLORS[id] }} />{t(label)}</span>
+            ))}
+          </div>
         </div>
       )}
       {/* Top left of the map: the way back to all journeys, and "Add your journey". */}
