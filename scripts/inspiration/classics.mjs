@@ -587,11 +587,11 @@ export const CLASSICS = [
     vehicle: 'On foot, 4–5 days, family inns (minshuku)',
     kind: 'walk',
     color: '#be123c',
-    summary: 'The emperors\' old pilgrimage route through the forested mountains of the Kii peninsula to the three Grand Shrines of Kumano: stone paths under cedars, small oji shrines, hot springs at night and dinners in family inns. Walkers of both this and the Camino de Santiago can become "dual pilgrims".',
+    summary: 'The emperors\' old pilgrimage route through the forested mountains of the Kii peninsula to the three Grand Shrines of Kumano: stone paths under cedars, small oji shrines, hot springs at night and dinners in family inns. Walkers of both this and the Camino de Santiago can become "dual pilgrims". Since October 2025 the Nakahechi again follows its original line past Iwagami-oji, after 14 years of typhoon repairs; on the Kohechi a landslide keeps a detour over Obako-toge.',
     sources: [
+      REPORT('Kumano Travel: trail updates', 'https://www.tb-kumano.jp/en/update'),
       REPORT('Camino forum: Kumano Kodo Nakahechi trip report (June 2026)', 'https://www.caminodesantiago.me/community/threads/kumano-kodo-nakahechi-route-trip-report-june-2026.97252/'),
       REPORT('Third Eye Mom: Chikatsuyu to Hongu (October 2025)', 'https://thirdeyemom.com/2025/10/21/hiking-the-kumano-kodo-nakahechi-trail-chikatsuyu-to-hongu-grand-shrine/'),
-      REPORT('Ski Kangae: Kumano Kodo day 1 (March 2025)', 'https://skikangae.blogspot.com/2025/03/kumano-kodo-day-1.html'),
     ],
     approximate: 'The usual stages; the line follows paths near the waymarked trail.',
     stops: [
@@ -614,11 +614,11 @@ export const CLASSICS = [
     vehicle: 'On foot, 2–5 weeks (or highlights in a week)',
     kind: 'walk',
     color: '#0284c7',
-    summary: 'About 540 km on the classic line (the full waymarked trail now runs about 760 km, to Geyikbayırı near Antalya) of old mule paths and Roman roads along the Turquoise Coast from Fethiye: cliff paths above turquoise bays, the ruins of Lycian cities, rock tombs and sunken Kekova, with village pensions and camping. Hot in summer; spring and autumn are best.',
+    summary: 'About 540 km on the classic line (the full waymarked trail now runs about 760 km, to Geyikbayırı near Antalya) of old mule paths and Roman roads along the Turquoise Coast from Fethiye: cliff paths above turquoise bays, the ruins of Lycian cities, rock tombs and sunken Kekova, with village pensions and camping. Hot in summer; spring and autumn are best. Wildfires near Kaş and Kumluca in July 2026 briefly closed the Olympos ruins; in the fire season, forest access can be restricted.',
     sources: [
+      REPORT('Euronews: wildfires sweep Turkey\'s coasts (July 2026)', 'https://euronews.com/2026/07/30/hundreds-evacuated-as-wildfires-sweep-turkeys-western-and-southern-coasts'),
       REPORT('FKT: Mikhail Kulaha, the whole Lycian Way in 7½ days (April 2026)', 'https://fastestknowntime.com/fkt/mikhail-kulaha-lycian-way-turkiye-2026-04-17'),
       REPORT('The Gone Goat: hiking the Lycian Way in a week', 'https://www.thegonegoat.com/turkey/hiking-the-lycian-way-turkey'),
-      REPORT('Antalya tourism: the Lycian Way (2026)', 'https://antalya.tc/explore/places/lycian-way'),
     ],
     approximate: 'Main stages from Ölüdeniz to Çıralı; the line follows paths near the marked trail.',
     stops: [
@@ -741,11 +741,11 @@ export const CLASSICS = [
     vehicle: 'Motorcycle (or car), 2–3 days',
     kind: 'moto',
     color: '#0e7490',
-    summary: 'About 250 km of coast road built by soldiers back from the First World War: surf beaches, rainforest in the Otways, koalas in the trees and the limestone stacks of the Twelve Apostles. Wet shaded corners and tourist traffic; ride it early. Landslip repairs in 2026 bring roadworks and single-lane sections, such as at Fairhaven.',
+    summary: 'About 250 km of coast road built by soldiers back from the First World War: surf beaches, rainforest in the Otways, koalas in the trees and the limestone stacks of the Twelve Apostles. Wet shaded corners and tourist traffic; ride it early. Landslip repairs in 2026 bring roadworks and single-lane sections, such as at Fairhaven. Floods in January 2026 closed the road between Skenes Creek and Fairhaven for days.',
     sources: [
+      REPORT('Irish Times: flash flooding hits Victoria (January 2026)', 'https://www.irishtimes.com/world/australia/2026/01/15/australia-cars-washed-out-to-sea-as-flash-flooding-hits-victoria-state/'),
       REPORT('Transport Victoria: Great Ocean Road landslip works (2026)', 'https://transport.vic.gov.au/news-and-resources/projects/great-ocean-road-and-inland-routes-landslip-works'),
       REPORT('Adam Ch: Great Ocean Road trip, Adelaide to Melbourne by motorcycle', 'https://adamch.com/great-ocean-road-trip/'),
-      REPORT('Adventure Bike Rider: is this the best coastal road in the world?', 'https://www.adventurebikerider.com/is-this-the-best-coastal-road-in-the-world/'),
     ],
     approximate: 'The usual stops from Torquay to Port Fairy.',
     stops: [
