@@ -767,11 +767,11 @@ export const CLASSICS = [
     vehicle: 'Motorcycle, 4–5 days',
     kind: 'moto',
     color: '#7c3aed',
-    summary: 'Two of Europe\'s great mountain roads in the Carpathians: the Transfăgărășan, carved by the army in the 1970s, with its wall of hairpins up to Bâlea Lake, and the Transalpina, higher and wilder, at 2,145 m. Between them, Dracula\'s real castle and the monasteries of Wallachia.',
+    summary: 'Two of Europe\'s great mountain roads in the Carpathians: the Transfăgărășan, carved by the army in the 1970s, with its wall of hairpins up to Bâlea Lake, and the Transalpina, higher and wilder, at 2,145 m. Between them, Dracula\'s real castle and the monasteries of Wallachia. Closing dates now follow the weather rather than a fixed day, and the Transfăgărășan also shuts for events such as the September triathlon.',
     sources: [
+      REPORT('Digi24: Transalpina and Transfăgărășan close depending on the weather', 'https://www.digi24.ro/stiri/actualitate/transalpina-si-transfagarasan-se-inchid-in-functie-de-vreme-2538679'),
       REPORT('Romania Insider: Transalpina reopens after winter (May 2026)', 'https://romania-insider.com/traffic-reopens-transalpina-may-2026'),
       REPORT('Horizons Unlimited: Romania solo motorcycle trip (2025 thread)', 'https://www.horizonsunlimited.com/hubb/europe/romania-solo-motorcycle-trip-sept-106165-print'),
-      REPORT('Calimoto: motorcycle tours in Romania', 'https://calimoto.com/en/blog/article/motorcycle-tours-romania'),
     ],
     approximate: 'A common loop from Sibiu.',
     stops: [
