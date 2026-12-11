@@ -930,8 +930,9 @@ export const CLASSICS = [
     vehicle: '4x4 or transfers, 7–10 days',
     kind: '4x4',
     color: '#0891b2',
-    summary: 'About 500 km of coast across three states, from the white dunes and rain-filled lagoons of the Lençóis Maranhenses, through the mangroves and scarlet ibis of the Parnaíba Delta, to the beach village of Jericoacoara. Sand tracks, river ferries, kitesurfing and hammocks.',
+    summary: 'About 500 km of coast across three states, from the white dunes and rain-filled lagoons of the Lençóis Maranhenses, through the mangroves and scarlet ibis of the Parnaíba Delta, to the beach village of Jericoacoara. Sand tracks, river ferries, kitesurfing and hammocks. Towns charge visitor fees: Jericoacoara about R$41.50 per person for ten days, Santo Amaro R$10, and Barreirinhas and Atins have approved a daily fee that has not started yet.',
     sources: [
+      REPORT('Catraca Livre: Barreirinhas and Atins visitor fee', 'https://catracalivre.com.br/viagem-livre/planejando-conhecer-os-lencois-maranhenses-barreirinhas-e-atins-terao-taxa-diaria-para-visitantes/'),
       REPORT('Viaje na Viagem: Rota das Emoções', 'https://www.viajenaviagem.com/destino/rota-das-emocoes/'),
       REPORT('Viagens e Caminhos: roteiro e dicas', 'https://www.viagensecaminhos.com/rota-das-emocoes/'),
     ],
@@ -978,11 +979,11 @@ export const CLASSICS = [
     vehicle: 'Car or 4x4, 3–5 days with boat trips',
     kind: 'car',
     color: '#15803d',
-    summary: 'The MT-060: about 145 km of dirt road and over a hundred bridges (the wooden ones are slowly being replaced by concrete) from Poconé into the world\'s largest wetland, with caimans, capybaras, hyacinth macaws and jabirus all along it. At Porto Jofre the road ends; boats go up the rivers to look for jaguars. No fuel on the way.',
+    summary: 'The MT-060: about 145 km of dirt road and over a hundred bridges (the wooden ones are slowly being replaced by concrete) from Poconé into the world\'s largest wetland, with caimans, capybaras, hyacinth macaws and jabirus all along it. At Porto Jofre the road ends; boats go up the rivers to look for jaguars. No fuel on the way. Its 120 or so wooden bridges are gradually being replaced by permanent ones.',
     sources: [
+      REPORT('Estado de Minas: the dirt road across the Pantanal (July 2026)', 'https://www.em.com.br/emfoco/2026/07/23/estrada-de-terra-atravessa-o-pantanal-sobre-dezenas-de-pontes-e-termina-numa-regiao-conhecida-pelos-encontros-com-oncas/'),
       REPORT('Estado de Minas: the dirt road across the Pantanal and its bridges (July 2026)', 'https://www.em.com.br/emfoco/2026/07/23/estrada-de-terra-atravessa-o-pantanal-sobre-dezenas-de-pontes-e-termina-numa-regiao-conhecida-pelos-encontros-com-oncas/'),
       REPORT('Lorenzo Expeditions: from Poconé to Porto Jofre, the jaguar trail', 'https://www.lorenzoexpeditions.com/from-pocone-to-porto-jofre-the-jaguar-trail'),
-      REPORT('Seguro Viagem: guia da Transpantaneira', 'https://www.seguroviagem.srv.br/blog/viagem-estrada-transpantaneira/'),
     ],
     approximate: 'The road and its main lodges; distances along the dirt road are approximate.',
     stops: [
