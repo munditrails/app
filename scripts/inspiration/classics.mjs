@@ -1074,11 +1074,11 @@ export const CLASSICS = [
     vehicle: 'On foot, 4–5 days, camps and lodges',
     kind: 'walk',
     color: '#0f766e',
-    summary: 'From the glacier lake of Humantay over the 4,630 m Salkantay pass, under one of the Andes\' holy mountains, then down through cloud forest and coffee farms to Machu Picchu: from snow to jungle in two days. No permits needed, unlike the classic Inca Trail, but Machu Picchu itself needs a timed ticket bought ahead, with daily visitor limits.',
+    summary: 'From the glacier lake of Humantay over the 4,630 m Salkantay pass, under one of the Andes\' holy mountains, then down through cloud forest and coffee farms to Machu Picchu: from snow to jungle in two days. No permits needed, unlike the classic Inca Trail, but Machu Picchu itself needs a timed ticket bought ahead, with daily visitor limits. Since September 2026 tickets are paid at once on the official site, with no agency holds; 2027 tickets went on sale on 15 December 2026.',
     sources: [
+      REPORT('Rio Times: Machu Picchu ticket rules (2026)', 'https://www.riotimesonline.com/machu-picchu-tickets-new-rules-2026/'),
       REPORT('Andina: Machu Picchu 2026 ticket rates and visitor limits', 'https://andina.pe/ingles/noticia-planning-to-visit-machu-picchu-in-2026-check-out-new-ticket-rates-and-visitor-limits-1050546.aspx'),
       REPORT('Matador Network: the Salkantay trek (July 2025)', 'https://matadornetwork.com/read/salkantay-trek-peru/'),
-      REPORT('Salkantay Trekking: Salkantay to Machu Picchu, 5 days', 'https://www.salkantaytrekking.com/trekking-in-peru/cusco/salkantay-explorer-machu-picchu-5d'),
     ],
     approximate: 'The usual camps; the line follows trails where they were found.',
     stops: [
@@ -1175,8 +1175,9 @@ export const CLASSICS = [
     vehicle: 'Motorcycle, 10–14 days',
     kind: 'moto',
     color: '#d97706',
-    summary: 'From Medellín south through colonial villages and the green hills of the coffee region, past Salento and the giant wax palms of the Cocora valley, down the Cauca valley to San Agustín\'s stone statues, and the famous dirt road of the Trampolín de la Muerte to Mocoa at the edge of the Amazon.',
+    summary: 'From Medellín south through colonial villages and the green hills of the coffee region, past Salento and the giant wax palms of the Cocora valley, down the Cauca valley to San Agustín\'s stone statues, and the famous dirt road of the Trampolín de la Muerte to Mocoa at the edge of the Amazon. The Trampolín de la Muerte often closes for landslides, and a bus fell into the gorge there in December 2026; ride it in daylight and in dry weather.',
     sources: [
+      REPORT('El País Cali: bus falls on the Trampolín de la Muerte (December 2026)', 'https://www.elpais.com.co/colombia/tragedia-en-el-trampolin-de-la-muerte-cuatro-personas-fallecieron-tras-caida-de-bus-a-un-abismo-en-la-via-pasto-mocoa-0509.html'),
       REPORT('Upshift: the Colombia experience, part 2', 'https://upshiftonline.com/blogs/content/the-colombia-experience-part-2'),
       REPORT('JB\'s Trails: riding Colombian jungle roads', 'https://jbstrails.com/?p=9121'),
     ],
