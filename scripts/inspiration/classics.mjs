@@ -1252,11 +1252,11 @@ export const CLASSICS = [
     vehicle: '4x4 with a driver or self-drive, 7–11 days',
     kind: '4x4',
     color: '#b45309',
-    summary: 'South from the capital across the steppe into the Gobi: the eroded White Stupa cliffs, the ice-filled Yolyn Am gorge, the singing dunes of Khongoryn Els, the dinosaur cliffs of Bayanzag, then north to the old capital Karakorum. Tracks, not roads; nights in gers with herding families. Many nationalities, including UK citizens, can visit visa-free for up to 30 days until the end of 2026.',
+    summary: 'South from the capital across the steppe into the Gobi: the eroded White Stupa cliffs, the ice-filled Yolyn Am gorge, the singing dunes of Khongoryn Els, the dinosaur cliffs of Bayanzag, then north to the old capital Karakorum. Tracks, not roads; nights in gers with herding families. Many nationalities, including UK citizens, can visit visa-free for up to 30 days until the end of 2026. As of mid-December 2026 no extension had been announced, so for 2027 trips check whether you need a visa.',
     sources: [
+      REPORT('Visas News: Mongolia\'s visa exemptions set to expire at the end of 2026', 'https://visasnews.com/en/china-mongolia-south-korea-visa-exemptions-set-to-expire-at-the-end-of-2026/'),
       REPORT('GOV.UK: Mongolia entry requirements', 'https://www.gov.uk/foreign-travel-advice/mongolia/entry-requirements'),
       REPORT('Adventures Overland: Mongolia overland', 'https://www.adventuresoverland.com/fixed-departure/mongolia-overland'),
-      REPORT('Amateur Traveler: overlanding in Mongolia', 'https://amateurtraveler.com/?p=58475'),
     ],
     approximate: 'Main sights; the tracks are the drivers\' choice, and the line is a guide only.',
     stops: [
