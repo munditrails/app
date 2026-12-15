@@ -1653,8 +1653,9 @@ export const CLASSICS = [
     vehicle: 'Road or touring bike, 3–5 days',
     kind: 'bike',
     color: '#0284c7',
-    summary: 'About 230 km between Jasper and Lake Louise along the spine of the Rockies: a hundred glaciers, turquoise lakes, Bow Summit at 2,134 m, the Columbia Icefield, bears and goats by the road. Lodges and campgrounds are few and book up early. Jasper was hit by wildfire in July 2024.',
+    summary: 'About 230 km between Jasper and Lake Louise along the spine of the Rockies: a hundred glaciers, turquoise lakes, Bow Summit at 2,134 m, the Columbia Icefield, bears and goats by the road. Lodges and campgrounds are few and book up early. Jasper was hit by wildfire in July 2024. Near Jasper, the fire-damaged Wabasso and Whirlpool campgrounds stay closed for 2027 and Wapiti opens only in part, so book early.',
     sources: [
+      REPORT('CTV News: fire-damaged Jasper sites still under construction', 'https://www.ctvnews.ca/edmonton/article/these-fire-damaged-locations-are-still-under-construction-in-jasper-national-park/'),
       REPORT('Rider Magazine: above the timberline, Canada\'s Rocky Mountain corridor', 'https://ridermagazine.com/above-the-timberline-riding-canadas-wild-rocky-mountain-corridor/'),
       REPORT('10Adventures: cycle Jasper to Banff', 'https://www.10adventures.com/cycle-jasper-to-banff/'),
     ],
