@@ -1783,11 +1783,11 @@ export const CLASSICS = [
     vehicle: 'Motorcycle, 5–7 days',
     kind: 'moto',
     color: '#4d7c0f',
-    summary: '469 miles of the slow, beautiful Blue Ridge Parkway along the crest of the Appalachians from Virginia to the Great Smokies, then the Tail of the Dragon at Deals Gap: 318 curves in 11 miles. The Cherohala Skyway nearby is the locals\' favourite. Mind the 15 mph corners. Hurricane Helene closed much of the Parkway in 2024; by 2026, 458 of its 469 miles had reopened, and the last stretch between Little Switzerland and Mount Mitchell was due to reopen by the end of 2026.',
+    summary: '469 miles of the slow, beautiful Blue Ridge Parkway along the crest of the Appalachians from Virginia to the Great Smokies, then the Tail of the Dragon at Deals Gap: 318 curves in 11 miles. The Cherohala Skyway nearby is the locals\' favourite. Mind the 15 mph corners. Hurricane Helene closed much of the Parkway in 2024; the last stretch, between Little Switzerland and Mount Mitchell, reopened on 21 November 2026, so the whole Parkway is open again.',
     sources: [
+      REPORT('Fox Carolina: final stretch of the Blue Ridge Parkway reopens (November 2026)', 'https://www.foxcarolina.com/2026/11/21/nps-final-stretch-blue-ridge-parkway-reopens-ahead-thanksgiving-after-helene-repairs/'),
       REPORT('NPS: Little Switzerland to Mount Mitchell repairs', 'https://www.nps.gov/blri/learn/news/ongoing-work-to-reopen-the-blue-ridge-parkway-between-mount-mitchell-and-little-switzerland-expected-to-be-complete-by-late-2026.htm'),
       REPORT('Rider Magazine: a father-and-son journey on the Blue Ridge Parkway', 'https://ridermagazine.com/healing-ride-a-father-and-son-journey-on-the-blue-ridge-parkway-and-beyond/'),
-      REPORT('Riders Share: Tail of the Dragon, a guide to 318 curves', 'https://www.riders-share.com/blog/article/tail-of-the-dragon'),
     ],
     approximate: 'Main stops along the parkway.',
     stops: [
