@@ -1942,8 +1942,9 @@ export const CLASSICS = [
     vehicle: 'On foot, 5–7 days, mountain huts',
     kind: 'walk',
     color: '#0369a1',
-    summary: 'The northern classic of Sweden\'s long trail: from Abisko through birch forest and wide treeless valleys to the Tjäktja pass, then down to the Kebnekaise mountain station with a climb of Sweden\'s highest peak. Reindeer, Sami lands and STF huts with saunas; snow can linger on the pass into July.',
+    summary: 'The northern classic of Sweden\'s long trail: from Abisko through birch forest and wide treeless valleys to the Tjäktja pass, then down to the Kebnekaise mountain station with a climb of Sweden\'s highest peak. Reindeer, Sami lands and STF huts with saunas; snow can linger on the pass into July. In 2027 the huts and the Kebnekaise mountain station are open in summer from 18 June to 19 September.',
     sources: [
+      REPORT('STF: Kebnekaise mountain station (2027 dates)', 'https://www.swedishtouristassociation.com/kebnekaise'),
       REPORT('C. Sprague: Kungsleden, a little too fast (July 2025)', 'https://cisprague.github.io/thoughts/kungsleden-2025.html'),
       REPORT('Swedish Tourist Association: Abisko–Nikkaluokta', 'https://www.swedishtouristassociation.com/trails/abisko-nikkaluokta/'),
     ],
