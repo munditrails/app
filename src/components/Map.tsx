@@ -638,7 +638,7 @@ const MapView: React.FC<MapProps> = ({
 
       {/* Map style controls */}
       {/* Phones: folded to the current type; tapping it shows the others (and 3D). */}
-      <div className="absolute left-3 top-16 z-20 md:left-6 md:top-6">
+      <div className="absolute left-3 top-16 z-[11] md:left-6 md:top-6">
         <div className="flex flex-row gap-1 overflow-hidden rounded-xl border border-white/20 bg-white/85 p-1 shadow-xl backdrop-blur-md md:flex-col">
           {MAP_TYPES.map(({ id, label, icon: Icon }) => (
             <button
