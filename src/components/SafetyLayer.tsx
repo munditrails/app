@@ -160,6 +160,8 @@ export const SafetyButton: React.FC<{ on: boolean; onToggle: () => void }> = ({ 
 export const SafetyLayer: React.FC<{ map: maplibregl.Map | null; ready: boolean; on: boolean; setOn: (on: boolean) => void }> = ({ map, ready, on, setOn }) => {
   const { t, locale } = useSettings();
   const { data, error, stale } = useSafetyData(on);
+  // Phones: the legend opens on a tap.
+  const [legendOpen, setLegendOpen] = useState(false);
   const markers = useRef<maplibregl.Marker[]>([]);
   const popup = useRef<{ p: maplibregl.Popup; root: Root } | null>(null);
 
@@ -236,8 +238,15 @@ export const SafetyLayer: React.FC<{ map: maplibregl.Map | null; ready: boolean;
   return (
     <>
       {on && (
-        <div className="absolute bottom-[calc(50dvh+8px)] right-2.5 z-10 w-[230px] md:bottom-10 rounded-md border border-slate-300 bg-white/95 p-2 text-[10.5px] text-slate-600 shadow">
-          <div className="mb-1 flex items-center justify-between">
+        // Phones: a small "Legend" button that opens it (as on the Mappa Mundi); computers: always open.
+        <div className={cn('absolute bottom-[calc(var(--sheet,32dvh)+8px)] right-2.5 rounded-md border border-slate-300 bg-white/95 p-2 text-[10.5px] text-slate-600 shadow md:z-10 md:bottom-10 md:w-[230px]', legendOpen ? 'z-30' : 'z-10')}>
+          <button onClick={() => setLegendOpen(v => !v)} aria-expanded={legendOpen} className={cn('flex items-center gap-1.5 font-semibold md:hidden', legendOpen && 'mb-1')}>
+            <span className="flex gap-0.5">{[LEVEL_COLORS[4], LEVEL_COLORS[3], LEVEL_COLORS[2], INCIDENT].map(c => <span key={c} className="h-2.5 w-2.5 rounded-full" style={{ background: c }} />)}</span>
+            {t('Legend')}
+            {stale && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-500" aria-label={t('Getting the latest news…')} />}
+          </button>
+          <div className={cn(legendOpen ? 'block max-h-[calc(100dvh-var(--sheet,32dvh)-140px)] w-[230px] overflow-y-auto' : 'hidden', 'md:block md:max-h-none md:w-auto md:overflow-visible')}>
+          <div className="mb-1 hidden items-center justify-between md:flex">
             <p className="font-bold uppercase text-slate-800">{t('Overland safety')}</p>
             <button onClick={() => setOn(false)} aria-label={t('Close')} className="text-slate-400 hover:text-slate-700"><X size={13} /></button>
           </div>
@@ -258,6 +267,7 @@ export const SafetyLayer: React.FC<{ map: maplibregl.Map | null; ready: boolean;
             </p>
           )}
           <p className="mt-1 text-slate-400">{t('A summary only: always read the official advice before you travel.')}</p>
+          </div>
         </div>
       )}
     </>
@@ -301,7 +311,10 @@ export const SafetyPanel: React.FC<{ map: maplibregl.Map | null; onClose: () => 
 
   const fmt = (n: number) => (n ? new Date(n).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' }) : '');
   const go = (x: { kind: string; i: number; at: [number, number] }) => {
-    if (map) map.easeTo({ center: [x.at[1], x.at[0]], zoom: Math.max(map.getZoom(), 4.5), duration: 800 });
+    // Phones: centre it in the map above the list panel (its height), not behind it.
+    window.dispatchEvent(new Event('mappa-sheet-peek')); // the list panel shrinks so the place shows
+    const panel = window.innerWidth < 768 ? Math.min(document.querySelector('[data-sheet]')?.getBoundingClientRect().height || 0, window.innerHeight * 0.35) : 0;
+    if (map) map.easeTo({ center: [x.at[1], x.at[0]], zoom: Math.max(map.getZoom(), 4.5), padding: { top: 70, bottom: Math.round(panel), left: 0, right: 0 }, duration: 800 });
     setTimeout(() => openSafetyItem(x.kind, x.i), 850);
   };
   return (

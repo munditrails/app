@@ -396,6 +396,7 @@ export const PT: Record<string, string> = {
   "Weather isn't available for this day.": 'O tempo não está disponível para este dia.',
   'Rain {pct}%': 'Chuva {pct}%',
   'Slope': 'Declive',
+  'Show more of the list': 'Mostrar mais da lista',
   'Menu': 'Menu',
   'Smart travel agent': 'Agente de viagens inteligente',
   'Legend': 'Legenda',

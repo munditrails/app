@@ -198,9 +198,25 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin }) => {
   const addingRef = useRef(false);
   const padding = () => {
     const h = container.current?.clientHeight || 800;
+    // Phones: keep clear of the list panel at the bottom (its real height; it starts small, see `sheet`).
+    const panel = asideRef.current?.getBoundingClientRect().height || h * 0.32;
     return narrow()
-      ? { top: 70, left: 30, right: 30, bottom: Math.round(h * (addingRef.current ? 0.66 : 0.5)) }
+      // Top: clear of the bar and the buttons on the left (Overland safety, Add your journey, All journeys).
+      ? { top: 150, left: 30, right: 30, bottom: Math.round(addingRef.current ? h * 0.66 : Math.min(panel, h * 0.45)) + 10 }
       : { top: 90, left: 410, right: 60, bottom: addingRef.current ? Math.round(Math.min(h * 0.62, 520)) : 50 };
+  };
+  /** Zooms to a journey: with the padding above, or a smaller one if the globe can't fit it (it then does nothing). */
+  const fitTo = (map: maplibregl.Map, bbox: [number, number, number, number]) => {
+    const b: maplibregl.LngLatBoundsLike = [[bbox[0], bbox[1]], [bbox[2], bbox[3]]];
+    const pad = padding();
+    if (!narrow()) { map.fitBounds(b, { padding: pad, duration: 900, maxZoom: 11 }); return; }
+    // Phones: on the globe, fitting with a big bottom padding fails or lands too far south. Take the view that fits
+    // the whole map, zoom out by how much smaller the visible part is, and centre it there (padding = the panel).
+    const cam = map.cameraForBounds(b, { maxZoom: 11 });
+    const w = map.getContainer().clientWidth, h = map.getContainer().clientHeight;
+    const shrink = Math.max(w / Math.max(80, w - pad.left - pad.right), h / Math.max(80, h - pad.top - pad.bottom));
+    const center = cam?.center || [(bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2];
+    map.easeTo({ center, zoom: Math.max(1, (cam?.zoom ?? 4) - Math.log2(shrink) - 0.15), padding: pad, duration: 900 });
   };
 
   const addAfterLogin = useRef(false);
@@ -220,6 +236,9 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin }) => {
   const [safety, setSafety] = useState(false);
   // Phones: the line-colour legend opens on a tap.
   const [legendOpen, setLegendOpen] = useState(false);
+  // Phones: the list panel at the bottom is small ('peek', about a third) or tall ('full'); tap its handle.
+  const [sheet, setSheet] = useState<'peek' | 'full'>('peek');
+  useEffect(() => { const peek = () => setSheet('peek'); window.addEventListener('mappa-sheet-peek', peek); return () => window.removeEventListener('mappa-sheet-peek', peek); }, []);
   addingRef.current = adding;
   const [reviewing, setReviewing] = useState<Submission | null>(null);
   const [queue, setQueue] = useState<Submission[]>([]);
@@ -265,6 +284,9 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin }) => {
 
   const select = async (id: string) => {
     if (!journey && asideRef.current) listScroll.current = asideRef.current.scrollTop;
+    // Phones: the panel shrinks so the map shows the journey; the globe stops turning.
+    setSheet('peek');
+    spinRef.current();
     const mine = published.find(j => j.id === id);
     if (mine) { setJourney(tint(mine)); return; }
     setLoading(id);
@@ -303,6 +325,8 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin }) => {
     map.on('moveend', spin);
     map.on('moveend', () => setView({ bounds: map.getBounds(), zoom: map.getZoom() }));
     spinRef.current = stop;
+    // Development only: lets browser tests reach the map.
+    if (import.meta.env.DEV) (window as unknown as { __inspireMap?: maplibregl.Map }).__inspireMap = map;
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     mapRef.current = map;
     map.on('load', () => {
@@ -412,7 +436,7 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin }) => {
       el.addEventListener('click', (e) => { e.stopPropagation(); openStop(i, false); });
       markers.current.push(new maplibregl.Marker({ element: el }).setLngLat([stop.at[1], stop.at[0]]).addTo(map));
     });
-    map.fitBounds([[journey.bbox[0], journey.bbox[1]], [journey.bbox[2], journey.bbox[3]]], { padding: padding(), duration: 900, maxZoom: 11 });
+    fitTo(map, journey.bbox);
   }, [ready, journey_?.id, journey_?.legs]);
 
   const remove = async (j: Journey) => {
@@ -427,9 +451,10 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin }) => {
   const totalKm = useMemo(() => all.reduce((n, j) => n + j.km, 0), [all]);
 
   return (
-    <div className="absolute inset-0 z-[17] bg-[radial-gradient(ellipse_at_center,#1e3a4f_0%,#0b1622_70%)]">
+    <div className="absolute inset-0 z-[17] bg-[radial-gradient(ellipse_at_center,#1e3a4f_0%,#0b1622_70%)]"
+      style={{ '--sheet': sheet === 'full' ? '80dvh' : '32dvh' } as React.CSSProperties}>
       <div ref={container} className="inspire-map h-full w-full" />
-      <div className="absolute bottom-[calc(50dvh+8px)] left-2 z-10 flex overflow-hidden md:bottom-3 md:left-[388px] rounded-md border border-slate-300 bg-white text-[10.5px] font-semibold shadow" role="group" aria-label={t('Map style when zoomed in')}>
+      <div className="absolute bottom-[calc(var(--sheet,32dvh)+8px)] left-2 z-10 flex overflow-hidden md:bottom-3 md:left-[388px] rounded-md border border-slate-300 bg-white text-[10.5px] font-semibold shadow" role="group" aria-label={t('Map style when zoomed in')}>
         {(['topo', 'satellite'] as const).map(b => (
           <button key={b} onClick={() => setBasemap(b)} aria-pressed={basemap === b}
             className={cn('px-2 py-1', basemap === b ? 'bg-emerald-700 text-white' : 'text-slate-600 hover:bg-emerald-50')}>{t(b === 'topo' ? 'Topo' : 'Satellite')}</button>
@@ -439,7 +464,7 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin }) => {
       {/* What the line colours mean (only while they're by travel type: no travel filter, no journey open). */}
       {!kind && !journey && !adding && !importing && !reviewing && !safety && (
         // Phones: a small "Legend" button that opens it; computers: always shown.
-        <div className="absolute bottom-[calc(50dvh+8px)] right-2.5 z-10 rounded-md border border-slate-300 bg-white/90 px-2 py-1 text-[10px] text-slate-600 shadow md:bottom-10">
+        <div className="absolute bottom-[calc(var(--sheet,32dvh)+8px)] right-2.5 z-10 rounded-md border border-slate-300 bg-white/90 px-2 py-1 text-[10px] text-slate-600 shadow md:bottom-10">
           <button onClick={() => setLegendOpen(v => !v)} aria-expanded={legendOpen} className="flex items-center gap-1 font-semibold md:hidden">
             <span className="flex gap-0.5">{['moto', 'bike', 'walk', '4x4'].map(id => <span key={id} className="h-2.5 w-1 rounded-full" style={{ background: KIND_COLORS[id] }} />)}</span>{t('Legend')}
           </button>
@@ -465,7 +490,12 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin }) => {
         </div>
       )}
       {adding && <AddJourneyChat preview={preview} onPreview={setPreview} onClose={() => setAdding(false)} onLogin={() => onLogin?.()} />}
-      <aside ref={asideRef} className="absolute inset-x-0 bottom-0 max-h-[50dvh] overflow-y-auto rounded-t-xl border-t bg-[#fffcf4] p-3 shadow-2xl md:inset-x-auto md:bottom-0 md:left-0 md:top-0 md:max-h-none md:w-[380px] md:rounded-none md:border-0 md:border-r">
+      <aside ref={asideRef} data-sheet className="absolute inset-x-0 bottom-0 h-[var(--sheet,32dvh)] overflow-y-auto rounded-t-xl border-t bg-[#fffcf4] px-3 pb-3 shadow-2xl transition-[height] duration-300 md:inset-x-auto md:bottom-0 md:left-0 md:top-0 md:h-auto md:p-3 md:transition-none md:w-[380px] md:rounded-none md:border-0 md:border-r">
+        {/* Phones: the handle makes the panel taller or smaller. */}
+        <button onClick={() => setSheet(v => (v === 'full' ? 'peek' : 'full'))} aria-label={sheet === 'full' ? t('Show more map') : t('Show more of the list')}
+          className="sticky top-0 z-10 -mx-3 mb-1 flex w-[calc(100%+1.5rem)] justify-center bg-[#fffcf4] pb-1.5 pt-2 md:hidden">
+          <span className="h-1.5 w-12 rounded-full bg-slate-300" />
+        </button>
         {reviewing && uid ? (
           <ReviewJourney submission={reviewing} uid={uid} onBack={() => review(null)}
             onPublished={(j) => { setPublished(list => [j, ...list]); setQueue(q => q.filter(x => x.id !== reviewing.id)); }} />
