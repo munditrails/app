@@ -19,6 +19,7 @@ import { mediaLinks } from '../lib/affiliate';
 import { useSettings } from '../lib/settings';
 import { Journey, JourneyStop, JourneySummary, LEG_WORDS, ON_ROAD, isJumpLeg, loadJourney, loadJourneys, sectionPrompt } from '../lib/inspiration';
 import { cn } from '../lib/utils';
+import { keepPopupInView, popupMaxWidth } from '../lib/popupInView';
 
 maplibregl.setWorkerUrl(mapWorkerUrl);
 
@@ -406,7 +407,8 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin }) => {
     const el = document.createElement('div');
     const root = createRoot(el);
     root.render(<StopCard journey={j} index={index} onPlan={onPlan} />);
-    const p = new maplibregl.Popup({ offset: 14, maxWidth: '320px', focusAfterOpen: false }).setLngLat([stop.at[1], stop.at[0]]).setDOMContent(el).addTo(map);
+    const p = new maplibregl.Popup({ offset: 14, maxWidth: popupMaxWidth(320), focusAfterOpen: false }).setLngLat([stop.at[1], stop.at[0]]).setDOMContent(el).addTo(map);
+    keepPopupInView(map, p, el, { panel: '[data-sheet]', topPhone: 64, topDesktop: 70, phoneCard: true });
     p.on('close', () => setTimeout(() => root.unmount()));
     popup.current = { popup: p, root };
     if (fly) map.easeTo({ center: [stop.at[1], stop.at[0]], zoom: Math.max(map.getZoom(), 5), padding: padding(), duration: 700 });
