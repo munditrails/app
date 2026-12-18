@@ -2069,8 +2069,9 @@ export const CLASSICS = [
     vehicle: 'Gravel or touring bike, 5–7 days',
     kind: 'bike',
     color: '#ca8a04',
-    summary: 'From Lisbon across the Tagus and down the Atlantic edge of the Alentejo: Comporta\'s rice fields and storks, the sandy tracks and cliffs of the Vicentine Coast Natural Park, fishing villages like Vila Nova de Milfontes and Zambujeira, surf beaches near Aljezur, and the cape at Sagres. Plan 50–70 km a day.',
+    summary: 'From Lisbon across the Tagus and down the Atlantic edge of the Alentejo: Comporta\'s rice fields and storks, the sandy tracks and cliffs of the Vicentine Coast Natural Park, fishing villages like Vila Nova de Milfontes and Zambujeira, surf beaches near Aljezur, and the cape at Sagres. Plan 50–70 km a day. After the 2026 winter storms some Rota Vicentina tracks have washouts, flooded fords and unstable cliff edges; check its warning map before you go.',
     sources: [
+      REPORT('Rota Vicentina: warning map of the trails', 'https://blog.rotavicentina.com/en/warning-map-of-the-rota-vicentina-trails/'),
       REPORT('Cycloscope: the best self-guided bike tours in Portugal', 'https://cycloscope.net/?p=25964'),
       REPORT('Mute Life: bikepacking to Lagos', 'https://mutelife.com/2023/04/bikepacking-to-lagos'),
     ],
