@@ -179,7 +179,7 @@ export const SafetyLayer: React.FC<{ map: maplibregl.Map | null; ready: boolean;
       const root = createRoot(el);
       root.render(node);
       const p = new maplibregl.Popup({ offset: 12, maxWidth: popupMaxWidth(320), focusAfterOpen: false }).setLngLat([at[1], at[0]]).setDOMContent(el).addTo(map);
-      keepPopupInView(map, p, el, { panel: '[data-sheet]', topPhone: 64, topDesktop: 70, phoneCard: true });
+      keepPopupInView(map, p, el, { panel: '[data-sheet]', topPhone: 64, topDesktop: 70 });
       p.on('close', () => setTimeout(() => root.unmount()));
       popup.current = { p, root };
     };

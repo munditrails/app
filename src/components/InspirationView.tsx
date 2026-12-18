@@ -326,6 +326,7 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin }) => {
     map.on('moveend', spin);
     map.on('moveend', () => setView({ bounds: map.getBounds(), zoom: map.getZoom() }));
     spinRef.current = stop;
+    window.addEventListener('map-popup-open', stop);
     // Development only: lets browser tests reach the map.
     if (import.meta.env.DEV) (window as unknown as { __inspireMap?: maplibregl.Map }).__inspireMap = map;
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
@@ -357,9 +358,13 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin }) => {
         paint: { 'line-color': '#000000', 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 12, 6, 20], 'line-opacity': 0.01 } });
       const label = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12, className: 'journey-label', maxWidth: '260px' });
       let hovered = '';
-      const pick = (e: maplibregl.MapLayerMouseEvent) => { const id = e.features?.[0]?.properties?.id; if (id) selectRef.current(String(id)); };
+      // A safety pin on top wins: the tap opens its card, not the journey line underneath.
+      const onSafetyPin = (e: maplibregl.MapLayerMouseEvent) => Boolean(map.getLayer('safety-dot') && map.getLayoutProperty('safety-dot', 'visibility') !== 'none'
+        && map.queryRenderedFeatures([[e.point.x - 8, e.point.y - 8], [e.point.x + 8, e.point.y + 8]], { layers: ['safety-dot'] }).length);
+      const pick = (e: maplibregl.MapLayerMouseEvent) => { if (onSafetyPin(e)) return; const id = e.features?.[0]?.properties?.id; if (id) selectRef.current(String(id)); };
       map.on('click', 'overview-hit', pick);
       map.on('mousemove', 'overview-hit', (e) => {
+        if (onSafetyPin(e)) return;
         const f = e.features?.[0];
         const id = String(f?.properties?.id || '');
         if (!id) return;
@@ -376,7 +381,7 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin }) => {
       setReady(true);
       spin();
     });
-    return () => { popup.current?.root.unmount(); map.remove(); mapRef.current = null; };
+    return () => { window.removeEventListener('map-popup-open', stop); popup.current?.root.unmount(); map.remove(); mapRef.current = null; };
   }, []);
 
   useEffect(() => {
@@ -408,7 +413,7 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin }) => {
     const root = createRoot(el);
     root.render(<StopCard journey={j} index={index} onPlan={onPlan} />);
     const p = new maplibregl.Popup({ offset: 14, maxWidth: popupMaxWidth(320), focusAfterOpen: false }).setLngLat([stop.at[1], stop.at[0]]).setDOMContent(el).addTo(map);
-    keepPopupInView(map, p, el, { panel: '[data-sheet]', topPhone: 64, topDesktop: 70, phoneCard: true });
+    keepPopupInView(map, p, el, { panel: '[data-sheet]', topPhone: 64, topDesktop: 70 });
     p.on('close', () => setTimeout(() => root.unmount()));
     popup.current = { popup: p, root };
     if (fly) map.easeTo({ center: [stop.at[1], stop.at[0]], zoom: Math.max(map.getZoom(), 5), padding: padding(), duration: 700 });
