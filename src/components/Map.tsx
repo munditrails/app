@@ -13,6 +13,7 @@ import { Layers, Map as MapIcon, Globe, Mountain, Box } from 'lucide-react';
 import { Waypoint, RouteInfo, StopRef, InterestItem, Via, Story } from '../types';
 import { cn } from '../lib/utils';
 import SegmentDetails from './SegmentDetails';
+import { keepPopupInView, popupMaxWidth } from '../lib/popupInView';
 import { geocodeAddress } from '../lib/geocode';
 import { CATEGORIES, CategoryId, categoryId, categoryLabel } from '../lib/places';
 import { RoutedLeg } from '../lib/routing';
@@ -241,34 +242,10 @@ const MapView: React.FC<MapProps> = ({
     popupRootRef.current.render(node);
     popupRef.current?.remove();
     // closeOnClick off: the map's own click closes it (and does nothing else), as in other maps.
-    popupRef.current = new maplibregl.Popup({ maxWidth: '400px', offset, focusAfterOpen: false, closeOnClick: false })
+    popupRef.current = new maplibregl.Popup({ maxWidth: popupMaxWidth(400), offset, focusAfterOpen: false, closeOnClick: false })
       .setLngLat([at.lng, at.lat]).setDOMContent(content).addTo(map);
-    // Keep the whole popup in view as its content loads and grows: clear of the view tabs at the top, the screen
-    // edges at the sides and, on phones, the planner sheet at the bottom. Too tall to fit: its top stays in view.
-    const popup = popupRef.current;
-    const keepInView = () => {
-      const el = popup.getElement();
-      if (!el || popupRef.current !== popup) return;
-      const box = el.getBoundingClientRect();
-      const area = map.getContainer().getBoundingClientRect();
-      const phone = window.innerWidth < 768;
-      const sheetTop = phone ? document.querySelector('aside')?.getBoundingClientRect().top ?? area.bottom : area.bottom;
-      const top = area.top + (phone ? 64 : 84), bottom = Math.min(area.bottom, sheetTop) - 8;
-      const left = area.left + 8, right = area.right - 8;
-      // A popup taller than the free space scrolls inside itself instead of hiding behind the sheet.
-      const body = el.querySelector<HTMLElement>('.maplibregl-popup-content');
-      if (body) {
-        const room = Math.max(160, Math.floor(bottom - top));
-        if (body.style.maxHeight !== `${room}px`) { body.style.maxHeight = `${room}px`; body.style.overflowY = 'auto'; }
-      }
-      const dx = box.left < left ? box.left - left : box.right > right ? Math.min(box.right - right, box.left - left) : 0;
-      const dy = box.top < top ? box.top - top : box.bottom > bottom ? Math.min(box.bottom - bottom, box.top - top) : 0;
-      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) map.panBy([dx, dy], { duration: 300 });
-    };
-    setTimeout(keepInView, 80);
-    const grow = new ResizeObserver(() => keepInView());
-    grow.observe(content);
-    popup.on('close', () => grow.disconnect());
+    // Keep the whole popup in view as its content loads and grows (clear of the tabs, the edges and the sheet).
+    keepPopupInView(map, popupRef.current, content, { panel: 'aside' });
     popupRef.current.on('close', () => {
       openStopRef.current = null;
       setActiveSegment(-1);

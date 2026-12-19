@@ -8,6 +8,7 @@ import { createRoot, Root } from 'react-dom/client';
 import { AlertTriangle, ExternalLink, Flame, MapPin, ShieldAlert, X } from 'lucide-react';
 import { useSettings } from '../lib/settings';
 import { cn } from '../lib/utils';
+import { keepPopupInView, popupMaxWidth } from '../lib/popupInView';
 import type { SafetyArea, SafetyCountry, SafetyData, SafetyEvent, SafetyIncident } from '../../server/safety';
 
 export const LEVEL_COLORS = ['', '#16a34a', '#eab308', '#f97316', '#dc2626'] as const;
@@ -177,7 +178,8 @@ export const SafetyLayer: React.FC<{ map: maplibregl.Map | null; ready: boolean;
       const el = document.createElement('div');
       const root = createRoot(el);
       root.render(node);
-      const p = new maplibregl.Popup({ offset: 12, maxWidth: '320px', focusAfterOpen: false }).setLngLat([at[1], at[0]]).setDOMContent(el).addTo(map);
+      const p = new maplibregl.Popup({ offset: 12, maxWidth: popupMaxWidth(320), focusAfterOpen: false }).setLngLat([at[1], at[0]]).setDOMContent(el).addTo(map);
+      keepPopupInView(map, p, el, { panel: '[data-sheet]', topPhone: 64, topDesktop: 70 });
       p.on('close', () => setTimeout(() => root.unmount()));
       popup.current = { p, root };
     };

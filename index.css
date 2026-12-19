@@ -190,3 +190,6 @@ input, select, textarea, button {
   .text-\[11px\] { font-size: 12.5px !important; }
   .text-xs { font-size: 0.8125rem !important; line-height: 1.15rem !important; }
 }
+
+/* Room for the close button, so it never sits on a card's first line. */
+.maplibregl-popup-content:has(> .maplibregl-popup-close-button) { padding-right: 34px; }
