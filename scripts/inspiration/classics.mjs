@@ -2200,8 +2200,9 @@ export const CLASSICS = [
     vehicle: 'Touring bike, 2–3 weeks',
     kind: 'bike',
     color: '#ea580c',
-    summary: 'Down the Mekong from Laos\'s sleepy capital through riverside villages and temples, the Khmer ruins of Wat Phou, the coffee plateau near Pakse, the 4000 Islands with their waterfalls, across into Cambodia to see Irrawaddy dolphins at Kratie, and on to Phnom Penh. Flat, hot and friendly.',
+    summary: 'Down the Mekong from Laos\'s sleepy capital through riverside villages and temples, the Khmer ruins of Wat Phou, the coffee plateau near Pakse, the 4000 Islands with their waterfalls, across into Cambodia to see Irrawaddy dolphins at Kratie, and on to Phnom Penh. Flat, hot and friendly. At the Nong Nok Khiene–Dom Kralor border not every e-visa is accepted; check both countries\' e-visa port lists and carry US dollars.',
     sources: [
+      REPORT('The Traveler: Laos border visa guide for overland travellers (2026)', 'https://www.thetraveler.org/laos-border-visa-guide-for-overland-travelers-in-2026/'),
       REPORT('Cycloscope: cycling Cambodia, Phnom Penh to the Lao border', 'https://cycloscope.net/cycling-cambodia-phnom-penh-lao-border-kampong-cham-kratie-stung-treng/'),
       REPORT('Exo Travel: cycling southern Laos islands', 'https://www.exotravel.com/tours/laos/cycling-southern-laos-islands-to-siem-reap/'),
     ],
