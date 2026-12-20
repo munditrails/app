@@ -2531,8 +2531,12 @@ export const CLASSICS = [
    "vehicle": "Motorcycle, 4x4 or overland truck, 2–3 months",
    "kind": "4x4",
    "color": "#c2410c",
-   "summary": "The great West African coast run: down through Morocco and the Western Sahara, the iron-ore train country of Mauritania, Senegal, then the green coast through the Gambia, Guinea-Bissau, Guinea, Sierra Leone, Liberia and Côte d'Ivoire to Accra. The old inland route via Mali and Burkina Faso is today avoided for security reasons; check current advice and visas before going. Mauritania stopped visas on arrival in 2025: get the e-visa in advance and print it. The new bridge at Rosso, replacing the ferry to Senegal, is due around the end of 2026 or in 2027.",
+   "summary": "The great West African coast run: down through Morocco and the Western Sahara, the iron-ore train country of Mauritania, Senegal, then the green coast through the Gambia, Guinea-Bissau, Guinea, Sierra Leone, Liberia and Côte d'Ivoire to Accra. The old inland route via Mali and Burkina Faso is today avoided for security reasons; check current advice and visas before going. Mauritania stopped visas on arrival in 2025: get the e-visa in advance and print it. The new bridge at Rosso, which will replace the ferry to Senegal, has slipped to 2027 (opening aimed for around March); until then it is the ferry.",
    "sources": [
+    {
+     "label": "AllAfrica: Rosso bridge handover postponed to 2027",
+     "url": "https://fr.allafrica.com/stories/202601090027.html"
+    },
     {
      "label": "Sahara Overland: Mauritania (updated May 2026)",
      "url": "https://sahara-overland.com/mauritania/"
@@ -2540,10 +2544,6 @@ export const CLASSICS = [
     {
      "label": "Local Adventures: Fes to Ghana overland (81 days)",
      "url": "https://localadventures.travel/tours/fes-morocco-to-ghana-group-overland-tour-qbisemz"
-    },
-    {
-     "label": "Horizons Unlimited: Ghana to Morocco solo by motorcycle",
-     "url": "https://www.horizonsunlimited.com/hubb/route-planning/ghana-to-morocco-moto-solo-88081?nojs=1"
     }
    ],
    "approximate": "Usual corridor from overland tours and rider reports; roads approximate.",
