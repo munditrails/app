@@ -1419,7 +1419,7 @@ export const JOURNEYS = [
      "by": "Anne-France Dautheville"
     }
    ],
-   "summary": "A French journalist becomes the first woman to ride solo round the world, on a little Kawasaki 125, writing about it to pay her way: from Montreal across Canada and Alaska, then Japan, India and Afghanistan back towards France, about 12,500 miles over three continents. She kept travelling the world by motorcycle until 1981.",
+   "summary": "A French journalist becomes the first woman to ride solo round the world, on a little Kawasaki 125, writing about it to pay her way: from Montreal across Canada and Alaska, then Japan, India and Afghanistan back towards France, about 12,500 miles over three continents. The year before, she had ridden a Moto Guzzi 750 alone from France to Isfahan and on to Afghanistan in the Orion Raid. She kept travelling the world by motorcycle until 1981, and in 2016 Chloé based a fashion collection on her.",
    "sources": [
     {
      "label": "Wikipedia: Anne-France Dautheville",
@@ -1435,36 +1435,42 @@ export const JOURNEYS = [
     {
      "q": "Montreal, Quebec",
      "name": "Montreal",
+     "wiki": "Montreal",
      "date": "Jul 1973",
      "text": "The start on a borrowed 125 cc Kawasaki."
     },
     {
      "q": "Anchorage, Alaska",
      "name": "Alaska",
+     "wiki": "Anchorage, Alaska",
      "text": "Across Canada to Alaska."
     },
     {
      "q": "Tokyo, Japan",
      "name": "Japan",
+     "wiki": "Tokyo",
      "by": "unknown",
      "text": "In Tokyo a dealer rebuilt the tired engine."
     },
     {
      "q": "New Delhi, India",
      "name": "India",
+     "wiki": "New Delhi",
      "by": "unknown",
-     "text": "India."
+     "text": "Across Asia towards the old overland road west."
     },
     {
      "q": "Kabul, Afghanistan",
      "name": "Afghanistan",
+     "wiki": "Kabul",
      "text": "Afghanistan, on the old overland route."
     },
     {
      "q": "Paris, France",
      "name": "Paris",
+     "wiki": "Paris",
      "by": "unknown",
-     "text": "Home to France."
+     "text": "Home to France. She wrote about her travels to pay her way, and kept riding the world until 1981."
     }
    ]
   },
