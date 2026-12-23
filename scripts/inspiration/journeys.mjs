@@ -1404,7 +1404,7 @@ export const JOURNEYS = [
    "title": "Anne-France Dautheville round the world",
    "who": "Anne-France Dautheville",
    "when": "1973",
-   "vehicle": "Kawasaki 125",
+   "vehicle": "Kawasaki 125, lent by the importer",
    "kind": "moto",
    "color": "#c026d3",
    "media": [
@@ -1419,58 +1419,150 @@ export const JOURNEYS = [
      "by": "Anne-France Dautheville"
     }
    ],
-   "summary": "A French journalist becomes the first woman to ride solo round the world, on a little Kawasaki 125, writing about it to pay her way: from Montreal across Canada and Alaska, then Japan, India and Afghanistan back towards France, about 12,500 miles over three continents. The year before, she had ridden a Moto Guzzi 750 alone from France to Isfahan and on to Afghanistan in the Orion Raid. She kept travelling the world by motorcycle until 1981, and in 2016 Chloé based a fashion collection on her.",
+   "summary": "A French journalist becomes the first woman to ride solo round the world. Gossip claimed she had done her first big ride, the 1972 Orion Raid from Paris to Isfahan, in the back of the support truck, so in 1973 she set off alone on a borrowed little Kawasaki: Montreal to Alaska on gravel roads, a flight to Japan, then India, Pakistan, Afghanistan, Iran, Turkey and the Balkans back to Paris, about 12,500 miles. She paid her way writing for Moto Revue, told the trip in Et j'ai suivi le vent (1975), and kept riding the world until 1981.",
    "sources": [
     {
      "label": "Wikipedia: Anne-France Dautheville",
      "url": "https://en.wikipedia.org/wiki/Anne-France_Dautheville"
     },
     {
-     "label": "The Vintagent: Anne-France Dautheville",
-     "url": "https://thevintagent.com/?p=76013"
+     "label": "Wikipédia (fr): Anne-France Dautheville",
+     "url": "https://fr.wikipedia.org/wiki/Anne-France_Dautheville"
+    },
+    {
+     "label": "The Vintagent (2021 interview)",
+     "url": "https://thevintagent.com/2021/07/11/the-unstoppable-anne-france-dautheville/"
     }
    ],
-   "approximate": "Only the countries accounts name; the route between them is approximate and partly unknown.",
+   "approximate": "Places and order follow her interview with The Vintagent; where it names only a country, the stop sits at a main city on the old overland road. The roads between are approximate.",
    "stops": [
     {
      "q": "Montreal, Quebec",
      "name": "Montreal",
-     "wiki": "Montreal",
      "date": "Jul 1973",
-     "text": "The start on a borrowed 125 cc Kawasaki."
+     "wiki": "Montreal",
+     "text": "The start on a Kawasaki 125 lent by the importer: borrowing rather than taking a sponsor's money kept her free, and repairs at dealers cost nothing. She called North America a trial run."
     },
     {
      "q": "Anchorage, Alaska",
-     "name": "Alaska",
+     "name": "Anchorage",
      "wiki": "Anchorage, Alaska",
-     "text": "Across Canada to Alaska."
+     "text": "About 6,400 km, much of it gravel then, camping across Canada. Early on a swinging trailer knocked her and the bike into a ditch; bandaged up, she asked the doctor for a whisky and rode on. Alaska about a month later.",
+     "source": {
+      "label": "The Vintagent (2021 interview)",
+      "url": "https://thevintagent.com/2021/07/11/the-unstoppable-anne-france-dautheville/"
+     }
     },
     {
      "q": "Tokyo, Japan",
-     "name": "Japan",
+     "name": "Tokyo",
+     "by": "flight",
      "wiki": "Tokyo",
+     "text": "Bike and rider flew from Anchorage. Three weeks in Japan, where a Kawasaki dealer rebuilt the engine to make it sturdier for Asia.",
+     "source": {
+      "label": "The Vintagent (2021 interview)",
+      "url": "https://thevintagent.com/2021/07/11/the-unstoppable-anne-france-dautheville/"
+     }
+    },
+    {
+     "q": "Surat, India",
+     "name": "Surat",
      "by": "unknown",
-     "text": "In Tokyo a dealer rebuilt the tired engine."
+     "wiki": "Surat",
+     "text": "India: on the way to Bombay the bike broke down at Surat, the engine rebuilt in Japan with the wrong parts.",
+     "source": {
+      "label": "The Vintagent (2021 interview)",
+      "url": "https://thevintagent.com/2021/07/11/the-unstoppable-anne-france-dautheville/"
+     }
     },
     {
      "q": "New Delhi, India",
-     "name": "India",
+     "name": "New Delhi",
+     "by": "train",
      "wiki": "New Delhi",
-     "by": "unknown",
-     "text": "Across Asia towards the old overland road west."
+     "text": "By train with the bike to Delhi, stuck two weeks while the French embassy ordered parts. She called it a holiday: \"Every day was Christmas Day.\"",
+     "source": {
+      "label": "The Vintagent (2021 interview)",
+      "url": "https://thevintagent.com/2021/07/11/the-unstoppable-anne-france-dautheville/"
+     }
     },
     {
-     "q": "Kabul, Afghanistan",
-     "name": "Afghanistan",
-     "wiki": "Kabul",
-     "text": "Afghanistan, on the old overland route."
+     "q": "Golden Temple, Amritsar",
+     "name": "Amritsar",
+     "wiki": "Golden Temple",
+     "text": "The Golden Temple, then on into Pakistan, where strangers quietly paid for her meals. \"I was color TV and everyone wanted to see me.\"",
+     "source": {
+      "label": "The Vintagent (2021 interview)",
+      "url": "https://thevintagent.com/2021/07/11/the-unstoppable-anne-france-dautheville/"
+     }
+    },
+    {
+     "q": "Bamyan, Afghanistan",
+     "at": [34.8215, 67.8213],
+     "name": "Bamiyan",
+     "wiki": "Buddhas of Bamiyan",
+     "text": "Afghanistan, her favourite country: landscapes \"like being on the moon\", and the valley of the Buddhas in the Hazarajat, \"a perfect place\".",
+     "source": {
+      "label": "The Vintagent (2021 interview)",
+      "url": "https://thevintagent.com/2021/07/11/the-unstoppable-anne-france-dautheville/"
+     }
+    },
+    {
+     "q": "Islam Qala, Afghanistan",
+     "name": "Border with Iran",
+     "wiki": "Herat",
+     "text": "Waiting to cross into Iran, an Afghan father handed her his baby to hold, a way, she felt, of honouring her.",
+     "source": {
+      "label": "The Vintagent (2021 interview)",
+      "url": "https://thevintagent.com/2021/07/11/the-unstoppable-anne-france-dautheville/"
+     }
+    },
+    {
+     "q": "Tehran, Iran",
+     "name": "Iran",
+     "wiki": "Tehran",
+     "text": "Across Iran towards Turkey."
+    },
+    {
+     "q": "Istanbul, Turkey",
+     "name": "Turkey",
+     "wiki": "Istanbul",
+     "text": "Through Turkey into Europe."
+    },
+    {
+     "q": "Sofia, Bulgaria",
+     "name": "Bulgaria",
+     "wiki": "Sofia",
+     "text": "Bulgaria."
+    },
+    {
+     "q": "Belgrade, Serbia",
+     "name": "Yugoslavia",
+     "wiki": "Belgrade",
+     "text": "Yugoslavia, where one of the best-known photos of her trip was taken."
+    },
+    {
+     "q": "Vienna, Austria",
+     "name": "Austria",
+     "wiki": "Vienna",
+     "text": "Austria, then Germany."
+    },
+    {
+     "q": "Munich, Germany",
+     "name": "Germany",
+     "wiki": "Munich",
+     "text": "The last border before home."
     },
     {
      "q": "Paris, France",
      "name": "Paris",
+     "date": "Nov 1973",
      "wiki": "Paris",
-     "by": "unknown",
-     "text": "Home to France. She wrote about her travels to pay her way, and kept riding the world until 1981."
+     "text": "Home towards the end of November. \"This trip had taught me two things: I am built to travel alone, and I must have a bike I can pick up by myself.\"",
+     "source": {
+      "label": "The Vintagent (2021 interview)",
+      "url": "https://thevintagent.com/2021/07/11/the-unstoppable-anne-france-dautheville/"
+     }
     }
    ]
   },
