@@ -25,7 +25,8 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Start from the last published copy
-        run: gh release download safety-data --pattern latest.json --dir public/safety --clobber || echo "No published copy yet: starting from the one in the repository"
+        run: |
+          gh release download safety-data --pattern latest.json --dir public/safety --clobber || echo "No published copy yet, starting from the one in the repository"
       - name: Build
         run: node scripts/safety/build.ts
         env:
