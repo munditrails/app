@@ -422,6 +422,17 @@ export async function buildSafety(opts: BuildOptions = {}): Promise<SafetyData> 
   };
 }
 
+/** News older than a day and hazards that have ended are left out: after a restart the server only has the copy saved
+ *  with the app (it may be weeks old) until the rebuild (a minute or two) finishes, and old news shown as today's
+ *  would mislead. The travel advice in it stays (it changes rarely, and the date of each report is shown). */
+export function withoutOldNews(d: SafetyData | null, now = Date.now()): SafetyData | null {
+  if (!d) return d;
+  const time = (s: string) => Date.parse(/^\d{14}$/.test(s) ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}T${s.slice(8, 10)}:${s.slice(10, 12)}:00Z` : s);
+  const incidents = d.incidents.filter(e => now - time(e.last) < 30 * 3600e3);
+  const events = d.events.filter(e => !e.to || !(time(e.to) < now - 3 * 86400e3));
+  return incidents.length === d.incidents.length && events.length === d.events.length ? d : { ...d, incidents, events };
+}
+
 /** GET /api/safety. Incidents and hazards are rebuilt in the background when older than 3 hours, travel advice when
  *  older than 12. Until the first build finishes, the copy saved with the app is served (and seeds the areas). */
 export function safetyApi(readAreas?: AreaReader): Plugin {
@@ -448,7 +459,7 @@ export function safetyApi(readAreas?: AreaReader): Plugin {
       const job = refresh();
       if (!current) await Promise.race([job, sleep(25000)]);
     }
-    const body = data || current;
+    const body = withoutOldNews(data || current);
     if (!body) { res.statusCode = 503; res.end('{"error":"safety data unavailable"}'); return; }
     res.setHeader('Content-Type', 'application/json');
     // Fresh data may be kept for 5 minutes; an old copy (served while rebuilding after a wake-up) never: the browser

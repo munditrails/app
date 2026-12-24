@@ -15,3 +15,16 @@ describe('placeCountry', () => {
     expect(placeCountry('Helsinki', 'Finland', [60.17, 24.94])).toBe('Finland');
   });
 });
+
+import { withoutOldNews } from '../../../server/safety';
+describe('withoutOldNews', () => {
+  it('leaves out news older than a day and hazards that ended', () => {
+    const now = Date.parse('2026-12-24T12:00:00Z');
+    const d = { updated: '2026-12-06T12:00:00Z', adviceUpdated: '', sources: [], countries: [], areas: [],
+      incidents: [{ last: '20261206110000' }, { last: '20261224090000' }] as any,
+      events: [{ to: '2026-12-04T00:00:00' }, { to: '2026-12-30T00:00:00' }, { to: '' }] as any };
+    const r = withoutOldNews(d as any, now)!;
+    expect(r.incidents).toHaveLength(1);
+    expect(r.events).toHaveLength(2);
+  });
+});

@@ -13,7 +13,7 @@ import AddJourneyChat from './AddJourneyChat';
 import ReviewJourney from './ReviewJourney';
 import ImportJourney from './ImportJourney';
 import { SafetyButton, SafetyLayer, SafetyPanel } from './SafetyLayer';
-import { GLOBE_STYLE, closeSatellite } from '../lib/mapStyle';
+import { GLOBE_STYLE, closeSatellite, libertyStyle, singleNames, DEM_SOURCE, HILLSHADE_LAYER } from '../lib/mapStyle';
 import { maptilerKey } from '../lib/maptiler';
 import { mediaLinks } from '../lib/affiliate';
 import { useSettings } from '../lib/settings';
@@ -170,12 +170,15 @@ const StopCard: React.FC<{ journey: Journey; index: number; onPlan: (prompt: str
 };
 
 const InspirationView: React.FC<Props> = ({ onPlan, onLogin }) => {
-  const { t, dist, locale } = useSettings();
+  const { t, dist, locale, settings } = useSettings();
   const [list, setList] = useState<JourneySummary[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [journey, setJourney] = useState<Journey | null>(null);
   const [loading, setLoading] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
+  // The clean vector map's layers (added once loaded).
+  const vectorIds = useRef<string[]>([]);
+  const [vectorReady, setVectorReady] = useState(false);
   // Close-up basemap: topographic (default) or satellite; remembered on this device.
   const [basemap, setBasemap] = useState<'topo' | 'satellite'>(() => {
     try { return localStorage.getItem('munditrails.inspire-basemap') === 'satellite' ? 'satellite' : 'topo'; } catch { return 'topo'; }
@@ -338,6 +341,27 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin }) => {
       map.addSource('satClose', closeSatellite(maptilerKey()));
       map.addLayer({ id: 'satClose', type: 'raster', source: 'satClose', minzoom: 4, layout: { visibility: 'none' },
         paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0, 6.5, 1] } });
+      // Close up, the clean vector map (one name per place) instead of the raster topo: its ground under the satellite
+      // globe (seen as it fades out), its names above, from zoom 5.5. The raster stays if it can't be loaded.
+      libertyStyle().then(style => {
+        if (!mapRef.current || mapRef.current !== map) return;
+        map.addSource('hillshade-dem', DEM_SOURCE);
+        map.addSource('openmaptiles', (style.sources as Record<string, any>).openmaptiles);
+        const ids: string[] = [];
+        // No patterned fills either (they need the icon sheet too).
+        const layers = [...(style.layers as any[]).filter(l => (l.source === 'openmaptiles' || l.type === 'background') && !l.paint?.['fill-pattern']), HILLSHADE_LAYER as any];
+        for (const l of layers) {
+          if (l.type === 'symbol') {
+            // Names only (no icons or road numbers: this map has no icon sheet).
+            if (!JSON.stringify(l.layout?.['text-field'] || '').includes('name')) continue;
+            const { 'icon-image': _icon, ...layout } = l.layout || {};
+            map.addLayer({ ...singleNames([{ ...l, layout }], settings.language)[0], minzoom: Math.max(l.minzoom || 0, 5.5) }, 'satClose');
+          } else map.addLayer(l, 'sat');
+          ids.push(l.id);
+        }
+        vectorIds.current = ids;
+        setVectorReady(true);
+      }).catch(() => undefined);
       map.addSource('heat', { type: 'geojson', data: heatPoints([]) });
       // From far away: a glow where the journeys are; zoom in and it gives way to the individual (thin) lines.
       map.addLayer({ id: 'heat', type: 'heatmap', source: 'heat', maxzoom: 5, paint: {
@@ -390,9 +414,19 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin }) => {
     const map = mapRef.current;
     if (!ready || !map) return;
     map.setLayoutProperty('satClose', 'visibility', basemap === 'satellite' ? 'visible' : 'none');
-    map.setLayoutProperty('base', 'visibility', basemap === 'satellite' ? 'none' : 'visible');
+    map.setLayoutProperty('base', 'visibility', basemap === 'satellite' || vectorReady ? 'none' : 'visible');
+    for (const id of vectorIds.current) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', basemap === 'satellite' ? 'none' : 'visible');
     try { localStorage.setItem('munditrails.inspire-basemap', basemap); } catch { /* not remembered */ }
-  }, [ready, basemap]);
+  }, [ready, basemap, vectorReady]);
+  // The names follow the app's language.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !vectorReady) return;
+    for (const id of vectorIds.current) {
+      const l = map.getLayer(id);
+      if (l?.type === 'symbol') map.setLayoutProperty(id, 'text-field', (singleNames([{ type: 'symbol', layout: { 'text-field': 'name' } }], settings.language)[0].layout as any)['text-field']);
+    }
+  }, [vectorReady, settings.language]);
 
   // All journeys (the chosen one bright, the others faint).
   useEffect(() => {

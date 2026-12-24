@@ -22,7 +22,7 @@ import { useSettings, t as tr } from '../lib/settings';
 import { rentalUrl, type Nights } from '../lib/affiliate';
 import { buildPoints, MapPoint, PlacePopup, StopPopup, MapClickMenu, stopPinElement, refKey, positionMarker, setMarkerHeading, RIDE_COLORS, viaElement } from './mapShared';
 import { progressOn, splitAt } from '../lib/ride';
-import { raster, TOPO_STYLE } from '../lib/mapStyle';
+import { raster, TOPO_STYLE, libertyStyle, singleNames, cleanTopoStyle, DEM_SOURCE } from '../lib/mapStyle';
 
 interface MapProps {
   onLoad: (map: unknown) => void;
@@ -78,24 +78,22 @@ const STYLES: Record<Exclude<MapType, 'hybrid'>, string | StyleSpecification> = 
 };
 
 /** Satellite with OpenFreeMap's roads, borders and place names on top (vector layers of its "liberty" style). */
-let hybridStyle: Promise<StyleSpecification> | null = null;
-function getHybridStyle(): Promise<StyleSpecification> {
-  hybridStyle ??= fetch('https://tiles.openfreemap.org/styles/liberty', { signal: AbortSignal.timeout(15000) })
-    .then(r => r.json())
+function getHybridStyle(language: string): Promise<StyleSpecification> {
+  return libertyStyle()
     .then((style: StyleSpecification) => ({
       ...style,
       sources: { ...style.sources, satellite: { type: 'raster', tiles: SATELLITE_TILES, tileSize: 256, attribution: SATELLITE_CREDIT, maxzoom: 15 } },
       layers: [
         { id: 'satellite', type: 'raster', source: 'satellite', paint: SATELLITE_PAINT },
-        ...style.layers.filter(l => l.type === 'symbol'
+        ...singleNames(style.layers as any[], language).filter(l => l.type === 'symbol'
           || ('source-layer' in l && ['transportation', 'boundary'].includes(String(l['source-layer'])) && l.type === 'line')),
       ],
-    }) as StyleSpecification)
-    .catch(err => { hybridStyle = null; throw err; });
-  return hybridStyle;
+    }) as StyleSpecification);
 }
 
-const styleFor = async (type: MapType) => (type === 'hybrid' ? getHybridStyle() : STYLES[type]);
+// Topo: the clean vector map (one name per place); the old raster (OpenTopoMap) if it can't be loaded.
+const styleFor = async (type: MapType, language: string) => (type === 'hybrid' ? getHybridStyle(language)
+  : type === 'topo' ? cleanTopoStyle(language).catch(() => TOPO_STYLE) : STYLES[type]);
 
 const MAP_TYPES: { id: MapType; label: string; icon: typeof MapIcon }[] = [
   { id: 'topo', label: 'Topo', icon: Mountain },
@@ -334,7 +332,8 @@ const MapView: React.FC<MapProps> = ({
     if (!containerRef.current) return;
     const map = new maplibregl.Map({
       container: containerRef.current,
-      style: STYLES.topo,
+      // A plain paper colour until the chosen map style loads (just after; see the style effect below).
+      style: { version: 8, sources: {}, layers: [{ id: 'paper', type: 'background', paint: { 'background-color': '#efe9da' } }] },
       center: [2.35, 48.86],
       zoom: 4,
       attributionControl: { compact: true },
@@ -444,11 +443,7 @@ const MapView: React.FC<MapProps> = ({
     const apply = () => {
       try {
         if (terrain3dRef.current) {
-          if (!map.getSource('terrain-dem')) map.addSource('terrain-dem', {
-            type: 'raster-dem', encoding: 'terrarium', tileSize: 256, maxzoom: 15,
-            tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
-            attribution: 'Terrain: Mapzen, AWS Open Data',
-          });
+          if (!map.getSource('terrain-dem')) map.addSource('terrain-dem', DEM_SOURCE);
           map.setTerrain({ source: 'terrain-dem', exaggeration: 1.5 });
         } else if (map.getTerrain()) map.setTerrain(null);
       } catch { /* style still loading: 'style.load' applies it */ }
@@ -463,8 +458,8 @@ const MapView: React.FC<MapProps> = ({
 
   // Switching style replaces all layers; the route is re-added on 'style.load'.
   useEffect(() => {
-    if (mapRef.current && isReady) styleFor(mapType).then(style => mapRef.current?.setStyle(style)).catch(err => console.warn('Map style unavailable', err));
-  }, [mapType]);
+    if (mapRef.current && isReady) styleFor(mapType, settings.language).then(style => mapRef.current?.setStyle(style)).catch(err => console.warn('Map style unavailable', err));
+  }, [mapType, settings.language, isReady]);
 
   // Route: one feature per day, a white casing under the green line, and a darker highlight for the selected day.
   useEffect(() => {
