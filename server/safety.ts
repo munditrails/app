@@ -4,6 +4,7 @@ import zlib from 'zlib';
 import { Type } from '@google/genai';
 import type { Plugin, Connect } from 'vite';
 import type { ServerResponse } from 'http';
+import { placeCountry } from '../src/lib/placeCountry';
 
 // Overland safety informer: what is happening now, placed as precisely as the sources allow. Built on the server
 // (GET /api/safety): incidents and natural hazards are refreshed every 3 hours, travel advice every 12 hours.
@@ -278,7 +279,7 @@ async function gdeltFile(stamp: string): Promise<GdeltRow[]> {
     const lat = Number(f[56]), lng = Number(f[57]);
     if (!Number.isFinite(lat) || !Number.isFinite(lng) || (lat === 0 && lng === 0)) continue;
     const parts = f[52].split(',').map(s => s.trim());
-    rows.push({ at: [lat, lng], place: parts[0], country: parts[parts.length - 1], kind, sources: Number(f[32]) || 1, url: f[60].trim(), added: f[59] });
+    rows.push({ at: [lat, lng], place: parts[0], country: placeCountry(parts[0], parts[parts.length - 1], [lat, lng], f[53]), kind, sources: Number(f[32]) || 1, url: f[60].trim(), added: f[59] });
   }
   gdeltFiles.set(stamp, rows);
   return rows;

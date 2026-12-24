@@ -8,6 +8,7 @@ import { createRoot, Root } from 'react-dom/client';
 import { AlertTriangle, ExternalLink, Flame, MapPin, ShieldAlert, X } from 'lucide-react';
 import { useSettings } from '../lib/settings';
 import { cn } from '../lib/utils';
+import { placeCountry } from '../lib/placeCountry';
 import { keepPopupInView, popupMaxWidth } from '../lib/popupInView';
 import type { SafetyArea, SafetyCountry, SafetyData, SafetyEvent, SafetyIncident } from '../../server/safety';
 
@@ -122,7 +123,7 @@ const IncidentCard: React.FC<{ e: SafetyIncident }> = ({ e }) => {
   return (
     <div className="max-h-[320px] space-y-1.5 overflow-y-auto pr-1 text-xs text-slate-700">
       <p className="flex items-center gap-1.5 text-sm font-bold text-slate-900"><Flame size={14} style={{ color: INCIDENT }} />{t(e.kind)}</p>
-      <p className="text-[10px] font-bold uppercase" style={{ color: INCIDENT }}>{e.place}, {e.country} · {date(e.last)}</p>
+      <p className="text-[10px] font-bold uppercase" style={{ color: INCIDENT }}>{e.place}, {placeCountry(e.place, e.country, e.at)} · {date(e.last)}</p>
       <p>{t('{n} news reports in the last 24 hours.', { n: e.sources })}</p>
       <ul className="space-y-0.5">{e.links.map(l => <li key={l.url}><a href={l.url} target="_blank" rel="noopener noreferrer" className="text-emerald-800 hover:underline">{l.title}</a></li>)}</ul>
       <p className="text-[10.5px] text-slate-500">{t('Read automatically from news reports (GDELT): it can be wrong; check the reports.')}</p>
@@ -299,7 +300,7 @@ export const SafetyPanel: React.FC<{ map: maplibregl.Map | null; onClose: () => 
     type Item = { kind: string; i: number; at: [number, number]; date: number; color: string; label: string; title: string; place: string; text: string };
     const list: Item[] = [
       ...data.events.map((e, i) => ({ kind: 'event', i, at: e.at, date: when(e.to || e.from), color: HAZARD, label: t(e.kind), title: e.name, place: '', text: t(e.level === 'Red' ? 'Red alert' : 'Orange alert') })),
-      ...data.incidents.map((e, i) => ({ kind: 'incident', i, at: e.at, date: when(e.last), color: INCIDENT, label: t(e.kind), title: `${e.place}, ${e.country}`, place: '', text: t('{n} news reports in the last 24 hours.', { n: e.sources }) })),
+      ...data.incidents.map((e, i) => ({ kind: 'incident', i, at: e.at, date: when(e.last), color: INCIDENT, label: t(e.kind), title: `${e.place}, ${placeCountry(e.place, e.country, e.at)}`, place: '', text: t('{n} news reports in the last 24 hours.', { n: e.sources }) })),
       ...data.areas.map((a, i) => ({ kind: 'area', i, at: a.at, date: when(a.updated), color: LEVEL_COLORS[a.level], label: t(a.level === 4 ? 'Area: avoid all travel (UK advice)' : 'Area: essential travel only (UK advice)'), title: a.name, place: a.country, text: a.note })),
       ...data.countries.map((c, i) => ({ c, i })).filter(({ c }) => c.level >= 2 || c.recent).map(({ c, i }) => ({
         kind: 'country', i, at: c.at, date: when(c.reports[0]?.updated || ''), color: LEVEL_COLORS[c.level], label: t(LEVEL_WORDS[c.level]),

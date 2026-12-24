@@ -145,22 +145,30 @@ const PhoneMenu: React.FC<{ view: AppView; onChange: (view: AppView) => void; do
   );
 };
 
-/** Phones: the account in the top-right corner (log in, or name, plan, saved trips and sign out). */
-const PhoneAccount: React.FC<{ user: { displayName?: string | null; email?: string | null; photoURL?: string | null } | null; onLogin: () => void; onLogout: () => void; onShowSaved: () => void }> = ({ user, onLogin, onLogout, onShowSaved }) => {
+/** The account: log in, or name, plan, saved trips and sign out. Phones: a round button in the top-right corner.
+ *  Larger screens (`bar`): a small one at the end of the view bar, on Mappa Mundi, where the route panel (which has its own) is hidden. */
+const AccountButton: React.FC<{ user: { displayName?: string | null; email?: string | null; photoURL?: string | null } | null; onLogin: () => void; onLogout: () => void; onShowSaved: () => void; bar?: boolean }> = ({ user, onLogin, onLogout, onShowSaved, bar = false }) => {
   const { t } = useSettings();
   const account = useAccount();
   const [open, setOpen] = useState(false);
   const box = useDismiss(open, setOpen);
   return (
-    <div ref={box} className="absolute right-3 top-3 z-20 md:hidden">
-      <button onClick={() => (user ? setOpen(o => !o) : onLogin())} aria-label={user ? t('Account') : t('Log in')} title={user ? (user.email || t('Account')) : t('Log in')}
-        className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border border-white/40 bg-white/90 text-emerald-800 shadow-xl backdrop-blur-md">
-        {user?.photoURL ? <img src={user.photoURL} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" />
-          : user ? <span className="text-base font-bold">{(user.displayName?.[0] || user.email?.[0] || 'U').toUpperCase()}</span>
-          : <User size={20} />}
-      </button>
+    <div ref={box} className={bar ? 'relative flex items-center' : 'absolute right-3 top-3 z-20 md:hidden'}>
+      {bar && !user ? (
+        <button onClick={onLogin} className="flex h-full items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-50">
+          <User size={14} />{t('Log in')}
+        </button>
+      ) : (
+        <button onClick={() => (user ? setOpen(o => !o) : onLogin())} aria-label={user ? t('Account') : t('Log in')} title={user ? (user.email || t('Account')) : t('Log in')} aria-expanded={user ? open : undefined}
+          className={cn('flex items-center justify-center overflow-hidden rounded-full text-emerald-800',
+            bar ? 'mx-1 h-8 w-8 border border-emerald-200 bg-emerald-50' : 'h-11 w-11 border border-white/40 bg-white/90 shadow-xl backdrop-blur-md')}>
+          {user?.photoURL ? <img src={user.photoURL} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" />
+            : user ? <span className={cn('font-bold', bar ? 'text-sm' : 'text-base')}>{(user.displayName?.[0] || user.email?.[0] || 'U').toUpperCase()}</span>
+            : <User size={20} />}
+        </button>
+      )}
       {open && user && (
-        <div className="absolute right-0 top-12 w-64 rounded-lg border bg-card p-3 text-sm shadow-xl">
+        <div className={cn('absolute right-0 z-30 w-64 rounded-lg border bg-card p-3 text-sm shadow-xl', bar ? 'top-11' : 'top-12')}>
           <p className="truncate font-bold">{user.displayName || t('Explorer')}</p>
           <p className="mb-2 truncate text-xs text-muted-foreground">{user.email}</p>
           <div className="mb-2 flex items-center justify-between rounded-sm bg-emerald-50 px-2 py-1.5 text-xs">
@@ -176,7 +184,8 @@ const PhoneAccount: React.FC<{ user: { displayName?: string | null; email?: stri
 };
 
 /** The switch above the map: Route (the map), Budget, Documents, Ride and Inspire (famous journeys), then Settings.
- *  Phones: ☰ (Budget, Documents, saved trips, Settings) + Route, Ride, Mappa Mundi, and the account top right. */
+ *  Phones: ☰ (Budget, Documents, saved trips, Settings) + Route, Ride, Mappa Mundi, and the account top right.
+ *  Larger screens: the account at the end of the bar on Mappa Mundi; elsewhere the route panel shows it. */
 const ViewTabs: React.FC<{
   view: AppView; onChange: (view: AppView) => void; documentCount: number;
   user?: { displayName?: string | null; email?: string | null; photoURL?: string | null } | null;
@@ -185,7 +194,7 @@ const ViewTabs: React.FC<{
   const { t } = useSettings();
   return (
     <>
-    <PhoneAccount user={user} onLogin={onLogin} onLogout={onLogout} onShowSaved={onShowSaved} />
+    <AccountButton user={user} onLogin={onLogin} onLogout={onLogout} onShowSaved={onShowSaved} />
     <nav
       aria-label={t('Views')}
       className={cn('absolute left-1/2 top-3 z-20 flex -translate-x-1/2 gap-1 rounded-xl border border-white/20 bg-white/90 p-1 shadow-xl backdrop-blur-md md:top-6',
@@ -214,6 +223,7 @@ const ViewTabs: React.FC<{
       ))}
       <span className="mx-0.5 hidden w-px self-stretch bg-border md:block" aria-hidden />
       <div className="hidden md:block"><SettingsMenu /></div>
+      {view === 'inspire' && <div className="hidden md:flex"><AccountButton bar user={user} onLogin={onLogin} onLogout={onLogout} onShowSaved={onShowSaved} /></div>}
     </nav>
     </>
   );
