@@ -12,9 +12,10 @@ import { writeFileSync, readFileSync, existsSync, mkdirSync } from 'node:fs';
 import { JOURNEYS as FAMOUS } from './journeys.mjs';
 import { CLASSICS } from './classics.mjs';
 import { DAKAR } from './dakar.mjs';
+import { MORE } from './more.mjs';
 
 // Famous journeys first, then the classic routes, then the Dakar Rally editions.
-const JOURNEYS = [...FAMOUS, ...CLASSICS, ...DAKAR];
+const JOURNEYS = [...FAMOUS, ...CLASSICS, ...MORE, ...DAKAR];
 
 const OUT = new URL('../../public/inspiration/', import.meta.url);
 const CACHE = process.env.INSPIRATION_CACHE || new URL('./.cache.json', import.meta.url).pathname;
@@ -136,9 +137,12 @@ const strip = html => String(html || '').replace(/<[^>]+>/g, '').replace(/\s+/g,
  *  when Wikipedia's API answers (it rate-limits shared connections). */
 async function photos(titles) {
   for (const t of [...new Set(titles)]) {
-    if (`wiki|${t}` in cache) continue;
-    const data = await get(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(t.replace(/ /g, '_'))}`);
+    if (`wiki|${t}` in cache || cachedPhotosOnly) continue;
+    const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(t.replace(/ /g, '_'))}`, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(60000) }).catch(() => null);
     await sleep(700);
+    // Rate-limited or offline: try again on the next run rather than remember "no photo".
+    if (!res || (!res.ok && res.status !== 404)) { console.log(`  photo lookup failed (${res?.status || 'network'}): ${t}`); continue; }
+    const data = res.ok ? await res.json() : null;
     const src = data?.thumbnail?.source || '';
     const m = src.match(/\/wikipedia\/commons\/thumb\/[0-9a-f]\/[0-9a-f]{2}\/([^/]+)\//);
     // Drawings (SVG: road signs, maps, flags, logos) don't illustrate a place.
@@ -154,7 +158,7 @@ async function photos(titles) {
   }
   // Authors and licences, 40 files per request, if the API lets us.
   const need = [...new Set(titles)].map(t => cache[`wiki|${t}`]).filter(e => e && e.credit === 'Wikimedia Commons' && !e.tried);
-  for (let i = 0; i < need.length; i += 40) {
+  for (let i = 0; i < (cachedPhotosOnly ? 0 : need.length); i += 40) {
     const batch = need.slice(i, i + 40);
     const info = await get(`https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=extmetadata&titles=${encodeURIComponent(batch.map(e => `File:${e.file}`).join('|'))}`, 2);
     await sleep(3000);
@@ -228,6 +232,8 @@ mkdirSync(OUT, { recursive: true });
 // --meta: update only the descriptive fields (title, summary, sources, media, ...) of already-built journeys,
 // without geocoding or routing again (so nothing moves).
 const metaOnly = process.argv.includes('--meta');
+// --cached-photos: use only photos already looked up (when Wikipedia is rate-limiting this connection).
+const cachedPhotosOnly = process.argv.includes('--cached-photos');
 const only = process.argv.slice(2).filter(a => !a.startsWith('--'));
 for (const j of JOURNEYS) {
   if (only.length && !only.includes(j.id)) continue;
