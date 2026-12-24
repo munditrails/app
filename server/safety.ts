@@ -4,7 +4,7 @@ import zlib from 'zlib';
 import { Type } from '@google/genai';
 import type { Plugin, Connect } from 'vite';
 import type { ServerResponse } from 'http';
-import { placeCountry } from '../src/lib/placeCountry';
+import { placeCountry } from '../src/lib/placeCountry.ts';
 
 // Overland safety informer: what is happening now, placed as precisely as the sources allow. Built on the server
 // (GET /api/safety): incidents and natural hazards are refreshed every 3 hours, travel advice every 12 hours.
@@ -422,6 +422,8 @@ export async function buildSafety(opts: BuildOptions = {}): Promise<SafetyData> 
   };
 }
 
+export const PUBLISHED_COPY = 'https://github.com/munditrails/app/releases/download/safety-data/latest.json';
+
 /** News older than a day and hazards that have ended are left out: after a restart the server only has the copy saved
  *  with the app (it may be weeks old) until the rebuild (a minute or two) finishes, and old news shown as today's
  *  would mislead. The travel advice in it stays (it changes rarely, and the date of each report is shown). */
@@ -441,6 +443,13 @@ export function safetyApi(readAreas?: AreaReader): Plugin {
   let building: Promise<void> | null = null;
   let savedPath = '';
   const saved = (): SafetyData | null => { try { return JSON.parse(fs.readFileSync(savedPath, 'utf8')); } catch { return null; } };
+  // After a restart: the copy published every 6 hours (.github/workflows/safety.yml), when newer than the one saved
+  // with the app. Asked once; the app's copy is used if it can't be had within a few seconds.
+  let published: Promise<SafetyData | null> | null = null;
+  const fromPublished = () => (published ??= fetch(process.env.SAFETY_COPY_URL || PUBLISHED_COPY, { signal: AbortSignal.timeout(8000) })
+    .then(r => (r.ok ? r.json() as Promise<SafetyData> : null))
+    .then(d => (d?.countries?.length && d.updated ? d : null))
+    .catch(() => null));
   const refresh = () => {
     const base = data || saved();
     const adviceToo = !base || !base.adviceUpdated || Date.now() - Date.parse(base.adviceUpdated) > SLOW;
@@ -454,6 +463,11 @@ export function safetyApi(readAreas?: AreaReader): Plugin {
   const handler = (file: string): Connect.NextHandleFunction => async (req, res: ServerResponse, next) => {
     if ((req.url || '').split('?')[0] !== '/api/safety') return next();
     savedPath = file;
+    if (!data) {
+      const copy = await fromPublished();
+      const own = saved();
+      if (copy && !data && (!own || Date.parse(copy.updated) > Date.parse(own.updated))) data = copy;
+    }
     const current = data || saved();
     if (!current || Date.now() - Date.parse(current.updated) > FAST) {
       const job = refresh();
