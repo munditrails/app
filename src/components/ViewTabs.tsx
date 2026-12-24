@@ -112,7 +112,7 @@ const SettingsMenu: React.FC = () => {
 };
 
 /** Phones: the ☰ menu with what doesn't fit in the bar (Budget, Documents, saved trips, Settings). */
-const PhoneMenu: React.FC<{ view: AppView; onChange: (view: AppView) => void; documentCount: number; onShowSaved: () => void; signedIn: boolean }> = ({ view, onChange, documentCount, onShowSaved, signedIn }) => {
+const PhoneMenu: React.FC<{ view: AppView; onChange: (view: AppView) => void; documentCount: number; onShowSaved: () => void; signedIn: boolean; unlocked: boolean; hint: boolean }> = ({ view, onChange, documentCount, onShowSaved, signedIn, unlocked, hint }) => {
   const { t } = useSettings();
   const [open, setOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -123,15 +123,17 @@ const PhoneMenu: React.FC<{ view: AppView; onChange: (view: AppView) => void; do
   return (
     <div ref={box} className="relative md:hidden">
       <button onClick={() => setOpen(o => !o)} aria-expanded={open} aria-label={t('Menu')} title={t('Menu')}
-        className={cn('flex h-full items-center rounded-lg px-2.5 py-2', open || view === 'budget' || view === 'documents' ? 'bg-emerald-600 text-white' : 'text-slate-600')}>
+        className={cn('flex h-full items-center rounded-lg px-2.5 py-2', open || view === 'budget' || view === 'documents' ? 'bg-emerald-600 text-white' : 'text-slate-600', hint && !open && 'tools-glow')}>
         <Menu size={17} />
       </button>
       {open && (
         <div className="absolute left-0 top-11 z-30 max-h-[75dvh] w-[min(18rem,calc(100vw-1.5rem))] overflow-y-auto rounded-lg border bg-card p-1.5 shadow-xl">
-          <button onClick={() => go('budget')} className={cn(item, view === 'budget' && 'bg-emerald-50 text-emerald-800')}><Wallet size={16} />{t('Budget')}</button>
-          <button onClick={() => go('documents')} className={cn(item, view === 'documents' && 'bg-emerald-50 text-emerald-800')}>
+          {unlocked && (<>
+          <button onClick={() => go('budget')} className={cn(item, view === 'budget' && 'bg-emerald-50 text-emerald-800', hint && 'tools-glow')}><Wallet size={16} />{t('Budget')}</button>
+          <button onClick={() => go('documents')} className={cn(item, view === 'documents' && 'bg-emerald-50 text-emerald-800', hint && 'tools-glow')}>
             <FolderOpen size={16} />{t('Documents')}{documentCount > 0 && <span className="ml-auto rounded-full bg-violet-100 px-1.5 text-[11px] text-violet-700">{documentCount}</span>}
           </button>
+          </>)}
           {signedIn && <button onClick={() => { setOpen(false); onShowSaved(); }} className={item}><History size={16} />{t('Saved expeditions')}</button>}
           <div className="my-1 h-px bg-border" />
           <button onClick={() => setSettingsOpen(v => !v)} aria-expanded={settingsOpen} className={item}>
@@ -190,8 +192,11 @@ const ViewTabs: React.FC<{
   view: AppView; onChange: (view: AppView) => void; documentCount: number;
   user?: { displayName?: string | null; email?: string | null; photoURL?: string | null } | null;
   onLogin?: () => void; onLogout?: () => void; onShowSaved?: () => void;
-}> = ({ view, onChange, documentCount, user = null, onLogin = () => {}, onLogout = () => {}, onShowSaved = () => {} }) => {
+  /** Budget and Documents show once there's a route; `toolsHint`: they just appeared (a hint points at them). */
+  toolsUnlocked?: boolean; toolsHint?: boolean; onToolsHintDone?: () => void;
+}> = ({ view, onChange, documentCount, user = null, onLogin = () => {}, onLogout = () => {}, onShowSaved = () => {}, toolsUnlocked = true, toolsHint = false, onToolsHintDone = () => {} }) => {
   const { t } = useSettings();
+  const tools = (id: AppView) => id === 'budget' || id === 'documents';
   return (
     <>
     <AccountButton user={user} onLogin={onLogin} onLogout={onLogout} onShowSaved={onShowSaved} />
@@ -201,8 +206,8 @@ const ViewTabs: React.FC<{
         // Inspire: centred over the globe, clear of the journeys panel on the left.
         view === 'inspire' && 'md:left-[calc(50%+190px)]')}
     >
-      <PhoneMenu view={view} onChange={onChange} documentCount={documentCount} onShowSaved={onShowSaved} signedIn={Boolean(user)} />
-      {TABS.map(({ id, label, icon: Icon }) => (
+      <PhoneMenu view={view} onChange={onChange} documentCount={documentCount} onShowSaved={onShowSaved} signedIn={Boolean(user)} unlocked={toolsUnlocked} hint={toolsHint} />
+      {TABS.filter(({ id }) => toolsUnlocked || !tools(id)).map(({ id, label, icon: Icon }) => (
         <button
           key={id}
           onClick={() => onChange(id)}
@@ -210,7 +215,8 @@ const ViewTabs: React.FC<{
           aria-pressed={view === id}
           className={cn(
             'flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-bold transition-all sm:px-3',
-            (id === 'budget' || id === 'documents') && 'hidden md:flex',
+            tools(id) && 'hidden md:flex',
+            tools(id) && toolsHint && 'tools-glow',
             view === id ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-900/20' : 'text-muted-foreground hover:bg-emerald-50 hover:text-emerald-700',
           )}
         >
@@ -225,6 +231,21 @@ const ViewTabs: React.FC<{
       <div className="hidden md:block"><SettingsMenu /></div>
       {view === 'inspire' && <div className="hidden md:flex"><AccountButton bar user={user} onLogin={onLogin} onLogout={onLogout} onShowSaved={onShowSaved} /></div>}
     </nav>
+    {toolsHint && (
+      // The first route: Budget and Documents just appeared.
+      <div role="status" className={cn('absolute left-1/2 top-[4.25rem] z-30 w-[min(22rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-lg border border-emerald-200 bg-card p-3 text-sm shadow-xl md:top-[5.25rem]',
+        view === 'inspire' && 'md:left-[calc(50%+190px)]')}>
+        <p className="font-bold text-emerald-800">{t('Your route is ready')}</p>
+        <p className="mt-1 text-xs text-slate-600">
+          <span className="hidden md:inline">{t('You can now plan its budget and keep your bookings and documents with it, in the two new tabs above.')}</span>
+          <span className="md:hidden">{t('You can now plan its budget and keep your bookings and documents with it, in the ☰ menu.')}</span>
+        </p>
+        <div className="mt-2 flex items-center justify-end gap-2">
+          <button onClick={onToolsHintDone} className="rounded-md px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100">{t('Got it')}</button>
+          <button onClick={() => { onToolsHintDone(); onChange('budget'); }} className="rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700">{t('Open the budget')}</button>
+        </div>
+      </div>
+    )}
     </>
   );
 };

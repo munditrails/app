@@ -3,6 +3,12 @@
 // A unit test checks that every text passed to t() in the code has a PT entry.
 
 export const PT: Record<string, string> = {
+  'Your route is ready': 'A sua rota está pronta',
+  'You can now plan its budget and keep your bookings and documents with it, in the two new tabs above.': 'Já pode planear o orçamento e guardar as reservas e documentos com a rota, nos dois novos separadores acima.',
+  'You can now plan its budget and keep your bookings and documents with it, in the ☰ menu.': 'Já pode planear o orçamento e guardar as reservas e documentos com a rota, no menu ☰.',
+  'Open the budget': 'Abrir o orçamento',
+  'Safety': 'Segurança',
+  'Got it': 'Entendido',
   'One specific area is marked on the map.': 'Uma zona específica está marcada no mapa.',
   '1 country': '1 país',
   '1 warning area nearby': '1 zona de alerta perto',
@@ -971,6 +977,9 @@ export const PT: Record<string, string> = {
 /** Brazilian Portuguese: the European text, except where Brazil says it differently. */
 export const PT_BR: Record<string, string> = {
   ...PT,
+  'Your route is ready': 'Sua rota está pronta',
+  'You can now plan its budget and keep your bookings and documents with it, in the two new tabs above.': 'Agora você pode planejar o orçamento e guardar as reservas e documentos com a rota, nas duas novas abas acima.',
+  'You can now plan its budget and keep your bookings and documents with it, in the ☰ menu.': 'Agora você pode planejar o orçamento e guardar as reservas e documentos com a rota, no menu ☰.',
   'One specific area is marked on the map.': 'Uma área específica está marcada no mapa.',
   '1 warning area nearby': '1 área de alerta próxima',
   'Areas within {a} mi, news within {b} mi and hazards within {c} mi of the route.': 'Áreas até {a} mi, notícias até {b} mi e riscos até {c} mi da rota.',

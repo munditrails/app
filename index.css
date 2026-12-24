@@ -193,3 +193,8 @@ input, select, textarea, button {
 
 /* Room for the close button, so it never sits on a card's first line. */
 .maplibregl-popup-content:has(> .maplibregl-popup-close-button) { padding-right: 34px; }
+
+/* Budget and Documents just appeared (first route): a soft pulsing ring points at them until the hint is closed. */
+@keyframes tools-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.55); } 50% { box-shadow: 0 0 0 5px rgba(5, 150, 105, 0); } }
+.tools-glow { animation: tools-glow 1.6s ease-in-out infinite; outline: 2px solid rgb(5 150 105); outline-offset: -2px; }
+@media (prefers-reduced-motion: reduce) { .tools-glow { animation: none; } }

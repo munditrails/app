@@ -99,7 +99,7 @@ const RouteSafety: React.FC<{
                 <CountryCard c={c.country} />
               </Row>
             ) : (
-              <p key={c.name} className="px-1 text-xs text-slate-600">{c.name} <span className="text-slate-400">· {t('no advice found')}</span></p>
+              <p key={c.name} className="px-1 text-xs text-slate-600">{c.name} <span className="text-slate-500">· {t('no advice found')}</span></p>
             ))}
             {result.countries.length === 0 && <p className="text-xs text-slate-500">{t('No country found along the route.')}</p>}
           </div>

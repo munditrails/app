@@ -9,7 +9,7 @@ maplibregl.setWorkerUrl(mapWorkerUrl);
 import type { FeatureCollection, LineString } from 'geojson';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { createRoot, Root } from 'react-dom/client';
-import { Layers, Map as MapIcon, Globe, Mountain, Box } from 'lucide-react';
+import { Layers, Map as MapIcon, Globe, Mountain, Box, ShieldAlert } from 'lucide-react';
 import { Waypoint, RouteInfo, StopRef, InterestItem, Via, Story } from '../types';
 import { cn } from '../lib/utils';
 import SegmentDetails from './SegmentDetails';
@@ -56,6 +56,9 @@ interface MapProps {
   /** Nights at each stop (key 'start' | 'stop-N' | 'end'), for the booking links. */
   stays?: Map<string, Nights>;
   /** Ride mode: the day being ridden, the rider's position and whether the map follows it. */
+  /** The overland safety pins on this map (the button sits with the map types). */
+  safetyOn?: boolean;
+  onSafetyToggle?: () => void;
   ride?: { dayIndex: number; position?: { lat: number; lng: number }; heading?: number; follow: boolean; detour?: { lat: number; lng: number }[] } | null;
 }
 
@@ -163,7 +166,7 @@ function drawRoute(map: maplibregl.Map, segments: { path: LatLng[] }[], active: 
 
 const MapView: React.FC<MapProps> = ({
   onLoad, segments = [], travelMode = 'DRIVING', waypoints = [], origin, destination, routeInfo,
-  onMoveStop, onAddStop, onMarkPlace, onRemoveStop, onFindPlaces, onGoto, onRemoveItem, onAttachFile, attachingKey, stays, ride, vias, onShapeRoute, onMoveVia, onRemoveVia, onStoryChange, focus,
+  onMoveStop, onAddStop, onMarkPlace, onRemoveStop, onFindPlaces, onGoto, onRemoveItem, onAttachFile, attachingKey, stays, ride, safetyOn = false, onSafetyToggle, vias, onShapeRoute, onMoveVia, onRemoveVia, onStoryChange, focus,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -619,7 +622,7 @@ const MapView: React.FC<MapProps> = ({
       {/* Map style controls */}
       {/* Phones: folded to the current type; tapping it shows the others (and 3D). */}
       <div className="absolute left-3 top-16 z-[11] md:left-6 md:top-6">
-        <div className="flex flex-row gap-1 overflow-hidden rounded-xl border border-white/20 bg-white/85 p-1 shadow-xl backdrop-blur-md md:flex-col">
+        <div className="flex flex-row gap-1 overflow-hidden rounded-xl border border-white/20 bg-white/85 p-1 shadow-xl backdrop-blur-md md:gap-0.5 md:flex-col">
           {MAP_TYPES.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -632,7 +635,7 @@ const MapView: React.FC<MapProps> = ({
               aria-expanded={typesOpen}
               title={t(label)}
               className={cn(
-                "flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-bold transition-all md:px-3",
+                "flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-bold transition-all md:px-2 md:py-1.5 md:text-[11px]",
                 mapType !== id && !typesOpen && "hidden md:flex",
                 mapType === id ? "bg-emerald-600 text-white shadow-lg shadow-emerald-900/20" : "text-muted-foreground hover:bg-emerald-50 hover:text-emerald-600"
               )}
@@ -646,7 +649,7 @@ const MapView: React.FC<MapProps> = ({
             aria-pressed={terrain3d}
             title={terrain3d ? t('Back to the flat map') : t('Tilt the map to see the terrain in 3D (right-drag or two fingers to turn)')}
             className={cn(
-              "flex items-center gap-2 rounded-lg border-emerald-900/10 px-2.5 py-2 text-xs font-bold transition-all md:mt-1 md:border-t md:px-3",
+              "flex items-center gap-1.5 rounded-lg border-emerald-900/10 px-2.5 py-2 text-xs font-bold transition-all md:mt-0.5 md:border-t md:px-2 md:py-1.5 md:text-[11px]",
               !typesOpen && !terrain3d && "hidden md:flex",
               terrain3d ? "bg-emerald-600 text-white shadow-lg shadow-emerald-900/20" : "text-muted-foreground hover:bg-emerald-50 hover:text-emerald-600"
             )}
@@ -654,6 +657,22 @@ const MapView: React.FC<MapProps> = ({
             <Box size={14} />
             <span className="hidden sm:inline">3D</span>
           </button>
+          {onSafetyToggle && !ride && (
+            // Overland safety: off by default (not every trip needs it); on phones it shows with the folded types, or while on.
+            <button
+              onClick={() => { onSafetyToggle(); setTypesOpen(false); }}
+              aria-pressed={safetyOn}
+              title={t('Overland safety')}
+              className={cn(
+                "flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-bold transition-all md:px-2 md:py-1.5 md:text-[11px]",
+                !typesOpen && !safetyOn && "hidden md:flex",
+                safetyOn ? "bg-red-700 text-white" : "text-red-800 hover:bg-red-50"
+              )}
+            >
+              <ShieldAlert size={14} />
+              <span className="hidden sm:inline">{t('Safety')}</span>
+            </button>
+          )}
         </div>
       </div>
     </div>

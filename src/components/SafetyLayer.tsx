@@ -147,19 +147,19 @@ export const EventCard: React.FC<{ e: SafetyEvent }> = ({ e }) => {
 
 /** The toggle button, the legend and the pins. */
 /** The button that turns the layer on and off (placed by the map view, next to "Add your journey"). */
-export const SafetyButton: React.FC<{ on: boolean; onToggle: () => void }> = ({ on, onToggle }) => {
+export const SafetyButton: React.FC<{ on: boolean; onToggle: () => void; className?: string }> = ({ on, onToggle, className }) => {
   const { t } = useSettings();
   return (
     <button onClick={onToggle} aria-pressed={on}
-      className={cn('flex w-full items-center justify-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-bold uppercase tracking-wide shadow',
+      className={cn(className || 'flex w-full items-center justify-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-bold uppercase tracking-wide shadow',
         on ? 'border-red-700 bg-red-700 text-white' : 'border-red-700 bg-white text-red-800 hover:bg-red-50')}>
-      <ShieldAlert size={13} />{t('Overland safety')}
+      <ShieldAlert size={12} className="shrink-0" />{t('Overland safety')}
     </button>
   );
 };
 
 /** The legend and the pins, while `on`. */
-export const SafetyLayer: React.FC<{ map: maplibregl.Map | null; ready: boolean; on: boolean; setOn: (on: boolean) => void; legendAt?: string }> = ({ map, ready, on, setOn, legendAt }) => {
+export const SafetyLayer: React.FC<{ map: maplibregl.Map | null; ready: boolean; on: boolean; setOn: (on: boolean) => void; legendAt?: string; foldLegend?: boolean }> = ({ map, ready, on, setOn, legendAt, foldLegend = false }) => {
   const { t, locale } = useSettings();
   const { data, error, stale } = useSafetyData(on);
   // Phones: the legend opens on a tap.
@@ -242,16 +242,16 @@ export const SafetyLayer: React.FC<{ map: maplibregl.Map | null; ready: boolean;
     <>
       {on && (
         // Phones: a small "Legend" button that opens it (as on the Mappa Mundi); computers: always open.
-        <div className={cn('absolute rounded-md border border-slate-300 bg-white/95 p-2 text-[10.5px] text-slate-600 shadow md:z-10 md:w-[230px]', legendAt || 'bottom-[calc(var(--sheet,32dvh)+8px)] right-2.5 md:bottom-10', legendOpen ? 'z-30' : 'z-10')}>
-          <button onClick={() => setLegendOpen(v => !v)} aria-expanded={legendOpen} className={cn('flex items-center gap-1.5 font-semibold md:hidden', legendOpen && 'mb-1')}>
+        <div className={cn('absolute rounded-md border border-slate-300 bg-white/95 p-2 text-[10.5px] text-slate-600 shadow md:z-10', !foldLegend && 'md:w-[230px]', legendAt || 'bottom-[calc(var(--sheet,32dvh)+8px)] right-2.5 md:bottom-10', legendOpen ? 'z-30' : 'z-10')}>
+          <button onClick={() => setLegendOpen(v => !v)} aria-expanded={legendOpen} className={cn('flex items-center gap-1.5 font-semibold', !foldLegend && 'md:hidden', legendOpen && 'mb-1')}>
             <span className="flex gap-0.5">{[LEVEL_COLORS[4], LEVEL_COLORS[3], LEVEL_COLORS[2], INCIDENT].map(c => <span key={c} className="h-2.5 w-2.5 rounded-full" style={{ background: c }} />)}</span>
             {t('Legend')}
             {stale && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-500" aria-label={t('Getting the latest news…')} />}
           </button>
-          <div className={cn(legendOpen ? 'block max-h-[calc(100dvh-var(--sheet,32dvh)-140px)] w-[230px] overflow-y-auto' : 'hidden', 'md:block md:max-h-none md:w-auto md:overflow-visible')}>
-          <div className="mb-1 hidden items-center justify-between md:flex">
+          <div className={cn(legendOpen ? 'block max-h-[calc(100dvh-var(--sheet,32dvh)-140px)] w-[230px] overflow-y-auto' : 'hidden', !foldLegend && 'md:block md:max-h-none md:w-auto md:overflow-visible')}>
+          <div className={cn('mb-1 hidden items-center justify-between', !foldLegend && 'md:flex')}>
             <p className="font-bold uppercase text-slate-800">{t('Overland safety')}</p>
-            <button onClick={() => setOn(false)} aria-label={t('Close')} className="text-slate-400 hover:text-slate-700"><X size={13} /></button>
+            <button onClick={() => setOn(false)} aria-label={t('Close')} className="text-slate-500 hover:text-slate-700"><X size={13} /></button>
           </div>
           {([4, 3, 2, 1] as const).map(l => (
             <p key={l} className="flex items-center gap-1.5"><span className="flex h-3 w-3 items-center justify-center rounded-full text-[8px] font-extrabold text-white" style={{ background: LEVEL_COLORS[l] }}>{l}</span>{t(LEVEL_WORDS[l])}</p>
@@ -262,14 +262,14 @@ export const SafetyLayer: React.FC<{ map: maplibregl.Map | null; ready: boolean;
           <p className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full" style={{ background: INCIDENT }} />{t('Incidents in the news, last 24 h')}{data ? ` (${data.incidents.length})` : ''}</p>
           <p className="flex items-center gap-1.5"><span className="flex h-3 w-3 items-center justify-center rounded-full text-[8px] font-extrabold text-white" style={{ background: HAZARD }}>!</span>{t('Natural hazard (GDACS)')}{data ? ` (${data.events.length})` : ''}</p>
           {stale && <p className="mt-1 flex items-center gap-1 text-amber-700"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-500" />{t('Getting the latest news…')}</p>}
-          {!data && !error && <p className="mt-1 text-slate-400">{t('Loading…')}</p>}
+          {!data && !error && <p className="mt-1 text-slate-500">{t('Loading…')}</p>}
           {error && <p className="mt-1 text-red-700">{t('Couldn\'t load the safety data.')}</p>}
           {data && (
-            <p className="mt-1 text-slate-400">
+            <p className="mt-1 text-slate-500">
               {t('Updated {when}', { when: updated })} · {data.sources.map((s, i) => <React.Fragment key={s.url}>{i > 0 && ', '}<a href={s.url} target="_blank" rel="noopener noreferrer" className="underline">{s.label}</a></React.Fragment>)}
             </p>
           )}
-          <p className="mt-1 text-slate-400">{t('A summary only: always read the official advice before you travel.')}</p>
+          <p className="mt-1 text-slate-500">{t('A summary only: always read the official advice before you travel.')}</p>
           </div>
         </div>
       )}
@@ -326,7 +326,7 @@ export const SafetyPanel: React.FC<{ map: maplibregl.Map | null; onClose: () => 
         <div>
           <h2 className="flex items-center gap-1.5 text-sm font-bold uppercase tracking-wide text-red-800"><ShieldAlert size={16} />{t('Overland safety')}</h2>
           <p className="mt-0.5 text-xs text-slate-600">{t('What is happening now in the area on the map, newest first. Move or zoom the map to see other places.')}</p>
-          {data && <p className="text-[11px] text-slate-400">{t('{n} reports in view', { n: items.length })} · {t('Updated {when}', { when: new Date(data.updated).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })}</p>}
+          {data && <p className="text-[11px] text-slate-500">{t('{n} reports in view', { n: items.length })} · {t('Updated {when}', { when: new Date(data.updated).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })}</p>}
         </div>
         <button onClick={onClose} aria-label={t('Close')} className="rounded p-1 text-slate-500 hover:bg-slate-100"><X size={15} /></button>
       </div>
@@ -340,13 +340,13 @@ export const SafetyPanel: React.FC<{ map: maplibregl.Map | null; onClose: () => 
           <div className="flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: x.color }} />
             <span className="text-[10px] font-bold uppercase tracking-wide" style={{ color: x.color }}>{x.label}</span>
-            <span className="ml-auto shrink-0 text-[10px] text-slate-400">{fmt(x.date)}</span>
+            <span className="ml-auto shrink-0 text-[10px] text-slate-500">{fmt(x.date)}</span>
           </div>
           <p className="mt-1 text-sm font-semibold leading-snug text-slate-900">{x.title}{x.place && <span className="font-normal text-slate-500"> · {x.place}</span>}</p>
           {x.text && <p className="mt-0.5 line-clamp-2 text-xs text-slate-600">{x.text}</p>}
         </button>
       ))}
-      <p className="text-[10px] text-slate-400">{t('A summary only: always read the official advice before you travel.')}</p>
+      <p className="text-[10px] text-slate-500">{t('A summary only: always read the official advice before you travel.')}</p>
     </div>
   );
 };
