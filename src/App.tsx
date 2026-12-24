@@ -1,6 +1,7 @@
 import React, { useState, useCallback, useRef, useEffect, useMemo, lazy, Suspense } from 'react';
 // The map (MapLibre, OpenStreetMap) is loaded after the first paint.
 const MapView = lazy(() => import('./components/Map'));
+const SafetyLayer = lazy(() => import('./components/SafetyLayer').then(m => ({ default: m.SafetyLayer })));
 // Screens opened on demand are loaded when first shown (a smaller first download).
 const SavedRoutes = lazy(() => import('./components/SavedRoutes'));
 const LoginDialog = lazy(() => import('./components/LoginDialog'));
@@ -1007,6 +1008,17 @@ const App: React.FC = () => {
 
   // Each day's path, for the budget's toll estimate.
   const legPaths = useMemo(() => (trip?.legs || []).map(leg => leg.path), [trip]);
+  // "Safety on this route": the safety pins over the route map.
+  const [routeSafetyOn, setRouteSafetyOn] = useState(false);
+  const showSafetyItem = useCallback((kind: string, i: number, at: [number, number]) => {
+    setRouteSafetyOn(true);
+    setView('route');
+    const map = mapRef.current as { easeTo?: (o: object) => void; getZoom?: () => number } | null;
+    const phone = window.innerWidth < 768;
+    if (phone) window.dispatchEvent(new Event('planner-sheet-peek'));
+    map?.easeTo?.({ center: [at[1], at[0]], zoom: Math.max(map.getZoom?.() || 0, 6), padding: phone ? { top: 120, bottom: Math.round(window.innerHeight * 0.3), left: 0, right: 0 } : { top: 80, bottom: 40, left: 0, right: 0 }, duration: 800 });
+    setTimeout(() => import('./components/SafetyLayer').then(m => m.openSafetyItem(kind, i)), 900);
+  }, []);
 
   // Opening Ride starts on today's day of the trip (when it has dates), else where it was.
   const openView = (next: AppView) => {
@@ -1359,6 +1371,10 @@ const App: React.FC = () => {
           onRestDaysChange={handleRestDaysChange}
           onExportGpx={handleExportGpx}
           warnings={warnings}
+          legPaths={legPaths}
+          safetyOn={routeSafetyOn}
+          onSafetyToggle={setRouteSafetyOn}
+          onShowSafetyItem={showSafetyItem}
           costs={costs}
           routeOptions={routeOptions}
           onRouteOptionsChange={handleRouteOptionsChange}
@@ -1445,6 +1461,11 @@ const App: React.FC = () => {
             ride={view === 'ride' ? { dayIndex: Math.min(rideDay, Math.max(0, legPaths.length - 1)), position: ridePos, heading: rideHeading, follow: rideFollow, detour: rideDetour } : null}
           />
           </Suspense>
+          {routeSafetyOn && view !== 'inspire' && (
+            // Phones: the legend under the account button (the planner sheet covers the bottom); computers: bottom right.
+            <Suspense fallback={null}><SafetyLayer map={mapReady ? (mapRef.current as any) : null} ready={mapReady} on setOn={setRouteSafetyOn}
+              legendAt="right-3 top-[4.5rem] md:top-auto md:bottom-14" /></Suspense>
+          )}
         </main>
 
         {showSaved && (

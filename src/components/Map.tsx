@@ -405,6 +405,9 @@ const MapView: React.FC<MapProps> = ({
 
     map.on('click', (e) => {
       if (justDragged) return;
+      // A safety pin (the "Safety on this route" layer) opens its own card.
+      if (map.getLayer('safety-dot') && map.getLayoutProperty('safety-dot', 'visibility') !== 'none'
+        && map.queryRenderedFeatures([[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]], { layers: ['safety-dot'] }).length) return;
       // A popup is open: a click elsewhere on the map only closes it (it doesn't also open the add-a-stop menu).
       if (popupRef.current?.isOpen()) {
         popupRef.current.remove();

@@ -13,8 +13,8 @@ import { keepPopupInView, popupMaxWidth } from '../lib/popupInView';
 import type { SafetyArea, SafetyCountry, SafetyData, SafetyEvent, SafetyIncident } from '../../server/safety';
 
 export const LEVEL_COLORS = ['', '#16a34a', '#eab308', '#f97316', '#dc2626'] as const;
-const LEVEL_WORDS = ['', 'Normal precautions', 'Increased caution', 'Reconsider travel / avoid parts', 'Do not travel'] as const;
-const INCIDENT = '#7c3aed', HAZARD = '#7c2d12', RECENT = '#111827';
+export const LEVEL_WORDS = ['', 'Normal precautions', 'Increased caution', 'Reconsider travel / avoid parts', 'Do not travel'] as const;
+export const INCIDENT = '#7c3aed', HAZARD = '#7c2d12', RECENT = '#111827';
 
 // The data, shared by the map layer and the list: fetched once, and fetched again a few times when the copy the
 // server had was old (it rebuilds in the background after waking up, and the fresh data replaces the old here).
@@ -75,7 +75,7 @@ const Link: React.FC<{ href: string; children: React.ReactNode }> = ({ href, chi
   <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-emerald-800 hover:underline">{children}<ExternalLink size={11} /></a>
 );
 
-const CountryCard: React.FC<{ c: SafetyCountry }> = ({ c }) => {
+export const CountryCard: React.FC<{ c: SafetyCountry }> = ({ c }) => {
   const { t } = useSettings();
   const date = useDate();
   return (
@@ -86,7 +86,7 @@ const CountryCard: React.FC<{ c: SafetyCountry }> = ({ c }) => {
         {c.region && <span className="ml-auto text-[10px] font-semibold uppercase text-slate-500">{t(c.region)}</span>}
       </div>
       <p className="font-semibold" style={{ color: LEVEL_COLORS[c.level] }}>{t(LEVEL_WORDS[c.level])}</p>
-      {c.areas > 0 && <p className="text-[11px] text-slate-500">{t('{n} specific areas are marked on the map.', { n: c.areas })}</p>}
+      {c.areas > 0 && <p className="text-[11px] text-slate-500">{t(c.areas === 1 ? 'One specific area is marked on the map.' : '{n} specific areas are marked on the map.', { n: c.areas })}</p>}
       {/* Newest report first. */}
       {c.reports.map((r, i) => (
         <div key={i} className="rounded border border-slate-200 p-2">
@@ -101,7 +101,7 @@ const CountryCard: React.FC<{ c: SafetyCountry }> = ({ c }) => {
   );
 };
 
-const AreaCard: React.FC<{ a: SafetyArea; c?: SafetyCountry }> = ({ a, c }) => {
+export const AreaCard: React.FC<{ a: SafetyArea; c?: SafetyCountry }> = ({ a, c }) => {
   const { t } = useSettings();
   const date = useDate();
   return (
@@ -117,7 +117,7 @@ const AreaCard: React.FC<{ a: SafetyArea; c?: SafetyCountry }> = ({ a, c }) => {
   );
 };
 
-const IncidentCard: React.FC<{ e: SafetyIncident }> = ({ e }) => {
+export const IncidentCard: React.FC<{ e: SafetyIncident }> = ({ e }) => {
   const { t } = useSettings();
   const date = useDate();
   return (
@@ -131,7 +131,7 @@ const IncidentCard: React.FC<{ e: SafetyIncident }> = ({ e }) => {
   );
 };
 
-const EventCard: React.FC<{ e: SafetyEvent }> = ({ e }) => {
+export const EventCard: React.FC<{ e: SafetyEvent }> = ({ e }) => {
   const { t } = useSettings();
   const date = useDate();
   return (
@@ -159,7 +159,7 @@ export const SafetyButton: React.FC<{ on: boolean; onToggle: () => void }> = ({ 
 };
 
 /** The legend and the pins, while `on`. */
-export const SafetyLayer: React.FC<{ map: maplibregl.Map | null; ready: boolean; on: boolean; setOn: (on: boolean) => void }> = ({ map, ready, on, setOn }) => {
+export const SafetyLayer: React.FC<{ map: maplibregl.Map | null; ready: boolean; on: boolean; setOn: (on: boolean) => void; legendAt?: string }> = ({ map, ready, on, setOn, legendAt }) => {
   const { t, locale } = useSettings();
   const { data, error, stale } = useSafetyData(on);
   // Phones: the legend opens on a tap.
@@ -242,7 +242,7 @@ export const SafetyLayer: React.FC<{ map: maplibregl.Map | null; ready: boolean;
     <>
       {on && (
         // Phones: a small "Legend" button that opens it (as on the Mappa Mundi); computers: always open.
-        <div className={cn('absolute bottom-[calc(var(--sheet,32dvh)+8px)] right-2.5 rounded-md border border-slate-300 bg-white/95 p-2 text-[10.5px] text-slate-600 shadow md:z-10 md:bottom-10 md:w-[230px]', legendOpen ? 'z-30' : 'z-10')}>
+        <div className={cn('absolute rounded-md border border-slate-300 bg-white/95 p-2 text-[10.5px] text-slate-600 shadow md:z-10 md:w-[230px]', legendAt || 'bottom-[calc(var(--sheet,32dvh)+8px)] right-2.5 md:bottom-10', legendOpen ? 'z-30' : 'z-10')}>
           <button onClick={() => setLegendOpen(v => !v)} aria-expanded={legendOpen} className={cn('flex items-center gap-1.5 font-semibold md:hidden', legendOpen && 'mb-1')}>
             <span className="flex gap-0.5">{[LEVEL_COLORS[4], LEVEL_COLORS[3], LEVEL_COLORS[2], INCIDENT].map(c => <span key={c} className="h-2.5 w-2.5 rounded-full" style={{ background: c }} />)}</span>
             {t('Legend')}
