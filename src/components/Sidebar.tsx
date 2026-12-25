@@ -37,6 +37,7 @@ import { useAccount, openPlans } from '../lib/account';
 import { rentalUrl } from '../lib/affiliate';
 import { PLANS } from '../lib/plans';
 import LinkAdder from './LinkAdder';
+const RouteSafety = React.lazy(() => import('./RouteSafety'));
 
 // Phone bottom-sheet heights (desktop always uses the full-height sidebar).
 type SheetHeight = 'peek' | 'half' | 'full';
@@ -67,6 +68,11 @@ interface SidebarProps {
   hasChanges: boolean;
   /** The typed route changed since it was last calculated. */
   needsCalculate: boolean;
+  /** The route's legs (for "Safety on this route") and the safety layer on the route map. */
+  legPaths?: { lat: number; lng: number }[][];
+  safetyOn?: boolean;
+  onSafetyToggle?: (on: boolean) => void;
+  onShowSafetyItem?: (kind: 'country' | 'area' | 'incident' | 'event', i: number, at: [number, number]) => void;
   onRemoveItem: (ref: StopRef, categoryIndex: number, itemIndex: number) => void;
   onAttachFile: (ref: StopRef | null, file: File | string) => void;
   attachingKey: string | null;
@@ -148,6 +154,10 @@ const Sidebar: React.FC<SidebarProps> = ({
   onRestDaysChange,
   onExportGpx,
   warnings,
+  legPaths,
+  safetyOn = false,
+  onSafetyToggle,
+  onShowSafetyItem,
   costs,
   routeOptions,
   onRouteOptionsChange,
@@ -174,6 +184,8 @@ const Sidebar: React.FC<SidebarProps> = ({
   const hasRoute = Boolean(routeInfo);
   useEffect(() => { setFormOpen(!hasRoute); }, [hasRoute]);
   useEffect(() => { if (view !== 'route') setSheet('peek'); }, [view]);
+  // A safety item shown on the map (phones): the sheet goes down so its card shows.
+  useEffect(() => { const peek = () => setSheet('peek'); window.addEventListener('planner-sheet-peek', peek); return () => window.removeEventListener('planner-sheet-peek', peek); }, []);
   const warningsFor = (key: string) => Object.fromEntries(
     warnings.filter(w => w.key === key).map(w => [`${w.categoryIndex}-${w.itemIndex}`, w.message]));
   const travelModes = [
@@ -542,6 +554,11 @@ const Sidebar: React.FC<SidebarProps> = ({
 
       {routeInfo && (
         <div className="mt-4 space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
+          {legPaths && legPaths.some(p => p.length > 1) && onSafetyToggle && onShowSafetyItem && (
+            <React.Suspense fallback={null}>
+              <RouteSafety paths={legPaths} mapOn={safetyOn} onMapToggle={onSafetyToggle} onShowItem={onShowSafetyItem} />
+            </React.Suspense>
+          )}
           <Itinerary
             routeInfo={routeInfo}
             schedule={schedule}
@@ -553,6 +570,7 @@ const Sidebar: React.FC<SidebarProps> = ({
             costs={costs}
             weather={tripWeather}
           />
+
 
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">

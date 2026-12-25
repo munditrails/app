@@ -102,7 +102,7 @@ The **Inspire** tab shows famous journeys on a world map (Long Way Round, Long W
 Diaries, Jupiter's Travels), open to everyone. Each stop has a short text written for the app and a freely licensed
 photo from Wikimedia Commons (credited, linked to its source); any stretch on roads can be sent to the planner.
 
-- Built-in journeys: edit `scripts/inspiration/journeys.mjs`, then
+- Built-in journeys: the files are listed in `scripts/inspiration/all.mjs` (new ones go into `more.mjs`); edit, then
   `NODE_USE_ENV_PROXY=1 node scripts/inspiration/build.mjs` (finds places with Photon, routes roads with OSRM, picks
   photos; slow on purpose to be polite to the free services). Output: `public/inspiration/*.json`.
 - **Import tool (admins only):** paste a blog post link or a book passage; the AI reads it into stops (in its own

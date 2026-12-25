@@ -8,12 +8,13 @@ import { createRoot, Root } from 'react-dom/client';
 import { AlertTriangle, ExternalLink, Flame, MapPin, ShieldAlert, X } from 'lucide-react';
 import { useSettings } from '../lib/settings';
 import { cn } from '../lib/utils';
+import { placeCountry } from '../lib/placeCountry';
 import { keepPopupInView, popupMaxWidth } from '../lib/popupInView';
 import type { SafetyArea, SafetyCountry, SafetyData, SafetyEvent, SafetyIncident } from '../../server/safety';
 
 export const LEVEL_COLORS = ['', '#16a34a', '#eab308', '#f97316', '#dc2626'] as const;
-const LEVEL_WORDS = ['', 'Normal precautions', 'Increased caution', 'Reconsider travel / avoid parts', 'Do not travel'] as const;
-const INCIDENT = '#7c3aed', HAZARD = '#7c2d12', RECENT = '#111827';
+export const LEVEL_WORDS = ['', 'Normal precautions', 'Increased caution', 'Reconsider travel / avoid parts', 'Do not travel'] as const;
+export const INCIDENT = '#7c3aed', HAZARD = '#7c2d12', RECENT = '#111827';
 
 // The data, shared by the map layer and the list: fetched once, and fetched again a few times when the copy the
 // server had was old (it rebuilds in the background after waking up, and the fresh data replaces the old here).
@@ -74,7 +75,7 @@ const Link: React.FC<{ href: string; children: React.ReactNode }> = ({ href, chi
   <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-emerald-800 hover:underline">{children}<ExternalLink size={11} /></a>
 );
 
-const CountryCard: React.FC<{ c: SafetyCountry }> = ({ c }) => {
+export const CountryCard: React.FC<{ c: SafetyCountry }> = ({ c }) => {
   const { t } = useSettings();
   const date = useDate();
   return (
@@ -85,7 +86,7 @@ const CountryCard: React.FC<{ c: SafetyCountry }> = ({ c }) => {
         {c.region && <span className="ml-auto text-[10px] font-semibold uppercase text-slate-500">{t(c.region)}</span>}
       </div>
       <p className="font-semibold" style={{ color: LEVEL_COLORS[c.level] }}>{t(LEVEL_WORDS[c.level])}</p>
-      {c.areas > 0 && <p className="text-[11px] text-slate-500">{t('{n} specific areas are marked on the map.', { n: c.areas })}</p>}
+      {c.areas > 0 && <p className="text-[11px] text-slate-500">{t(c.areas === 1 ? 'One specific area is marked on the map.' : '{n} specific areas are marked on the map.', { n: c.areas })}</p>}
       {/* Newest report first. */}
       {c.reports.map((r, i) => (
         <div key={i} className="rounded border border-slate-200 p-2">
@@ -100,7 +101,7 @@ const CountryCard: React.FC<{ c: SafetyCountry }> = ({ c }) => {
   );
 };
 
-const AreaCard: React.FC<{ a: SafetyArea; c?: SafetyCountry }> = ({ a, c }) => {
+export const AreaCard: React.FC<{ a: SafetyArea; c?: SafetyCountry }> = ({ a, c }) => {
   const { t } = useSettings();
   const date = useDate();
   return (
@@ -116,13 +117,13 @@ const AreaCard: React.FC<{ a: SafetyArea; c?: SafetyCountry }> = ({ a, c }) => {
   );
 };
 
-const IncidentCard: React.FC<{ e: SafetyIncident }> = ({ e }) => {
+export const IncidentCard: React.FC<{ e: SafetyIncident }> = ({ e }) => {
   const { t } = useSettings();
   const date = useDate();
   return (
     <div className="max-h-[320px] space-y-1.5 overflow-y-auto pr-1 text-xs text-slate-700">
       <p className="flex items-center gap-1.5 text-sm font-bold text-slate-900"><Flame size={14} style={{ color: INCIDENT }} />{t(e.kind)}</p>
-      <p className="text-[10px] font-bold uppercase" style={{ color: INCIDENT }}>{e.place}, {e.country} · {date(e.last)}</p>
+      <p className="text-[10px] font-bold uppercase" style={{ color: INCIDENT }}>{e.place}, {placeCountry(e.place, e.country, e.at)} · {date(e.last)}</p>
       <p>{t('{n} news reports in the last 24 hours.', { n: e.sources })}</p>
       <ul className="space-y-0.5">{e.links.map(l => <li key={l.url}><a href={l.url} target="_blank" rel="noopener noreferrer" className="text-emerald-800 hover:underline">{l.title}</a></li>)}</ul>
       <p className="text-[10.5px] text-slate-500">{t('Read automatically from news reports (GDELT): it can be wrong; check the reports.')}</p>
@@ -130,7 +131,7 @@ const IncidentCard: React.FC<{ e: SafetyIncident }> = ({ e }) => {
   );
 };
 
-const EventCard: React.FC<{ e: SafetyEvent }> = ({ e }) => {
+export const EventCard: React.FC<{ e: SafetyEvent }> = ({ e }) => {
   const { t } = useSettings();
   const date = useDate();
   return (
@@ -146,19 +147,19 @@ const EventCard: React.FC<{ e: SafetyEvent }> = ({ e }) => {
 
 /** The toggle button, the legend and the pins. */
 /** The button that turns the layer on and off (placed by the map view, next to "Add your journey"). */
-export const SafetyButton: React.FC<{ on: boolean; onToggle: () => void }> = ({ on, onToggle }) => {
+export const SafetyButton: React.FC<{ on: boolean; onToggle: () => void; className?: string }> = ({ on, onToggle, className }) => {
   const { t } = useSettings();
   return (
     <button onClick={onToggle} aria-pressed={on}
-      className={cn('flex w-full items-center justify-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-bold uppercase tracking-wide shadow',
+      className={cn(className || 'flex w-full items-center justify-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-bold uppercase tracking-wide shadow',
         on ? 'border-red-700 bg-red-700 text-white' : 'border-red-700 bg-white text-red-800 hover:bg-red-50')}>
-      <ShieldAlert size={13} />{t('Overland safety')}
+      <ShieldAlert size={12} className="shrink-0" />{t('Overland safety')}
     </button>
   );
 };
 
 /** The legend and the pins, while `on`. */
-export const SafetyLayer: React.FC<{ map: maplibregl.Map | null; ready: boolean; on: boolean; setOn: (on: boolean) => void }> = ({ map, ready, on, setOn }) => {
+export const SafetyLayer: React.FC<{ map: maplibregl.Map | null; ready: boolean; on: boolean; setOn: (on: boolean) => void; legendAt?: string; foldLegend?: boolean }> = ({ map, ready, on, setOn, legendAt, foldLegend = false }) => {
   const { t, locale } = useSettings();
   const { data, error, stale } = useSafetyData(on);
   // Phones: the legend opens on a tap.
@@ -241,16 +242,16 @@ export const SafetyLayer: React.FC<{ map: maplibregl.Map | null; ready: boolean;
     <>
       {on && (
         // Phones: a small "Legend" button that opens it (as on the Mappa Mundi); computers: always open.
-        <div className={cn('absolute bottom-[calc(var(--sheet,32dvh)+8px)] right-2.5 rounded-md border border-slate-300 bg-white/95 p-2 text-[10.5px] text-slate-600 shadow md:z-10 md:bottom-10 md:w-[230px]', legendOpen ? 'z-30' : 'z-10')}>
-          <button onClick={() => setLegendOpen(v => !v)} aria-expanded={legendOpen} className={cn('flex items-center gap-1.5 font-semibold md:hidden', legendOpen && 'mb-1')}>
+        <div className={cn('absolute rounded-md border border-slate-300 bg-white/95 p-2 text-[10.5px] text-slate-600 shadow md:z-10', !foldLegend && 'md:w-[230px]', legendAt || 'bottom-[calc(var(--sheet,32dvh)+8px)] right-2.5 md:bottom-10', legendOpen ? 'z-30' : 'z-10')}>
+          <button onClick={() => setLegendOpen(v => !v)} aria-expanded={legendOpen} className={cn('flex items-center gap-1.5 font-semibold', !foldLegend && 'md:hidden', legendOpen && 'mb-1')}>
             <span className="flex gap-0.5">{[LEVEL_COLORS[4], LEVEL_COLORS[3], LEVEL_COLORS[2], INCIDENT].map(c => <span key={c} className="h-2.5 w-2.5 rounded-full" style={{ background: c }} />)}</span>
             {t('Legend')}
             {stale && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-500" aria-label={t('Getting the latest news…')} />}
           </button>
-          <div className={cn(legendOpen ? 'block max-h-[calc(100dvh-var(--sheet,32dvh)-140px)] w-[230px] overflow-y-auto' : 'hidden', 'md:block md:max-h-none md:w-auto md:overflow-visible')}>
-          <div className="mb-1 hidden items-center justify-between md:flex">
+          <div className={cn(legendOpen ? 'block max-h-[calc(100dvh-var(--sheet,32dvh)-140px)] w-[230px] overflow-y-auto' : 'hidden', !foldLegend && 'md:block md:max-h-none md:w-auto md:overflow-visible')}>
+          <div className={cn('mb-1 hidden items-center justify-between', !foldLegend && 'md:flex')}>
             <p className="font-bold uppercase text-slate-800">{t('Overland safety')}</p>
-            <button onClick={() => setOn(false)} aria-label={t('Close')} className="text-slate-400 hover:text-slate-700"><X size={13} /></button>
+            <button onClick={() => setOn(false)} aria-label={t('Close')} className="text-slate-500 hover:text-slate-700"><X size={13} /></button>
           </div>
           {([4, 3, 2, 1] as const).map(l => (
             <p key={l} className="flex items-center gap-1.5"><span className="flex h-3 w-3 items-center justify-center rounded-full text-[8px] font-extrabold text-white" style={{ background: LEVEL_COLORS[l] }}>{l}</span>{t(LEVEL_WORDS[l])}</p>
@@ -261,14 +262,14 @@ export const SafetyLayer: React.FC<{ map: maplibregl.Map | null; ready: boolean;
           <p className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full" style={{ background: INCIDENT }} />{t('Incidents in the news, last 24 h')}{data ? ` (${data.incidents.length})` : ''}</p>
           <p className="flex items-center gap-1.5"><span className="flex h-3 w-3 items-center justify-center rounded-full text-[8px] font-extrabold text-white" style={{ background: HAZARD }}>!</span>{t('Natural hazard (GDACS)')}{data ? ` (${data.events.length})` : ''}</p>
           {stale && <p className="mt-1 flex items-center gap-1 text-amber-700"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-500" />{t('Getting the latest news…')}</p>}
-          {!data && !error && <p className="mt-1 text-slate-400">{t('Loading…')}</p>}
+          {!data && !error && <p className="mt-1 text-slate-500">{t('Loading…')}</p>}
           {error && <p className="mt-1 text-red-700">{t('Couldn\'t load the safety data.')}</p>}
           {data && (
-            <p className="mt-1 text-slate-400">
+            <p className="mt-1 text-slate-500">
               {t('Updated {when}', { when: updated })} · {data.sources.map((s, i) => <React.Fragment key={s.url}>{i > 0 && ', '}<a href={s.url} target="_blank" rel="noopener noreferrer" className="underline">{s.label}</a></React.Fragment>)}
             </p>
           )}
-          <p className="mt-1 text-slate-400">{t('A summary only: always read the official advice before you travel.')}</p>
+          <p className="mt-1 text-slate-500">{t('A summary only: always read the official advice before you travel.')}</p>
           </div>
         </div>
       )}
@@ -299,7 +300,7 @@ export const SafetyPanel: React.FC<{ map: maplibregl.Map | null; onClose: () => 
     type Item = { kind: string; i: number; at: [number, number]; date: number; color: string; label: string; title: string; place: string; text: string };
     const list: Item[] = [
       ...data.events.map((e, i) => ({ kind: 'event', i, at: e.at, date: when(e.to || e.from), color: HAZARD, label: t(e.kind), title: e.name, place: '', text: t(e.level === 'Red' ? 'Red alert' : 'Orange alert') })),
-      ...data.incidents.map((e, i) => ({ kind: 'incident', i, at: e.at, date: when(e.last), color: INCIDENT, label: t(e.kind), title: `${e.place}, ${e.country}`, place: '', text: t('{n} news reports in the last 24 hours.', { n: e.sources }) })),
+      ...data.incidents.map((e, i) => ({ kind: 'incident', i, at: e.at, date: when(e.last), color: INCIDENT, label: t(e.kind), title: `${e.place}, ${placeCountry(e.place, e.country, e.at)}`, place: '', text: t('{n} news reports in the last 24 hours.', { n: e.sources }) })),
       ...data.areas.map((a, i) => ({ kind: 'area', i, at: a.at, date: when(a.updated), color: LEVEL_COLORS[a.level], label: t(a.level === 4 ? 'Area: avoid all travel (UK advice)' : 'Area: essential travel only (UK advice)'), title: a.name, place: a.country, text: a.note })),
       ...data.countries.map((c, i) => ({ c, i })).filter(({ c }) => c.level >= 2 || c.recent).map(({ c, i }) => ({
         kind: 'country', i, at: c.at, date: when(c.reports[0]?.updated || ''), color: LEVEL_COLORS[c.level], label: t(LEVEL_WORDS[c.level]),
@@ -325,7 +326,7 @@ export const SafetyPanel: React.FC<{ map: maplibregl.Map | null; onClose: () => 
         <div>
           <h2 className="flex items-center gap-1.5 text-sm font-bold uppercase tracking-wide text-red-800"><ShieldAlert size={16} />{t('Overland safety')}</h2>
           <p className="mt-0.5 text-xs text-slate-600">{t('What is happening now in the area on the map, newest first. Move or zoom the map to see other places.')}</p>
-          {data && <p className="text-[11px] text-slate-400">{t('{n} reports in view', { n: items.length })} · {t('Updated {when}', { when: new Date(data.updated).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })}</p>}
+          {data && <p className="text-[11px] text-slate-500">{t('{n} reports in view', { n: items.length })} · {t('Updated {when}', { when: new Date(data.updated).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })}</p>}
         </div>
         <button onClick={onClose} aria-label={t('Close')} className="rounded p-1 text-slate-500 hover:bg-slate-100"><X size={15} /></button>
       </div>
@@ -339,13 +340,13 @@ export const SafetyPanel: React.FC<{ map: maplibregl.Map | null; onClose: () => 
           <div className="flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: x.color }} />
             <span className="text-[10px] font-bold uppercase tracking-wide" style={{ color: x.color }}>{x.label}</span>
-            <span className="ml-auto shrink-0 text-[10px] text-slate-400">{fmt(x.date)}</span>
+            <span className="ml-auto shrink-0 text-[10px] text-slate-500">{fmt(x.date)}</span>
           </div>
           <p className="mt-1 text-sm font-semibold leading-snug text-slate-900">{x.title}{x.place && <span className="font-normal text-slate-500"> · {x.place}</span>}</p>
           {x.text && <p className="mt-0.5 line-clamp-2 text-xs text-slate-600">{x.text}</p>}
         </button>
       ))}
-      <p className="text-[10px] text-slate-400">{t('A summary only: always read the official advice before you travel.')}</p>
+      <p className="text-[10px] text-slate-500">{t('A summary only: always read the official advice before you travel.')}</p>
     </div>
   );
 };

@@ -9,7 +9,7 @@ maplibregl.setWorkerUrl(mapWorkerUrl);
 import type { FeatureCollection, LineString } from 'geojson';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { createRoot, Root } from 'react-dom/client';
-import { Layers, Map as MapIcon, Globe, Mountain, Box } from 'lucide-react';
+import { Layers, Map as MapIcon, Globe, Mountain, Box, ShieldAlert } from 'lucide-react';
 import { Waypoint, RouteInfo, StopRef, InterestItem, Via, Story } from '../types';
 import { cn } from '../lib/utils';
 import SegmentDetails from './SegmentDetails';
@@ -22,7 +22,7 @@ import { useSettings, t as tr } from '../lib/settings';
 import { rentalUrl, type Nights } from '../lib/affiliate';
 import { buildPoints, MapPoint, PlacePopup, StopPopup, MapClickMenu, stopPinElement, refKey, positionMarker, setMarkerHeading, RIDE_COLORS, viaElement } from './mapShared';
 import { progressOn, splitAt } from '../lib/ride';
-import { raster, TOPO_STYLE } from '../lib/mapStyle';
+import { raster, TOPO_STYLE, libertyStyle, singleNames, cleanTopoStyle, DEM_SOURCE } from '../lib/mapStyle';
 
 interface MapProps {
   onLoad: (map: unknown) => void;
@@ -56,6 +56,9 @@ interface MapProps {
   /** Nights at each stop (key 'start' | 'stop-N' | 'end'), for the booking links. */
   stays?: Map<string, Nights>;
   /** Ride mode: the day being ridden, the rider's position and whether the map follows it. */
+  /** The overland safety pins on this map (the button sits with the map types). */
+  safetyOn?: boolean;
+  onSafetyToggle?: () => void;
   ride?: { dayIndex: number; position?: { lat: number; lng: number }; heading?: number; follow: boolean; detour?: { lat: number; lng: number }[] } | null;
 }
 
@@ -75,24 +78,22 @@ const STYLES: Record<Exclude<MapType, 'hybrid'>, string | StyleSpecification> = 
 };
 
 /** Satellite with OpenFreeMap's roads, borders and place names on top (vector layers of its "liberty" style). */
-let hybridStyle: Promise<StyleSpecification> | null = null;
-function getHybridStyle(): Promise<StyleSpecification> {
-  hybridStyle ??= fetch('https://tiles.openfreemap.org/styles/liberty', { signal: AbortSignal.timeout(15000) })
-    .then(r => r.json())
+function getHybridStyle(language: string): Promise<StyleSpecification> {
+  return libertyStyle()
     .then((style: StyleSpecification) => ({
       ...style,
       sources: { ...style.sources, satellite: { type: 'raster', tiles: SATELLITE_TILES, tileSize: 256, attribution: SATELLITE_CREDIT, maxzoom: 15 } },
       layers: [
         { id: 'satellite', type: 'raster', source: 'satellite', paint: SATELLITE_PAINT },
-        ...style.layers.filter(l => l.type === 'symbol'
+        ...singleNames(style.layers as any[], language).filter(l => l.type === 'symbol'
           || ('source-layer' in l && ['transportation', 'boundary'].includes(String(l['source-layer'])) && l.type === 'line')),
       ],
-    }) as StyleSpecification)
-    .catch(err => { hybridStyle = null; throw err; });
-  return hybridStyle;
+    }) as StyleSpecification);
 }
 
-const styleFor = async (type: MapType) => (type === 'hybrid' ? getHybridStyle() : STYLES[type]);
+// Topo: the clean vector map (one name per place); the old raster (OpenTopoMap) if it can't be loaded.
+const styleFor = async (type: MapType, language: string) => (type === 'hybrid' ? getHybridStyle(language)
+  : type === 'topo' ? cleanTopoStyle(language).catch(() => TOPO_STYLE) : STYLES[type]);
 
 const MAP_TYPES: { id: MapType; label: string; icon: typeof MapIcon }[] = [
   { id: 'topo', label: 'Topo', icon: Mountain },
@@ -163,7 +164,7 @@ function drawRoute(map: maplibregl.Map, segments: { path: LatLng[] }[], active: 
 
 const MapView: React.FC<MapProps> = ({
   onLoad, segments = [], travelMode = 'DRIVING', waypoints = [], origin, destination, routeInfo,
-  onMoveStop, onAddStop, onMarkPlace, onRemoveStop, onFindPlaces, onGoto, onRemoveItem, onAttachFile, attachingKey, stays, ride, vias, onShapeRoute, onMoveVia, onRemoveVia, onStoryChange, focus,
+  onMoveStop, onAddStop, onMarkPlace, onRemoveStop, onFindPlaces, onGoto, onRemoveItem, onAttachFile, attachingKey, stays, ride, safetyOn = false, onSafetyToggle, vias, onShapeRoute, onMoveVia, onRemoveVia, onStoryChange, focus,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -331,7 +332,8 @@ const MapView: React.FC<MapProps> = ({
     if (!containerRef.current) return;
     const map = new maplibregl.Map({
       container: containerRef.current,
-      style: STYLES.topo,
+      // A plain paper colour until the chosen map style loads (just after; see the style effect below).
+      style: { version: 8, sources: {}, layers: [{ id: 'paper', type: 'background', paint: { 'background-color': '#efe9da' } }] },
       center: [2.35, 48.86],
       zoom: 4,
       attributionControl: { compact: true },
@@ -405,6 +407,9 @@ const MapView: React.FC<MapProps> = ({
 
     map.on('click', (e) => {
       if (justDragged) return;
+      // A safety pin (the "Safety on this route" layer) opens its own card.
+      if (map.getLayer('safety-dot') && map.getLayoutProperty('safety-dot', 'visibility') !== 'none'
+        && map.queryRenderedFeatures([[e.point.x - 6, e.point.y - 6], [e.point.x + 6, e.point.y + 6]], { layers: ['safety-dot'] }).length) return;
       // A popup is open: a click elsewhere on the map only closes it (it doesn't also open the add-a-stop menu).
       if (popupRef.current?.isOpen()) {
         popupRef.current.remove();
@@ -438,11 +443,7 @@ const MapView: React.FC<MapProps> = ({
     const apply = () => {
       try {
         if (terrain3dRef.current) {
-          if (!map.getSource('terrain-dem')) map.addSource('terrain-dem', {
-            type: 'raster-dem', encoding: 'terrarium', tileSize: 256, maxzoom: 15,
-            tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
-            attribution: 'Terrain: Mapzen, AWS Open Data',
-          });
+          if (!map.getSource('terrain-dem')) map.addSource('terrain-dem', DEM_SOURCE);
           map.setTerrain({ source: 'terrain-dem', exaggeration: 1.5 });
         } else if (map.getTerrain()) map.setTerrain(null);
       } catch { /* style still loading: 'style.load' applies it */ }
@@ -457,8 +458,8 @@ const MapView: React.FC<MapProps> = ({
 
   // Switching style replaces all layers; the route is re-added on 'style.load'.
   useEffect(() => {
-    if (mapRef.current && isReady) styleFor(mapType).then(style => mapRef.current?.setStyle(style)).catch(err => console.warn('Map style unavailable', err));
-  }, [mapType]);
+    if (mapRef.current && isReady) styleFor(mapType, settings.language).then(style => mapRef.current?.setStyle(style)).catch(err => console.warn('Map style unavailable', err));
+  }, [mapType, settings.language, isReady]);
 
   // Route: one feature per day, a white casing under the green line, and a darker highlight for the selected day.
   useEffect(() => {
@@ -616,7 +617,7 @@ const MapView: React.FC<MapProps> = ({
       {/* Map style controls */}
       {/* Phones: folded to the current type; tapping it shows the others (and 3D). */}
       <div className="absolute left-3 top-16 z-[11] md:left-6 md:top-6">
-        <div className="flex flex-row gap-1 overflow-hidden rounded-xl border border-white/20 bg-white/85 p-1 shadow-xl backdrop-blur-md md:flex-col">
+        <div className="flex flex-row gap-1 overflow-hidden rounded-xl border border-white/20 bg-white/85 p-1 shadow-xl backdrop-blur-md md:gap-0.5 md:flex-col">
           {MAP_TYPES.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -629,7 +630,7 @@ const MapView: React.FC<MapProps> = ({
               aria-expanded={typesOpen}
               title={t(label)}
               className={cn(
-                "flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-bold transition-all md:px-3",
+                "flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-bold transition-all md:px-2 md:py-1.5 md:text-[11px]",
                 mapType !== id && !typesOpen && "hidden md:flex",
                 mapType === id ? "bg-emerald-600 text-white shadow-lg shadow-emerald-900/20" : "text-muted-foreground hover:bg-emerald-50 hover:text-emerald-600"
               )}
@@ -643,7 +644,7 @@ const MapView: React.FC<MapProps> = ({
             aria-pressed={terrain3d}
             title={terrain3d ? t('Back to the flat map') : t('Tilt the map to see the terrain in 3D (right-drag or two fingers to turn)')}
             className={cn(
-              "flex items-center gap-2 rounded-lg border-emerald-900/10 px-2.5 py-2 text-xs font-bold transition-all md:mt-1 md:border-t md:px-3",
+              "flex items-center gap-1.5 rounded-lg border-emerald-900/10 px-2.5 py-2 text-xs font-bold transition-all md:mt-0.5 md:border-t md:px-2 md:py-1.5 md:text-[11px]",
               !typesOpen && !terrain3d && "hidden md:flex",
               terrain3d ? "bg-emerald-600 text-white shadow-lg shadow-emerald-900/20" : "text-muted-foreground hover:bg-emerald-50 hover:text-emerald-600"
             )}
@@ -651,6 +652,22 @@ const MapView: React.FC<MapProps> = ({
             <Box size={14} />
             <span className="hidden sm:inline">3D</span>
           </button>
+          {onSafetyToggle && !ride && (
+            // Overland safety: off by default (not every trip needs it); on phones it shows with the folded types, or while on.
+            <button
+              onClick={() => { onSafetyToggle(); setTypesOpen(false); }}
+              aria-pressed={safetyOn}
+              title={t('Overland safety')}
+              className={cn(
+                "flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-bold transition-all md:px-2 md:py-1.5 md:text-[11px]",
+                !typesOpen && !safetyOn && "hidden md:flex",
+                safetyOn ? "bg-red-700 text-white" : "text-red-800 hover:bg-red-50"
+              )}
+            >
+              <ShieldAlert size={14} />
+              <span className="hidden sm:inline">{t('Safety')}</span>
+            </button>
+          )}
         </div>
       </div>
     </div>

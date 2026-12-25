@@ -1,6 +1,7 @@
 import React, { useState, useCallback, useRef, useEffect, useMemo, lazy, Suspense } from 'react';
 // The map (MapLibre, OpenStreetMap) is loaded after the first paint.
 const MapView = lazy(() => import('./components/Map'));
+const SafetyLayer = lazy(() => import('./components/SafetyLayer').then(m => ({ default: m.SafetyLayer })));
 // Screens opened on demand are loaded when first shown (a smaller first download).
 const SavedRoutes = lazy(() => import('./components/SavedRoutes'));
 const LoginDialog = lazy(() => import('./components/LoginDialog'));
@@ -168,9 +169,10 @@ const WelcomeDialog: React.FC<{ onStart: (prompt: string) => void; onInspire: ()
             >
               {prompt.trim() ? t('Plan my adventure') : t('Skip and plan manually')}
             </button>
+            {/* Mappa Mundi is the quickest way to see what the app does: a real button, not a footnote. */}
             <button onClick={onInspire}
-              className="flex items-center justify-center gap-2 text-sm font-semibold text-emerald-700 hover:underline">
-              <Compass size={16} />{t('Or explore historic journeys on Mappa Mundi')}
+              className="flex items-center justify-center gap-2 rounded-xl border border-sky-800/20 bg-gradient-to-r from-[#0b1622] to-[#1e3a4f] py-3 text-sm font-semibold text-cyan-50 shadow-md transition-all hover:brightness-110">
+              <Compass size={16} className="text-cyan-300" />{t('Or explore historic journeys on Mappa Mundi')}
             </button>
           </div>
         </div>
@@ -1007,6 +1009,28 @@ const App: React.FC = () => {
 
   // Each day's path, for the budget's toll estimate.
   const legPaths = useMemo(() => (trip?.legs || []).map(leg => leg.path), [trip]);
+  // Budget and Documents appear with a route (a new one or a saved one opened); the first time, a hint points at them.
+  const toolsUnlocked = Boolean(routeInfo);
+  const [toolsHint, setToolsHint] = useState(false);
+  useEffect(() => {
+    if (!routeInfo) return;
+    try { if (localStorage.getItem('mt-tools-hint')) return; localStorage.setItem('mt-tools-hint', '1'); } catch { return; }
+    setToolsHint(true);
+  }, [routeInfo]);
+  // No route any more (a new trip): back to the map; opening Budget or Documents ends the hint.
+  useEffect(() => { if (!routeInfo && (view === 'budget' || view === 'documents')) setView('route'); }, [routeInfo, view]);
+  useEffect(() => { if (view === 'budget' || view === 'documents') setToolsHint(false); }, [view]);
+  // "Safety on this route": the safety pins over the route map.
+  const [routeSafetyOn, setRouteSafetyOn] = useState(false);
+  const showSafetyItem = useCallback((kind: string, i: number, at: [number, number]) => {
+    setRouteSafetyOn(true);
+    setView('route');
+    const map = mapRef.current as { easeTo?: (o: object) => void; getZoom?: () => number } | null;
+    const phone = window.innerWidth < 768;
+    if (phone) window.dispatchEvent(new Event('planner-sheet-peek'));
+    map?.easeTo?.({ center: [at[1], at[0]], zoom: Math.max(map.getZoom?.() || 0, 6), padding: phone ? { top: 120, bottom: Math.round(window.innerHeight * 0.3), left: 0, right: 0 } : { top: 80, bottom: 40, left: 0, right: 0 }, duration: 800 });
+    setTimeout(() => import('./components/SafetyLayer').then(m => m.openSafetyItem(kind, i)), 900);
+  }, []);
 
   // Opening Ride starts on today's day of the trip (when it has dates), else where it was.
   const openView = (next: AppView) => {
@@ -1359,6 +1383,10 @@ const App: React.FC = () => {
           onRestDaysChange={handleRestDaysChange}
           onExportGpx={handleExportGpx}
           warnings={warnings}
+          legPaths={legPaths}
+          safetyOn={routeSafetyOn}
+          onSafetyToggle={setRouteSafetyOn}
+          onShowSafetyItem={showSafetyItem}
           costs={costs}
           routeOptions={routeOptions}
           onRouteOptionsChange={handleRouteOptionsChange}
@@ -1371,7 +1399,8 @@ const App: React.FC = () => {
         />
         </div>
         <main className="absolute inset-0 md:relative md:inset-auto md:min-h-0 md:flex-1">
-          <ViewTabs view={view} onChange={openView} documentCount={documentCount} user={user} onLogin={handleLogin} onLogout={handleLogout} onShowSaved={() => setShowSaved(true)} />
+          <ViewTabs view={view} onChange={openView} documentCount={documentCount} user={user} onLogin={handleLogin} onLogout={handleLogout} onShowSaved={() => setShowSaved(true)}
+            toolsUnlocked={toolsUnlocked} toolsHint={toolsHint} onToolsHintDone={() => setToolsHint(false)} />
           {view === 'ride' && (
             <Suspense fallback={null}><RideMode
               routeInfo={routeInfo}
@@ -1442,9 +1471,16 @@ const App: React.FC = () => {
             attachingKey={attachingKey}
             stays={stays}
             onGoto={view === 'ride' ? (item, id, at) => setGotoRequest(r => ({ target: placeTarget(item, CATEGORIES[id].glyph, at, id === 'stay'), n: (r?.n || 0) + 1 })) : undefined}
+            safetyOn={routeSafetyOn}
+            onSafetyToggle={() => setRouteSafetyOn(v => !v)}
             ride={view === 'ride' ? { dayIndex: Math.min(rideDay, Math.max(0, legPaths.length - 1)), position: ridePos, heading: rideHeading, follow: rideFollow, detour: rideDetour } : null}
           />
           </Suspense>
+          {routeSafetyOn && view !== 'inspire' && (
+            // Phones: the legend under the account button (the planner sheet covers the bottom); computers: bottom right.
+            <Suspense fallback={null}><SafetyLayer map={mapReady ? (mapRef.current as any) : null} ready={mapReady} on setOn={setRouteSafetyOn}
+              legendAt="right-3 top-[6.75rem] md:top-auto md:bottom-14" foldLegend /></Suspense>
+          )}
         </main>
 
         {showSaved && (
@@ -1467,7 +1503,8 @@ const App: React.FC = () => {
           />
         )}
 
-        <ConsentBanner />
+        {/* After the welcome box: on phones the two would cover each other. */}
+        {!showWelcome && <ConsentBanner />}
 
         {/* Testers' feedback (FEEDBACK_BUTTON): where they are and their trip go with what they write. */}
         <Suspense fallback={null}><FeedbackButton signedIn={Boolean(user)} context={() => ({

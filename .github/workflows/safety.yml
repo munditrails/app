@@ -1,0 +1,37 @@
+# Overland safety: rebuilds the saved copy every 6 hours and publishes it as the file of the "safety-data" release
+# (replaced each time, so the repository doesn't grow; nothing is committed, so Render doesn't redeploy).
+# The server starts from this copy after a restart (see server/safety.ts), then refreshes on its own.
+# Optional repository secret GEMINI_API_KEY: reads the areas of travel advice that changed; without it the areas
+# from the previous copy are kept.
+name: Safety data
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: safety-data
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Start from the last published copy
+        run: |
+          gh release download safety-data --pattern latest.json --dir public/safety --clobber || echo "No published copy yet, starting from the one in the repository"
+      - name: Build
+        run: node scripts/safety/build.ts
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - name: Publish
+        run: |
+          gh release view safety-data >/dev/null 2>&1 || gh release create safety-data --prerelease --title "Overland safety data (updated automatically)" --notes "latest.json is rebuilt every 6 hours by the Safety data workflow. Not an app release."
+          gh release upload safety-data public/safety/latest.json --clobber

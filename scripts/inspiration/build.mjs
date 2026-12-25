@@ -1,4 +1,4 @@
-// Builds the Inspiration map's journeys (public/inspiration/*.json) from journeys.mjs:
+// Builds the Inspiration map's journeys (public/inspiration/*.json) from the files listed in all.mjs:
 //  - finds each stop (Photon), unless it gives `at`
 //  - routes the legs: on foot on trails (BRouter hiking), bikes on cycle routes and tracks (BRouter trekking),
 //    motor vehicles on roads (OSRM car); ferry, boat, train and flight legs are straight lines.
@@ -9,13 +9,8 @@
 // Run: NODE_USE_ENV_PROXY=1 node scripts/inspiration/build.mjs [journey-id ...]
 // Polite to the free services: one request at a time, with pauses, and a client name for Wikipedia.
 import { writeFileSync, readFileSync, existsSync, mkdirSync } from 'node:fs';
-import { JOURNEYS as FAMOUS } from './journeys.mjs';
-import { CLASSICS } from './classics.mjs';
-import { DAKAR } from './dakar.mjs';
-import { MORE } from './more.mjs';
-
-// Famous journeys first, then the classic routes, then the Dakar Rally editions.
-const JOURNEYS = [...FAMOUS, ...CLASSICS, ...MORE, ...DAKAR];
+// Every journey, from the files listed in all.mjs (the one place that names them).
+import { ALL as JOURNEYS } from './all.mjs';
 
 const OUT = new URL('../../public/inspiration/', import.meta.url);
 const CACHE = process.env.INSPIRATION_CACHE || new URL('./.cache.json', import.meta.url).pathname;

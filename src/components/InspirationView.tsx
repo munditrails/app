@@ -13,7 +13,7 @@ import AddJourneyChat from './AddJourneyChat';
 import ReviewJourney from './ReviewJourney';
 import ImportJourney from './ImportJourney';
 import { SafetyButton, SafetyLayer, SafetyPanel } from './SafetyLayer';
-import { GLOBE_STYLE, closeSatellite } from '../lib/mapStyle';
+import { GLOBE_STYLE, closeSatellite, libertyStyle, singleNames, DEM_SOURCE, HILLSHADE_LAYER } from '../lib/mapStyle';
 import { maptilerKey } from '../lib/maptiler';
 import { mediaLinks } from '../lib/affiliate';
 import { useSettings } from '../lib/settings';
@@ -35,7 +35,8 @@ interface Props {
 const KIND_COLORS: Record<string, string> = { moto: '#e8590c', bike: '#1971c2', walk: '#2f9e44', '4x4': '#9c36b5', car: '#c2255c', rally: '#d4a106', other: '#64748b' };
 const KIND_LEGEND: [string, string][] = [['moto', 'Motorcycle'], ['bike', 'Bicycle'], ['walk', 'On foot'], ['4x4', '4x4 & overland'], ['car', 'Car & campervan'], ['rally', 'Rally'], ['other', 'Other']];
 
-const MAP_BUTTON = 'flex w-full items-center justify-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-bold uppercase tracking-wide shadow';
+// Phones: compact, side by side; computers: one under the other, full width.
+const MAP_BUTTON = 'flex items-center justify-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide shadow md:w-full md:gap-1.5 md:px-2 md:py-1 md:text-[11px]';
 
 type Line = [number, number][];
 /** Journeys drawn in straight lines between a few known places (their real path was much longer). */
@@ -133,7 +134,7 @@ const StopCard: React.FC<{ journey: Journey; index: number; onPlan: (prompt: str
       {stop.photo && (
         <figure>
           <img src={stop.photo.url} alt={stop.name} loading="lazy" className="h-36 w-full rounded-md object-cover" />
-          <figcaption className="mt-0.5 truncate text-[9px] text-slate-400">
+          <figcaption className="mt-0.5 truncate text-[9px] text-slate-500">
             {t('Photo')}: {stop.photo.credit || 'Wikimedia Commons'}{stop.photo.license ? `, ${stop.photo.license}` : ''}
             {stop.photo.source && <> · <a href={stop.photo.source} target="_blank" rel="noopener noreferrer" className="underline">{t('source')}</a></>}
           </figcaption>
@@ -169,12 +170,15 @@ const StopCard: React.FC<{ journey: Journey; index: number; onPlan: (prompt: str
 };
 
 const InspirationView: React.FC<Props> = ({ onPlan, onLogin }) => {
-  const { t, dist, locale } = useSettings();
+  const { t, dist, locale, settings } = useSettings();
   const [list, setList] = useState<JourneySummary[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [journey, setJourney] = useState<Journey | null>(null);
   const [loading, setLoading] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
+  // The clean vector map's layers (added once loaded).
+  const vectorIds = useRef<string[]>([]);
+  const [vectorReady, setVectorReady] = useState(false);
   // Close-up basemap: topographic (default) or satellite; remembered on this device.
   const [basemap, setBasemap] = useState<'topo' | 'satellite'>(() => {
     try { return localStorage.getItem('munditrails.inspire-basemap') === 'satellite' ? 'satellite' : 'topo'; } catch { return 'topo'; }
@@ -337,13 +341,35 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin }) => {
       map.addSource('satClose', closeSatellite(maptilerKey()));
       map.addLayer({ id: 'satClose', type: 'raster', source: 'satClose', minzoom: 4, layout: { visibility: 'none' },
         paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 4.5, 0, 6.5, 1] } });
+      // Close up, the clean vector map (one name per place) instead of the raster topo: its ground under the satellite
+      // globe (seen as it fades out), its names above, from zoom 5.5. The raster stays if it can't be loaded.
+      libertyStyle().then(style => {
+        if (!mapRef.current || mapRef.current !== map) return;
+        map.addSource('hillshade-dem', DEM_SOURCE);
+        map.addSource('openmaptiles', (style.sources as Record<string, any>).openmaptiles);
+        const ids: string[] = [];
+        // No patterned fills either (they need the icon sheet too).
+        const layers = [...(style.layers as any[]).filter(l => (l.source === 'openmaptiles' || l.type === 'background') && !l.paint?.['fill-pattern']), HILLSHADE_LAYER as any];
+        for (const l of layers) {
+          if (l.type === 'symbol') {
+            // Names only (no icons or road numbers: this map has no icon sheet).
+            if (!JSON.stringify(l.layout?.['text-field'] || '').includes('name')) continue;
+            const { 'icon-image': _icon, ...layout } = l.layout || {};
+            map.addLayer({ ...singleNames([{ ...l, layout }], settings.language)[0], minzoom: Math.max(l.minzoom || 0, 5.5) }, 'satClose');
+          } else map.addLayer(l, 'sat');
+          ids.push(l.id);
+        }
+        vectorIds.current = ids;
+        setVectorReady(true);
+      }).catch(() => undefined);
       map.addSource('heat', { type: 'geojson', data: heatPoints([]) });
       // From far away: a glow where the journeys are; zoom in and it gives way to the individual (thin) lines.
       map.addLayer({ id: 'heat', type: 'heatmap', source: 'heat', maxzoom: 5, paint: {
         'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 0, 5, 2, 10, 4, 20],
         'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 0, 0.5, 4, 1.2],
         'heatmap-opacity': ['interpolate', ['linear'], ['zoom'], 2.4, 0.85, 3.8, 0],
-        'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(0,0,0,0)', 0.15, 'rgba(253,224,71,0.45)', 0.4, 'rgba(251,146,60,0.75)', 0.7, '#f97316', 1, '#dc2626'],
+        // Trails of light (cyan to white): red, orange and yellow mean danger on the safety layer.
+        'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(0,0,0,0)', 0.15, 'rgba(45,212,191,0.35)', 0.4, 'rgba(34,211,238,0.6)', 0.7, 'rgba(103,232,249,0.85)', 1, '#f0fdff'],
       } });
       const fade = (low: number, high: number) => ['interpolate', ['linear'], ['zoom'], 1.8, low, 3.4, high] as unknown as number;
       map.addLayer({ id: 'overview-casing', type: 'line', source: 'overview', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#fffcf4', 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 1.5, 6, 3.5], 'line-opacity': fade(0.05, 0.55) } });
@@ -388,9 +414,19 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin }) => {
     const map = mapRef.current;
     if (!ready || !map) return;
     map.setLayoutProperty('satClose', 'visibility', basemap === 'satellite' ? 'visible' : 'none');
-    map.setLayoutProperty('base', 'visibility', basemap === 'satellite' ? 'none' : 'visible');
+    map.setLayoutProperty('base', 'visibility', basemap === 'satellite' || vectorReady ? 'none' : 'visible');
+    for (const id of vectorIds.current) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', basemap === 'satellite' ? 'none' : 'visible');
     try { localStorage.setItem('munditrails.inspire-basemap', basemap); } catch { /* not remembered */ }
-  }, [ready, basemap]);
+  }, [ready, basemap, vectorReady]);
+  // The names follow the app's language.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !vectorReady) return;
+    for (const id of vectorIds.current) {
+      const l = map.getLayer(id);
+      if (l?.type === 'symbol') map.setLayoutProperty(id, 'text-field', (singleNames([{ type: 'symbol', layout: { 'text-field': 'name' } }], settings.language)[0].layout as any)['text-field']);
+    }
+  }, [vectorReady, settings.language]);
 
   // All journeys (the chosen one bright, the others faint).
   useEffect(() => {
@@ -484,8 +520,8 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin }) => {
       )}
       {/* Top left of the map: the way back to all journeys, and "Add your journey". */}
       {!importing && !reviewing && (
-        <div className="absolute left-2 top-[72px] z-10 flex w-[176px] flex-col gap-1 md:left-[388px] xl:top-2.5">
-          <SafetyButton on={safety} onToggle={() => setSafety(v => !v)} />
+        <div className="absolute left-2 right-2 top-[68px] z-10 flex flex-row flex-wrap gap-1 md:right-auto md:left-[388px] md:w-[176px] md:flex-col xl:top-2.5">
+          <SafetyButton on={safety} onToggle={() => setSafety(v => !v)} className={MAP_BUTTON} />
           {!adding && (
             // Logged out, it opens the login first (sending a journey needs an account), then the chat.
             <button onClick={() => { if (uid) { setJourney(null); setAdding(true); } else { addAfterLogin.current = true; onLogin?.(); } }}
@@ -531,7 +567,7 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin }) => {
             <div>
               <h2 className="flex items-center gap-1.5 text-sm font-bold uppercase tracking-wide text-emerald-800"><Compass size={16} />Mappa Mundi</h2>
               <p className="mt-0.5 text-xs text-slate-600">{t('Famous journeys to dream about. Pick one to follow it stop by stop, then plan any stretch of it as your own trip.')}</p>
-              {list && <p className="mt-1 text-[10.5px] text-slate-400">{t('{n} journeys · {d} of adventure', { n: all.length, d: dist(totalKm, 0) })}
+              {list && <p className="mt-1 text-[10.5px] text-slate-500">{t('{n} journeys · {d} of adventure', { n: all.length, d: dist(totalKm, 0) })}
                 {inView.length < all.length && <> · <span className="font-semibold text-emerald-700">{t('{n} in the map view', { n: inView.length })}</span></>}</p>}
             </div>
             <div className="space-y-1.5">
@@ -584,14 +620,14 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin }) => {
                   : <RouteSketch line={j.overview} color={j.color} aspect={3.6} className="block h-24 w-full" />}
                 <div className="border-l-4 p-2.5" style={{ borderColor: j.color }}>
                   <p className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
-                    {j.title}{loading === j.id && <Loader2 size={13} className="animate-spin text-slate-400" />}
+                    {j.title}{loading === j.id && <Loader2 size={13} className="animate-spin text-slate-500" />}
                   </p>
                   <p className="text-[11px] text-slate-600">{j.who} · {j.when}</p>
                   <p className="mt-0.5 flex items-center gap-1 text-[11px] text-slate-500"><Bike size={11} />{j.vehicle} · {kmLabel(j)} · {t('{n} stops', { n: j.stopCount })}</p>
                 </div>
               </button>
             ))}
-            <p className="flex items-start gap-1 text-[10px] text-slate-400"><Sparkles size={11} className="mt-px shrink-0" />{t('Routes are reconstructed from public accounts; photos are freely licensed from Wikimedia Commons, book covers come from Open Library.')}</p>
+            <p className="flex items-start gap-1 text-[10px] text-slate-500"><Sparkles size={11} className="mt-px shrink-0" />{t('Routes are reconstructed from public accounts; photos are freely licensed from Wikimedia Commons, book covers come from Open Library.')}</p>
           </div>
         ) : (
           <div className="space-y-2.5">
@@ -630,7 +666,7 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin }) => {
                     </li>
                   ))}
                 </ul>
-                <p className="mt-1 text-[9.5px] text-slate-400">{t('Some links may earn us a small commission, at no extra cost to you.')}</p>
+                <p className="mt-1 text-[9.5px] text-slate-500">{t('Some links may earn us a small commission, at no extra cost to you.')}</p>
               </div>
             )}
             <ol className="space-y-1">
