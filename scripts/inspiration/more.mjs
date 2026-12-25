@@ -62,8 +62,8 @@ export const MORE = [
     vehicle: '4x4 or sturdy car, 3–5 days',
     kind: '4x4',
     color: '#c2410c',
-    summary: 'About 620 km of gravel from Marree to Marla along the old Ghan railway and the Overland Telegraph line: ruined sidings, mound springs fed by the Great Artesian Basin, the salt of Lake Eyre and the famous Pink Roadhouse.',
-    sources: [WIKI('Oodnadatta Track')],
+    summary: 'About 620 km of gravel from Marree to Marla along the old Ghan railway and the Overland Telegraph line: ruined sidings, mound springs fed by the Great Artesian Basin, the salt of Lake Eyre and the famous Pink Roadhouse. Floods in early 2026 closed it for weeks; new floodways between Marla and Oodnadatta should let it reopen sooner after rain. Check the outback road report first.',
+    sources: [{ label: 'SA Department for Infrastructure: Oodnadatta Track floodway works', url: 'https://dit.sa.gov.au/infrastructure/road_projects/oodnadatta-track-formation-works-and-floodway-construction' }, WIKI('Oodnadatta Track')],
     approximate: USUAL,
     stops: [
       { q: 'Marree, South Australia', name: 'Marree', wiki: 'Marree, South Australia', text: 'Old railway town where the Birdsville and Oodnadatta tracks begin.' },
@@ -82,8 +82,8 @@ export const MORE = [
     vehicle: 'Self-sufficient 4x4 convoy, 4–6 days',
     kind: '4x4',
     color: '#ea580c',
-    summary: 'From Mount Dare to Birdsville over more than a thousand parallel red dunes on the French Line and QAA Line: a soak in Dalhousie Springs, Poeppel Corner where three states meet, and Big Red, the tallest dune, just before the Birdsville pub. Desert Parks Pass needed.',
-    sources: [WIKI('Simpson Desert')],
+    summary: 'From Mount Dare to Birdsville over more than a thousand parallel red dunes on the French Line and QAA Line: a soak in Dalhousie Springs, Poeppel Corner where three states meet, and Big Red, the tallest dune, just before the Birdsville pub. Desert Parks Pass needed. The park closes every summer (1 December 2026 to 15 March 2027), and floods kept it shut for months in early 2026.',
+    sources: [{ label: 'Parks SA: Munga-Thirri–Simpson Desert summer closure', url: 'https://www.parks.sa.gov.au/know-before-you-go/closures-and-alerts/munga-thirri-simpson-desert-national-park-4' }, WIKI('Simpson Desert')],
     approximate: 'Main points; the tracks are drawn as straight lines where the routers don\'t know them.',
     route: 'line',
     stops: [
