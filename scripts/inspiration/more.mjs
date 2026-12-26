@@ -103,8 +103,8 @@ export const MORE = [
     vehicle: 'Car or campervan, 2–3 weeks',
     kind: 'car',
     color: '#dc2626',
-    summary: 'About 3,000 km straight up the middle of Australia, following John McDouall Stuart\'s 1862 route: the Flinders Ranges, underground homes at Coober Pedy, Uluru and Kata Tjuta, the MacDonnell Ranges, the Devils Marbles, Katherine Gorge and the tropics.',
-    sources: [WIKI('Stuart Highway'), WIKI('John McDouall Stuart')],
+    summary: 'About 3,000 km straight up the middle of Australia, following John McDouall Stuart\'s 1862 route: the Flinders Ranges, underground homes at Coober Pedy, Uluru and Kata Tjuta, the MacDonnell Ranges, the Devils Marbles, Katherine Gorge and the tropics. In early March 2026 floods at Katherine closed the Stuart Highway north and south of the town for several days; in the wet season check the NT road report before driving.',
+    sources: [{ label: 'NT Government: Katherine flooding update (March 2026)', url: 'https://securent.nt.gov.au/recover-from-an-emergency/active-recoveries-past-events/katherine-and-beswick/update-1-flooding-katherine-and-beswick' }, WIKI('Stuart Highway'), WIKI('John McDouall Stuart')],
     approximate: USUAL,
     stops: [
       { q: 'Adelaide, South Australia', name: 'Adelaide', wiki: 'Adelaide', text: 'North past the wineries of the Clare Valley.' },
@@ -149,8 +149,8 @@ export const MORE = [
     vehicle: 'Car or campervan, 10–14 days',
     kind: 'car',
     color: '#0891b2',
-    summary: 'A loop from Hobart: the convict ruins of Port Arthur, Wineglass Bay, the orange-lichen rocks of the Bay of Fires, Launceston, Cradle Mountain and the wild west coast at Strahan, then back through the central highlands.',
-    sources: [WIKI('Tasmania'), WIKI('Cradle Mountain-Lake St Clair National Park')],
+    summary: 'A loop from Hobart: the convict ruins of Port Arthur, Wineglass Bay, the orange-lichen rocks of the Bay of Fires, Launceston, Cradle Mountain and the wild west coast at Strahan, then back through the central highlands. On the way back through the central highlands, the Lyell Highway near Hayes is down to one lane with a lower speed limit while a 2024 landslip is repaired.',
+    sources: [{ label: 'Department of State Growth: Lyell Highway landslide repairs', url: 'https://www.transport.tas.gov.au/roadworks/current_projects/south_road_projects/lyell-highway-landslide-repairs' }, WIKI('Tasmania'), WIKI('Cradle Mountain-Lake St Clair National Park')],
     approximate: USUAL,
     stops: [
       { q: 'Hobart, Tasmania', name: 'Hobart', wiki: 'Hobart', text: 'Salamanca Place, MONA and kunanyi / Mount Wellington.' },
@@ -193,8 +193,8 @@ export const MORE = [
     vehicle: 'On foot, 6–8 weeks',
     kind: 'walk',
     color: '#15803d',
-    summary: 'About 1,000 km from Kalamunda in the Perth hills to Albany on the south coast, marked with the Waugal, the rainbow serpent: jarrah forest, the giant karri and tingle trees, then wild beaches and granite headlands. Campsites with shelters about a day apart.',
-    sources: [WIKI('Bibbulmun Track')],
+    summary: 'About 1,000 km from Kalamunda in the Perth hills to Albany on the south coast, marked with the Waugal, the rainbow serpent: jarrah forest, the giant karri and tingle trees, then wild beaches and granite headlands. Campsites with shelters about a day apart. In 2026 the Foundation is stabilising the track at Mandalay Beach, and water tanks were stolen from the Helena and Waalegh campsites, so check water before setting out on that section.',
+    sources: [{ label: 'Bibbulmun Track Foundation: what\'s ahead in 2026', url: 'https://www.bibbulmuntrack.org.au/walking-together-whats-ahead-in-2026/' }, WIKI('Bibbulmun Track')],
     approximate: USUAL,
     stops: [
       { q: 'Kalamunda, Western Australia', name: 'Kalamunda', wiki: 'Kalamunda, Western Australia', text: 'The northern terminus in the Perth hills.' },
