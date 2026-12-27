@@ -881,7 +881,7 @@ export function cleanJourney(raw: any, url = '') {
   const stops = (Array.isArray(raw?.stops) ? raw.stops : [])
     .map((s: any, i: number) => ({
       name: str(s?.name, 80), place: str(s?.place, 120), date: str(s?.date, 40),
-      by: i > 0 && LEG_ENUM.includes(s?.by) ? s.by : 'ride', text: str(s?.text, 600),
+      by: i > 0 && LEG_ENUM.includes(s?.by) ? s.by : 'ride', text: str(s?.text, 1000),
     }))
     .filter((s: { name: string; place: string }) => s.name && s.place)
     .slice(0, 40);

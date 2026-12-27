@@ -1083,6 +1083,7 @@ export const PT: Record<string, string> = {
   'Tap to go back to the chat': 'Toque para voltar à conversa',
   'Show chat': 'Mostrar conversa',
   'See the map': 'Ver o mapa',
+  'Couldn\'t send it: the server refused to save it. Your journey is still here; please try again later or tell us via Feedback.': 'Não foi possível enviar: o servidor recusou guardar. A sua viagem continua aqui; tente mais tarde ou avise-nos pelo Feedback.',
 };
 
 /** Brazilian Portuguese: the European text, except where Brazil says it differently. */
@@ -1527,4 +1528,5 @@ export const PT_BR: Record<string, string> = {
   'Next: plan its budget, and keep your bookings and documents with it, in the ☰ menu.': 'Próximo passo: planeje o orçamento e guarde as reservas e documentos com a viagem, no menu ☰.',
   'Save this trip to plan its budget and keep your bookings and documents with it.': 'Salve esta viagem para planejar o orçamento e ter as reservas e documentos com ela.',
   'to save this trip, plan its budget and keep your bookings and documents with it.': 'para salvar esta viagem, planejar o orçamento e ter as reservas e documentos com ela.',
+  'Couldn\'t send it: the server refused to save it. Your journey is still here; please try again later or tell us via Feedback.': 'Não foi possível enviar: o servidor recusou salvar. Sua viagem continua aqui; tente mais tarde ou nos avise pelo Feedback.',
 };

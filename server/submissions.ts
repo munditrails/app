@@ -48,8 +48,11 @@ Answer with:
   - stops in travel order (3 to 40): name (short label), place (a geocodable modern place with its country, e.g.
     "Khorog, Tajikistan"; for a road or region, the town in its middle), date ("" if unknown), by (how they got there
     from the previous stop: "ride", "walk", "truck", "bus", "train", "ferry", "boat" or "flight"; the first stop "ride"),
-    text (1-3 sentences in your own words about that stop, from what the traveller said).
-Only use what the traveller or their material says; never invent places, dates or events. If there is nothing to draw
+    text (1-3 sentences in your own words about that stop, from what the traveller said; up to 6 when they ask
+    for more detail and their material has it: what happened there, the road, the weather, who they met).
+Only use what the traveller or their material says; never invent places, dates or events.
+If they ask for more from a document or page and none is attached to this message (the page was reloaded), say so
+plainly and ask them to attach the file or send the link again; never ask them to paste its text. If there is nothing to draw
 yet, return an empty stops list and ask how they'd like to share the journey.`;
 }
 

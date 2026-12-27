@@ -107,7 +107,11 @@ const AddJourneyChat: React.FC<Props> = ({ preview, onPreview, onClose, onLogin 
       setSent(true);
       setMessages(m => [...m, { role: 'assistant', text: t('Thank you! Your journey was sent for review. We check every journey before it appears on the map; this usually takes a few days.') }]);
     } catch (err) {
-      setProblem(`${t("Couldn't send it")}: ${err instanceof Error ? err.message : String(err)}`);
+      const msg = err instanceof Error ? err.message : String(err);
+      // Firestore's "Missing or insufficient permissions": the database refused (its rules); nothing is lost here.
+      setProblem(/permission/i.test(msg)
+        ? t("Couldn't send it: the server refused to save it. Your journey is still here; please try again later or tell us via Feedback.")
+        : `${t("Couldn't send it")}: ${msg}`);
     } finally {
       setBusy('');
     }

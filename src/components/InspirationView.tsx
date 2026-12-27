@@ -556,7 +556,13 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin, open }) => {
                   <p className="text-[11px] text-slate-600">{[preview.who, preview.when, preview.vehicle].filter(Boolean).join(' · ')}</p>
                 </div>
                 <p className="text-[11px] text-slate-700">{preview.summary}</p>
-                <ol className="space-y-0.5">{preview.stops.map((s, i) => <li key={i} className="text-[11px] text-slate-700"><b>{i + 1}. {s.name}</b>{s.date ? ` · ${s.date}` : ''}</li>)}</ol>
+                <ol className="space-y-1.5">{preview.stops.map((s, i) => (
+                  <li key={i} className="text-[11px] text-slate-700">
+                    <b>{i + 1}. {s.name}</b>{s.date ? ` · ${s.date}` : ''}
+                    {/* What will show at this stop, so it can be checked before sending. */}
+                    {s.text && <p className="mt-0.5 whitespace-pre-line leading-snug text-slate-600">{s.text}</p>}
+                  </li>
+                ))}</ol>
               </div>
             )}
           </div>
