@@ -38,6 +38,7 @@ import { rentalUrl } from '../lib/affiliate';
 import { PLANS } from '../lib/plans';
 import LinkAdder from './LinkAdder';
 const RouteSafety = React.lazy(() => import('./RouteSafety'));
+const BordersCard = React.lazy(() => import('./BordersCard'));
 
 // Phone bottom-sheet heights (desktop always uses the full-height sidebar).
 type SheetHeight = 'peek' | 'half' | 'full';
@@ -557,6 +558,11 @@ const Sidebar: React.FC<SidebarProps> = ({
           {legPaths && legPaths.some(p => p.length > 1) && onSafetyToggle && onShowSafetyItem && (
             <React.Suspense fallback={null}>
               <RouteSafety paths={legPaths} mapOn={safetyOn} onMapToggle={onSafetyToggle} onShowItem={onShowSafetyItem} />
+            </React.Suspense>
+          )}
+          {legPaths && legPaths.some(p => p.length > 1) && (
+            <React.Suspense fallback={null}>
+              <BordersCard paths={legPaths} vehicle={routeInfo.travelMode === 'DRIVING'} />
             </React.Suspense>
           )}
           <Itinerary

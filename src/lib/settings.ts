@@ -10,6 +10,8 @@ export interface AppSettings {
   units: Units;
   currency: string;
   language: Language;
+  /** The traveller's passport (ISO two-letter code), for visa rules along a route; '' until they choose. */
+  passport?: string;
 }
 
 export const LANGUAGES: { id: Language; label: string }[] = [

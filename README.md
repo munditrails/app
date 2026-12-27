@@ -113,6 +113,17 @@ photo from Wikimedia Commons (credited, linked to its source); any stretch on ro
   3. Firestore → Data → Start collection `admins` → Document ID = your UID → any field (e.g. `note: "me"`) → Save.
   4. Reload the app and open Inspire: "Import a journey" appears for you only.
 
+## Borders and papers
+
+Under a planned route, **Borders and papers** lists the countries it enters, what the traveller's passport (chosen in
+Settings) needs in each, and for car and motorbike trips the driving papers, with a short "before you go" list.
+
+- Visa rules: [Passport Index Data](https://github.com/imorte/passport-index-data) (MIT licence, from passportindex.org).
+- Driving permits, Green Card and carnet notes, passport validity: UK government travel advice (gov.uk, Open
+  Government Licence v3.0). It is written for UK travellers, and the app says so and links each country's page.
+- Rebuild: `NODE_USE_ENV_PROXY=1 node scripts/borders/build.mjs` (writes `public/borders/` and
+  `src/lib/countryCodes.ts`); the **Borders data** workflow does it on the 2nd of each month.
+
 ## Deploying
 
 The app runs as one Node service: `npm run build`, then `npx vite preview` serves the page and the `/api` endpoints on `$PORT`. Keys are read at start-up, so the same build works anywhere.

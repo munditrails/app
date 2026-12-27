@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 const ServiceCheck = lazy(() => import('./ServiceCheck'));
 import { Route as RouteIcon, Wallet, FolderOpen, Settings, Navigation, Compass, Menu, User, History, LogOut, ChevronDown } from 'lucide-react';
 import { cn } from '../lib/utils';
+import PassportSelect from './PassportSelect';
 import { useSettings, LANGUAGES, CURRENCIES, Units, Language } from '../lib/settings';
 import { useAccount, openPlans } from '../lib/account';
 import { PLANS } from '../lib/plans';
@@ -67,6 +68,10 @@ const SettingsPanel: React.FC<{ onClose: () => void; onCheck: () => void; title?
             <select value={settings.language} onChange={(e) => update({ language: e.target.value as Language })} className={field}>
               {LANGUAGES.map(l => <option key={l.id} value={l.id}>{l.label}</option>)}
             </select>
+          </label>
+          <label className="block space-y-1">
+            <span className="font-semibold text-slate-600">{t('Passport')}</span>
+            <PassportSelect className={field} />
           </label>
           <p className="text-[10px] text-muted-foreground">{t('Set from your browser’s region at first; saved on this device.')}</p>
           <div className="flex items-center justify-between border-t pt-2">
