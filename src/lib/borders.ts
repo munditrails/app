@@ -68,9 +68,12 @@ export function countriesAlongFrom(points: LatLng[], code: (p: LatLng) => string
   return out;
 }
 
-export async function countriesAlong(paths: LatLng[][]): Promise<CountryOnRoute[]> {
-  const list = await loadShapes();
-  return countriesAlongFrom(sample(paths, 3), p => codeAt(list, p));
+// The briefing and the borders section ask for the same route: work it out once.
+let last: { key: string; result: Promise<CountryOnRoute[]> } | null = null;
+export function countriesAlong(paths: LatLng[][]): Promise<CountryOnRoute[]> {
+  const key = paths.map(p => `${p.length}:${p[0]}:${p[p.length - 1]}`).join('|');
+  if (last?.key !== key) last = { key, result: loadShapes().then(list => countriesAlongFrom(sample(paths, 3), p => codeAt(list, p))) };
+  return last.result;
 }
 
 const cache = new Map<string, Promise<unknown>>();

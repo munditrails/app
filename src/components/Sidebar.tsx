@@ -39,6 +39,7 @@ import { PLANS } from '../lib/plans';
 import LinkAdder from './LinkAdder';
 const RouteSafety = React.lazy(() => import('./RouteSafety'));
 const BordersCard = React.lazy(() => import('./BordersCard'));
+const TripBriefing = React.lazy(() => import('./TripBriefing'));
 
 // Phone bottom-sheet heights (desktop always uses the full-height sidebar).
 type SheetHeight = 'peek' | 'half' | 'full';
@@ -555,6 +556,11 @@ const Sidebar: React.FC<SidebarProps> = ({
 
       {routeInfo && (
         <div className="mt-4 space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
+          {legPaths && legPaths.some(p => p.length > 1) && (
+            <React.Suspense fallback={null}>
+              <TripBriefing routeInfo={routeInfo} paths={legPaths} schedule={schedule || []} weather={tripWeather} />
+            </React.Suspense>
+          )}
           {legPaths && legPaths.some(p => p.length > 1) && onSafetyToggle && onShowSafetyItem && (
             <React.Suspense fallback={null}>
               <RouteSafety paths={legPaths} mapOn={safetyOn} onMapToggle={onSafetyToggle} onShowItem={onShowSafetyItem} />

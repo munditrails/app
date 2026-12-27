@@ -1022,6 +1022,18 @@ const App: React.FC = () => {
   useEffect(() => { if (view === 'budget' || view === 'documents') setToolsHint(false); }, [view]);
   // "Safety on this route": the safety pins over the route map.
   const [routeSafetyOn, setRouteSafetyOn] = useState(false);
+  // "Others have travelled this way" in the trip briefing: open that journey on Mappa Mundi.
+  const [openJourney, setOpenJourney] = useState<{ id: string; n: number } | null>(null);
+  useEffect(() => {
+    const open = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      if (!id) return;
+      setView('inspire');
+      setOpenJourney(o => ({ id, n: (o?.n || 0) + 1 }));
+    };
+    window.addEventListener('mt-open-journey', open);
+    return () => window.removeEventListener('mt-open-journey', open);
+  }, []);
   const showSafetyItem = useCallback((kind: string, i: number, at: [number, number]) => {
     setRouteSafetyOn(true);
     setView('route');
@@ -1421,7 +1433,7 @@ const App: React.FC = () => {
             /></Suspense>
           )}
           {view === 'inspire' && (
-            <Suspense fallback={null}><InspirationView onLogin={() => setShowLogin(true)} onPlan={(text) => {
+            <Suspense fallback={null}><InspirationView open={openJourney} onLogin={() => setShowLogin(true)} onPlan={(text) => {
               setView('route');
               setPlannerRequest(r => ({ text, n: (r?.n || 0) + 1 }));
             }} /></Suspense>

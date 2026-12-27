@@ -67,7 +67,7 @@ export function checkText(item: CheckItem, t: (s: string, v?: Record<string, str
   }
 }
 
-const Row: React.FC<{ row: BorderRow; vehicle: boolean }> = ({ row, vehicle }) => {
+const Row: React.FC<{ row: BorderRow; vehicle: boolean; first: boolean }> = ({ row, vehicle, first }) => {
   const { t, settings, dist } = useSettings();
   const [open, setOpen] = useState(false);
   const style = row.home ? { label: 'Your country', color: '#475569' } : row.freeMovement ? { label: 'Free movement', color: '#047857' } : row.visa ? VISA_STYLE[row.visa.kind] : null;
@@ -83,7 +83,7 @@ const Row: React.FC<{ row: BorderRow; vehicle: boolean }> = ({ row, vehicle }) =
         <span className="text-base leading-5" aria-hidden>{flag(row.code)}</span>
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-semibold text-slate-900">{regionName(row.code, settings.language)}</span>
-          <span className="block text-[11px] text-slate-500">{row.km > 0 ? t('Border at {d}', { d: dist(row.km, 0) }) : t('Start')}</span>
+          <span className="block text-[11px] text-slate-500">{first ? t('Start') : t('Border at {d}', { d: dist(row.km, 0) })}</span>
         </span>
         {style && (
           <span className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold text-white" style={{ background: style.color }}>
@@ -134,7 +134,7 @@ const BordersCard: React.FC<{ paths: LatLng[][]; vehicle: boolean }> = ({ paths,
           </label>
           {borders && (
             <ol className="space-y-1.5">
-              {borders.rows.map(r => <Row key={r.code} row={r} vehicle={vehicle} />)}
+              {borders.rows.map((r, i) => <Row key={r.code} row={r} vehicle={vehicle} first={i === 0} />)}
             </ol>
           )}
           {borders && borders.checklist.length > 0 && (

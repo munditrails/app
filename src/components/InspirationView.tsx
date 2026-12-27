@@ -28,6 +28,8 @@ interface Props {
   onPlan: (prompt: string) => void;
   /** Opens the login dialog. */
   onLogin?: () => void;
+  /** A journey to open (from the planner's "others have travelled this way"); `n` changes on each request. */
+  open?: { id: string; n: number } | null;
 }
 
 /** The buttons at the map's top left: one size. */
@@ -169,7 +171,7 @@ const StopCard: React.FC<{ journey: Journey; index: number; onPlan: (prompt: str
   );
 };
 
-const InspirationView: React.FC<Props> = ({ onPlan, onLogin }) => {
+const InspirationView: React.FC<Props> = ({ onPlan, onLogin, open }) => {
   const { t, dist, locale, settings } = useSettings();
   const [list, setList] = useState<JourneySummary[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -311,6 +313,7 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin }) => {
   };
   const selectRef = useRef(select);
   selectRef.current = select;
+  useEffect(() => { if (open?.id) selectRef.current(open.id); }, [open?.id, open?.n]);
 
   // The map, once.
   useEffect(() => {
