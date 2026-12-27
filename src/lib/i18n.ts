@@ -1074,7 +1074,7 @@ export const PT: Record<string, string> = {
   'Re-plan the rest of the trip': 'Replanear o resto da viagem',
   'The planner makes a new plan from where you are. If you save it, it replaces this saved trip.': 'O planeador faz um novo plano a partir de onde está. Se o guardar, substitui esta viagem guardada.',
   'Plans changed? Re-plan from here': 'Os planos mudaram? Replaneie a partir daqui',
-  'AI advice: rules on visas, borders, permits and closures change. Check official sources (see Borders and Safety under the route).': 'Conselho da IA: as regras de vistos, fronteiras, licenças e encerramentos mudam. Confirme nas fontes oficiais (veja Fronteiras e Segurança por baixo da rota).',
+  'Rules on visas and borders change: check official sources.': 'As regras de vistos e fronteiras mudam: confirme nas fontes oficiais.',
 };
 
 /** Brazilian Portuguese: the European text, except where Brazil says it differently. */
@@ -1513,5 +1513,5 @@ export const PT_BR: Record<string, string> = {
   'Re-plan the rest of the trip': 'Replanejar o resto da viagem',
   'The planner makes a new plan from where you are. If you save it, it replaces this saved trip.': 'O planejador faz um novo plano a partir de onde você está. Se salvar, ele substitui esta viagem salva.',
   'Plans changed? Re-plan from here': 'Os planos mudaram? Replaneje a partir daqui',
-  'AI advice: rules on visas, borders, permits and closures change. Check official sources (see Borders and Safety under the route).': 'Conselho da IA: as regras de vistos, fronteiras, licenças e fechamentos mudam. Confira nas fontes oficiais (veja Fronteiras e Segurança abaixo da rota).',
+  'Rules on visas and borders change: check official sources.': 'As regras de vistos e fronteiras mudam: confira nas fontes oficiais.',
 };

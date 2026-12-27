@@ -312,7 +312,7 @@ const AIAgent: React.FC<AIAgentProps> = ({ onPlanTrip, initialPrompt, startDate,
                 {msg.text}
               </div>
               {msg.role !== 'user' && needsCheckNote(msg.text) && (
-                <p className="mt-0.5 max-w-[85%] px-1 text-[10px] leading-snug text-slate-500">{t('AI advice: rules on visas, borders, permits and closures change. Check official sources (see Borders and Safety under the route).')}</p>
+                <p className="mt-0.5 max-w-[85%] px-1 text-[10px] leading-snug text-slate-500">{t('Rules on visas and borders change: check official sources.')}</p>
               )}
               {msg.question && (
                 <div className="mt-1.5 flex max-w-[95%] flex-wrap items-center gap-1.5">

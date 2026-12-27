@@ -106,9 +106,10 @@ const Row: React.FC<{ row: BorderRow; vehicle: boolean; first: boolean }> = ({ r
 };
 
 const BordersCard: React.FC<{ paths: LatLng[][]; vehicle: boolean }> = ({ paths, vehicle }) => {
-  const { t, settings } = useSettings();
+  const { t, settings, locale } = useSettings();
   const [open, setOpen] = useState(false);
   const { borders, passport, loading, visaDate } = useBorders(paths, vehicle);
+  const visaDay = visaDate ? new Date(`${visaDate}T00:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
   if (borders && borders.crossings === 0 && !vehicle) return null;
   const names = (codes: string[]) => codes.map(c => regionName(c, settings.language)).join(', ');
   const toApply = borders?.rows.filter(r => r.apply).length || 0;
@@ -148,7 +149,7 @@ const BordersCard: React.FC<{ paths: LatLng[][]; vehicle: boolean }> = ({ paths,
           {loading && passport && <p className="text-[11px] text-slate-500">{t('Loading…')}</p>}
           <p className="text-[10px] leading-snug text-slate-500">
             {visaDate
-              ? t('Visa rules: Passport Index data, updated {date}. Driving notes: UK government travel advice. Rules change and depend on your situation: check with the embassy or official sites before you go.', { date: visaDate })
+              ? t('Visa rules: Passport Index data, updated {date}. Driving notes: UK government travel advice. Rules change and depend on your situation: check with the embassy or official sites before you go.', { date: visaDay })
               : t('Driving notes: UK government travel advice. Rules change and depend on your situation: check with the embassy or official sites before you go.')}
           </p>
         </div>
