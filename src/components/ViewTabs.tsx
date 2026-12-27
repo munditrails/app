@@ -237,13 +237,13 @@ const ViewTabs: React.FC<{
       {view === 'inspire' && <div className="hidden md:flex"><AccountButton bar user={user} onLogin={onLogin} onLogout={onLogout} onShowSaved={onShowSaved} /></div>}
     </nav>
     {toolsHint && (
-      // The first route: Budget and Documents just appeared.
+      // The first saved trip: the next steps.
       <div role="status" className={cn('absolute left-1/2 top-[4.25rem] z-30 w-[min(22rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-lg border border-emerald-200 bg-card p-3 text-sm shadow-xl md:top-[5.25rem]',
         view === 'inspire' && 'md:left-[calc(50%+190px)]')}>
-        <p className="font-bold text-emerald-800">{t('Your route is ready')}</p>
+        <p className="font-bold text-emerald-800">{t('Trip saved')}</p>
         <p className="mt-1 text-xs text-slate-600">
-          <span className="hidden md:inline">{t('You can now plan its budget and keep your bookings and documents with it, in the two new tabs above.')}</span>
-          <span className="md:hidden">{t('You can now plan its budget and keep your bookings and documents with it, in the ☰ menu.')}</span>
+          <span className="hidden md:inline">{t('Next: plan its budget, and keep your bookings and documents with it, in the Budget and Documents tabs.')}</span>
+          <span className="md:hidden">{t('Next: plan its budget, and keep your bookings and documents with it, in the ☰ menu.')}</span>
         </p>
         <div className="mt-2 flex items-center justify-end gap-2">
           <button onClick={onToolsHintDone} className="rounded-md px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100">{t('Got it')}</button>

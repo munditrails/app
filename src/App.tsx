@@ -1010,14 +1010,14 @@ const App: React.FC = () => {
 
   // Each day's path, for the budget's toll estimate.
   const legPaths = useMemo(() => (trip?.legs || []).map(leg => leg.path), [trip]);
-  // Budget and Documents appear with a route (a new one or a saved one opened); the first time, a hint points at them.
+  // Budget and Documents appear with a route (a new one or a saved one opened). After the first save, a hint points
+  // at them as the next steps (not on the first route: that's the moment to look at the map, not a popup).
   const toolsUnlocked = Boolean(routeInfo);
   const [toolsHint, setToolsHint] = useState(false);
-  useEffect(() => {
-    if (!routeInfo) return;
-    try { if (localStorage.getItem('mt-tools-hint')) return; localStorage.setItem('mt-tools-hint', '1'); } catch { return; }
+  const firstSaveHint = useCallback(() => {
+    try { if (localStorage.getItem('mt-saved-hint')) return; localStorage.setItem('mt-saved-hint', '1'); } catch { return; }
     setToolsHint(true);
-  }, [routeInfo]);
+  }, []);
   // No route any more (a new trip): back to the map; opening Budget or Documents ends the hint.
   useEffect(() => { if (!routeInfo && (view === 'budget' || view === 'documents')) setView('route'); }, [routeInfo, view]);
   useEffect(() => { if (view === 'budget' || view === 'documents') setToolsHint(false); }, [view]);
@@ -1237,6 +1237,7 @@ const App: React.FC = () => {
       setToast(failed
         ? { message: tr("Saved, but {n} file(s) couldn't be uploaded (is Firebase Storage enabled?). Booking details were saved.", { n: failed }), type: 'error' }
         : { message: tr('Expedition saved successfully!'), type: 'success' });
+      if (isNew && !failed) firstSaveHint();
     } catch (err) {
       setToast({ message: tr('Failed to save expedition.'), type: 'error' });
       try { handleFirestoreError(err, OperationType.CREATE, path); } catch { /* logged */ }

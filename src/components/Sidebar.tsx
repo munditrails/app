@@ -515,9 +515,13 @@ const Sidebar: React.FC<SidebarProps> = ({
               </button>
             </div>
             {!user && (
-              <p className="text-[10px] text-muted-foreground">
-                <button onClick={onLogin} className="font-semibold text-emerald-700 hover:underline">{t('Log in')}</button> {t('to save your adventure')}
+              // Not a popup over the map: the route is the moment to enjoy. Saving is what brings people back.
+              <p className="text-[11px] leading-snug text-muted-foreground">
+                <button onClick={onLogin} className="font-semibold text-emerald-700 hover:underline">{t('Log in')}</button> {t('to save this trip, plan its budget and keep your bookings and documents with it.')}
               </p>
+            )}
+            {user && !isSaved && (
+              <p className="text-[11px] leading-snug text-emerald-800/80">{t('Save this trip to plan its budget and keep your bookings and documents with it.')}</p>
             )}
             {user && isSaved && !viewingShared && (
               <div className="flex flex-wrap items-center gap-2 text-xs">

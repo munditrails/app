@@ -1075,6 +1075,11 @@ export const PT: Record<string, string> = {
   'The planner makes a new plan from where you are. If you save it, it replaces this saved trip.': 'O planeador faz um novo plano a partir de onde está. Se o guardar, substitui esta viagem guardada.',
   'Plans changed? Re-plan from here': 'Os planos mudaram? Replaneie a partir daqui',
   'Rules on visas and borders change: check official sources.': 'As regras de vistos e fronteiras mudam: confirme nas fontes oficiais.',
+  'Trip saved': 'Viagem guardada',
+  'Next: plan its budget, and keep your bookings and documents with it, in the Budget and Documents tabs.': 'A seguir: planeie o orçamento e guarde as reservas e documentos com a viagem, nos separadores Orçamento e Documentos.',
+  'Next: plan its budget, and keep your bookings and documents with it, in the ☰ menu.': 'A seguir: planeie o orçamento e guarde as reservas e documentos com a viagem, no menu ☰.',
+  'Save this trip to plan its budget and keep your bookings and documents with it.': 'Guarde esta viagem para planear o orçamento e ter as reservas e documentos com ela.',
+  'to save this trip, plan its budget and keep your bookings and documents with it.': 'para guardar esta viagem, planear o orçamento e ter as reservas e documentos com ela.',
 };
 
 /** Brazilian Portuguese: the European text, except where Brazil says it differently. */
@@ -1514,4 +1519,9 @@ export const PT_BR: Record<string, string> = {
   'The planner makes a new plan from where you are. If you save it, it replaces this saved trip.': 'O planejador faz um novo plano a partir de onde você está. Se salvar, ele substitui esta viagem salva.',
   'Plans changed? Re-plan from here': 'Os planos mudaram? Replaneje a partir daqui',
   'Rules on visas and borders change: check official sources.': 'As regras de vistos e fronteiras mudam: confira nas fontes oficiais.',
+  'Trip saved': 'Viagem salva',
+  'Next: plan its budget, and keep your bookings and documents with it, in the Budget and Documents tabs.': 'Próximo passo: planeje o orçamento e guarde as reservas e documentos com a viagem, nas abas Orçamento e Documentos.',
+  'Next: plan its budget, and keep your bookings and documents with it, in the ☰ menu.': 'Próximo passo: planeje o orçamento e guarde as reservas e documentos com a viagem, no menu ☰.',
+  'Save this trip to plan its budget and keep your bookings and documents with it.': 'Salve esta viagem para planejar o orçamento e ter as reservas e documentos com ela.',
+  'to save this trip, plan its budget and keep your bookings and documents with it.': 'para salvar esta viagem, planejar o orçamento e ter as reservas e documentos com ela.',
 };
