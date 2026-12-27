@@ -1090,6 +1090,7 @@ export const PT: Record<string, string> = {
   'Date': 'Data',
   'Names and texts only: the places on the map stay where they are.': 'Só nomes e textos: os locais no mapa ficam onde estão.',
 
+  'Log in with your admin account to open the journey to review.': 'Inicie sessão com a sua conta de administrador para abrir a viagem a rever.',
 };
 
 /** Brazilian Portuguese: the European text, except where Brazil says it differently. */
@@ -1537,4 +1538,5 @@ export const PT_BR: Record<string, string> = {
   'Couldn\'t send it: the server refused to save it. Your journey is still here; please try again later or tell us via Feedback.': 'Não foi possível enviar: o servidor recusou salvar. Sua viagem continua aqui; tente mais tarde ou nos avise pelo Feedback.',
   'Done editing': 'Concluir edição',
   'Stop name': 'Nome da parada',
+  'Log in with your admin account to open the journey to review.': 'Entre com sua conta de administrador para abrir a viagem para revisar.',
 };

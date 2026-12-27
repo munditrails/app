@@ -206,7 +206,9 @@ const App: React.FC = () => {
   const [user, setUser] = useState<any>(null);
   const [hasChanges, setHasChanges] = useState(false);
   const [expeditionName, setExpeditionName] = useState('');
-  const [showWelcome, setShowWelcome] = useState(true);
+  // The review link in the admin email (?review=<id>) goes straight to the Mappa Mundi, where the review opens.
+  const reviewLink = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('review');
+  const [showWelcome, setShowWelcome] = useState(!reviewLink);
   const [initialPrompt, setInitialPrompt] = useState('');
   // A planner request from the Inspiration map ("plan this stretch").
   const [plannerRequest, setPlannerRequest] = useState<{ text: string; n: number } | null>(null);
@@ -222,7 +224,7 @@ const App: React.FC = () => {
     setBudgetSettings(prev => prev && { ...prev, currency: appSettings.currency });
   }, [appSettings.currency]);
   // Top tabs: the map (Route), the Budget table or the Documents bucket.
-  const [view, setView] = useState<AppView>('route');
+  const [view, setView] = useState<AppView>(reviewLink ? 'inspire' : 'route');
   // Ride mode: the day being ridden, the live position and whether the map follows it.
   const [rideDay, setRideDay] = useState(0);
   const [ridePos, setRidePos] = useState<{ lat: number; lng: number } | undefined>(undefined);

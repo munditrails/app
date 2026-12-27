@@ -545,6 +545,12 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin, open }) => {
         {reviewing && uid ? (
           <ReviewJourney submission={reviewing} uid={uid} onBack={() => review(null)} onEdit={setPreview}
             onPublished={(j) => { setPublished(list => [j, ...list]); setQueue(q => q.filter(x => x.id !== reviewing.id)); }} />
+        ) : !uid && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('review') ? (
+          // The review link from the admin email, opened while logged out.
+          <div className="space-y-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+            <p>{t('Log in with your admin account to open the journey to review.')}</p>
+            <button onClick={() => onLogin?.()} className="rounded-md bg-emerald-700 px-3 py-1.5 font-bold text-white hover:bg-emerald-800">{t('Log in')}</button>
+          </div>
         ) : adding ? (
           <div className="space-y-2">
             <h2 className="flex items-center gap-1.5 text-sm font-bold uppercase tracking-wide text-emerald-800"><Plus size={16} />{t('Add your journey')}</h2>
