@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useRef, useEffect, useMemo, lazy, Suspense } from 'react';
+import { vehicleOf } from './lib/replan';
 // The map (MapLibre, OpenStreetMap) is loaded after the first paint.
 const MapView = lazy(() => import('./components/Map'));
 const SafetyLayer = lazy(() => import('./components/SafetyLayer').then(m => ({ default: m.SafetyLayer })));
@@ -1430,6 +1431,11 @@ const App: React.FC = () => {
               onExportGpx={handleExportGpx}
               onClose={() => setView('route')}
               gotoRequest={gotoRequest}
+              vehicle={vehicleOf({ vehicle: vehicle || undefined, style: tripStyle })}
+              onReplan={(text) => {
+                setView('route');
+                setPlannerRequest(r => ({ text, n: (r?.n || 0) + 1 }));
+              }}
             /></Suspense>
           )}
           {view === 'inspire' && (

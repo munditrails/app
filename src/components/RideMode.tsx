@@ -1,8 +1,8 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import {
   X, ChevronLeft, ChevronRight, Crosshair, Download, Navigation, AlertTriangle, Sun, Volume2, VolumeX,
   CornerUpLeft, CornerUpRight, ArrowUp, ArrowUpLeft, ArrowUpRight, RotateCw, Undo2, Flag, Ship,
-  Share2,
+  Share2, Route as RouteIcon,
 } from 'lucide-react';
 import { RouteInfo } from '../types';
 import { ScheduleDay } from '../lib/schedule';
@@ -14,6 +14,8 @@ import { Turn, TurnKind, dayTurns, rejoinTurns, routeTo, nextAnnouncement, nextT
 import { cn } from '../lib/utils';
 import InstallHint from './InstallHint';
 import { canSendFiles } from '../lib/gpx';
+
+const ReplanPanel = lazy(() => import('./ReplanPanel'));
 
 interface RideModeProps {
   routeInfo: RouteInfo | null;
@@ -36,6 +38,10 @@ interface RideModeProps {
   onClose: () => void;
   /** A place picked on the map ("Go to" in its popup); `n` changes with each pick. */
   gotoRequest?: { target: RideTarget; n: number } | null;
+  /** "Change plan": hands a re-plan request (from here) to the AI planner. */
+  onReplan?: (request: string) => void;
+  /** What they ride or drive ('motorcycle', 'car'…), for the re-plan request. */
+  vehicle?: string;
 }
 
 type GpsState = 'waiting' | 'ok' | 'denied' | 'unavailable';
@@ -51,8 +57,9 @@ const TURN_ICON: Record<TurnKind, typeof ArrowUp> = {
 
 /** The day being ridden: progress, arrival, off-route warning and links to a navigation app. */
 const RideMode: React.FC<RideModeProps> = ({
-  routeInfo, paths, schedule, travelMode, offroad, dayIndex, onDayChange, position, onPosition, follow, onFollowChange, onDetour, onExportGpx, onClose, gotoRequest,
+  routeInfo, paths, schedule, travelMode, offroad, dayIndex, onDayChange, position, onPosition, follow, onFollowChange, onDetour, onExportGpx, onClose, gotoRequest, onReplan, vehicle,
 }) => {
+  const [replanOpen, setReplanOpen] = useState(false);
   const { t, dist, speed: fmtSpeed, date, locale, settings } = useSettings();
   const [gps, setGps] = useState<GpsState>('waiting');
   const [kmh, setKmh] = useState(0);
@@ -372,6 +379,16 @@ const RideMode: React.FC<RideModeProps> = ({
           <Crosshair size={13} /> <span className="hidden min-[430px]:inline">{t('Follow me')}</span>
         </button>
       </div>
+      {onReplan && (replanOpen ? (
+        <Suspense fallback={null}>
+          <ReplanPanel routeInfo={routeInfo} vehicle={vehicle} paths={paths} schedule={schedule} dayIndex={dayIndex} position={position}
+            onReplan={(q) => { setReplanOpen(false); onReplan(q); }} onClose={() => setReplanOpen(false)} />
+        </Suspense>
+      ) : (
+        <button onClick={() => setReplanOpen(true)} className="flex w-full items-center justify-center gap-1.5 rounded-md border border-dashed border-emerald-300 px-2.5 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-50">
+          <RouteIcon size={13} /> {t('Plans changed? Re-plan from here')}
+        </button>
+      ))}
       <InstallHint dismissible />
       {awake && <p className="flex items-center gap-1 text-[10px] text-muted-foreground"><Sun size={11} /> {t('Screen stays on while riding')}</p>}
     </div>
