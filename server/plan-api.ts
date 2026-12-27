@@ -1155,7 +1155,7 @@ function createHandler(env: PlanEnv): Connect.NextHandleFunction {
       try {
         const { provider, result } = await runTaskResult(env, {
           name: 'journey chat',
-          prompt: buildJourneyChatPrompt(messages, draft, language, material),
+          prompt: buildJourneyChatPrompt(messages, draft, language, material, body.again === true),
           geminiSchema: journeyChatGeminiSchema,
           claudeSchema: journeyChatJsonSchema,
           ...(file ? { file } : {}),

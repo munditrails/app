@@ -46,6 +46,8 @@ const AddJourneyChat: React.FC<Props> = ({ preview, onPreview, onClose, onLogin 
   const [color] = useState(() => COLORS[Math.floor(Math.random() * COLORS.length)]);
   const list = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  // The last page or document they shared, sent again with later turns so the AI can go back to it ("add more from the PDF").
+  const lastSource = useRef<{ url?: string; file?: { fileName: string; mimeType: string; data: string } } | null>(null);
 
   useEffect(() => { list.current?.scrollTo({ top: list.current.scrollHeight, behavior: 'smooth' }); }, [messages, busy]);
 
@@ -66,6 +68,9 @@ const AddJourneyChat: React.FC<Props> = ({ preview, onPreview, onClose, onLogin 
       const payload: Record<string, unknown> = { messages: history.slice(1), draft, language: locale };
       if (isLink) payload.url = text;
       if (sending) payload.file = { fileName: sending.name, mimeType: sending.type || 'application/octet-stream', data: await readBase64(sending) };
+      if (isLink) lastSource.current = { url: text };
+      else if (sending) lastSource.current = { file: payload.file as { fileName: string; mimeType: string; data: string } };
+      else if (lastSource.current) Object.assign(payload, lastSource.current, { again: true });
       const res = await authFetch('/api/journey-chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || `${res.status}`);
