@@ -13,6 +13,8 @@ interface Props {
   uid: string;
   onBack: () => void;
   onPublished: (journey: Journey) => void;
+  /** Rejected: out of the review queue. */
+  onRejected?: () => void;
   /** Edits before publishing (title, people, stop names, dates, texts): redrawn on the map as you type. */
   onEdit?: (journey: Journey) => void;
 }
@@ -22,7 +24,7 @@ const field = 'w-full rounded-md border border-slate-300 bg-white px-2 py-1 text
 const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50);
 const COLOUR: Record<string, string> = { ok: 'text-emerald-700', warning: 'text-amber-700', problem: 'text-red-700' };
 
-const ReviewJourney: React.FC<Props> = ({ submission: sub, uid, onBack, onPublished, onEdit }) => {
+const ReviewJourney: React.FC<Props> = ({ submission: sub, uid, onBack, onPublished, onRejected, onEdit }) => {
   const { t, locale } = useSettings();
   const [report, setReport] = useState<SubmissionReport | null>(null);
   const [busy, setBusy] = useState('');
@@ -58,6 +60,7 @@ const ReviewJourney: React.FC<Props> = ({ submission: sub, uid, onBack, onPublis
       } else {
         await setSubmissionStatus(sub.id, 'rejected', uid);
         setStatus('rejected');
+        onRejected?.();
       }
     } catch (err) { setProblem(err instanceof Error ? err.message : String(err)); } finally { setBusy(''); }
   };

@@ -11,6 +11,7 @@ import { auth } from '../firebase';
 import { checkAdmin, loadPendingSubmissions, loadPublished, loadSubmission, summarize, unpublishJourney, type Submission } from '../lib/inspirationStore';
 import AddJourneyChat from './AddJourneyChat';
 import ReviewJourney from './ReviewJourney';
+import { watchMap } from '../lib/usageBeacon';
 import ImportJourney from './ImportJourney';
 import { SafetyButton, SafetyLayer, SafetyPanel } from './SafetyLayer';
 import { GLOBE_STYLE, closeSatellite, libertyStyle, singleNames, DEM_SOURCE, HILLSHADE_LAYER } from '../lib/mapStyle';
@@ -319,6 +320,7 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin, open }) => {
   useEffect(() => {
     if (!container.current) return;
     const map = new maplibregl.Map({ container: container.current, style: GLOBE_STYLE, center: [10, 25], zoom: narrow() ? 0.9 : 1.9, attributionControl: { compact: true } });
+    watchMap(map, 'map-globe');
     // The globe sits beside the panel (desktop) or above the sheet (phones).
     map.setPadding(narrow() ? { top: 60, bottom: Math.round((container.current.clientHeight || 800) * 0.45), left: 0, right: 0 } : { left: 380, top: 40, right: 0, bottom: 0 });
     // A globe: the journeys wrap round the world as they did. It turns slowly until the visitor touches it.
@@ -544,7 +546,8 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin, open }) => {
         </button>
         {reviewing && uid ? (
           <ReviewJourney submission={reviewing} uid={uid} onBack={() => review(null)} onEdit={setPreview}
-            onPublished={(j) => { setPublished(list => [j, ...list]); setQueue(q => q.filter(x => x.id !== reviewing.id)); }} />
+            onPublished={(j) => { setPublished(list => [j, ...list]); setQueue(q => q.filter(x => x.id !== reviewing.id)); }}
+            onRejected={() => setQueue(q => q.filter(x => x.id !== reviewing.id))} />
         ) : !uid && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('review') ? (
           // The review link from the admin email, opened while logged out.
           <div className="space-y-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">

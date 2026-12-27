@@ -10,6 +10,7 @@ import { isLocalUrl, readLink, linkAsText } from './link';
 import { readFeedback, sendFeedback, type FeedbackEnv } from './feedback';
 import { parseQuickIntent, placeLike, isBareCountry, quickReply } from './quickIntent';
 import { applyKnownRoute, findKnownRoute, knownRouteHint } from './knownRoutes';
+import { beacon, recordAi, recordEvent, startUsageMonitor } from './usageMonitor';
 import { ChatTurn, ScreeningReport, SubmissionEnv, automaticChecks, buildJourneyChatPrompt, buildScreeningPrompt, emailAdmin, readSubmission, screeningJsonSchema } from './submissions';
 
 // Server-side AI endpoints, run inside the Vite dev/preview server so API keys never reach the browser bundle:
@@ -374,6 +375,7 @@ function logUsage(task: string, model: string, started: number, result: { input?
   usage.outputTokens += result.output || 0;
   const seconds = ((Date.now() - started) / 1000).toFixed(1);
   tally(`model:${model}`, Boolean(result.error), result.input || 0, result.output || 0, Number(seconds));
+  recordAi(model, result.error);
   tally(`task:${task}`, Boolean(result.error), result.input || 0, result.output || 0, Number(seconds));
   const outcome = result.error ? `FAILED ${result.error}` : `ok, tokens ${result.input ?? '?'} in / ${result.output ?? '?'} out`;
   console.log(`[ai] ${task} · ${model} · ${seconds}s · ${outcome}`);
@@ -940,8 +942,9 @@ function overLimit(env: PlanEnv, req: IncomingMessage) {
 const SUPPORTED_BINARY = new Set(['application/pdf', 'image/png', 'image/jpeg', 'image/webp', 'image/gif']);
 
 function createHandler(env: PlanEnv): Connect.NextHandleFunction {
+  startUsageMonitor(env);
   return async (req, res, next) => {
-    const routes = ['/api/feedback', '/api/plan', '/api/extract-reservation', '/api/extract-link', '/api/me', '/api/usage', '/api/import-journey', '/api/health', '/api/journey-chat', '/api/submit-journey', '/api/screen-journey'];
+    const routes = ['/api/beacon', '/api/feedback', '/api/plan', '/api/extract-reservation', '/api/extract-link', '/api/me', '/api/usage', '/api/import-journey', '/api/health', '/api/journey-chat', '/api/submit-journey', '/api/screen-journey'];
     if (!req.url || !routes.includes(req.url)) return next();
     if (req.url === '/api/me') {
       if (req.method !== 'GET') return sendJson(res, 405, { error: 'Method not allowed' });
@@ -967,6 +970,14 @@ function createHandler(env: PlanEnv): Connect.NextHandleFunction {
       return sendJson(res, 200, { ...(await healthCheck.result), usage: { since: usageSince, total: usage, by: usageBy } });
     }
     if (req.method !== 'POST') return sendJson(res, 405, { error: 'Method not allowed' });
+    // A browser's report for the usage monitor (a map loaded, or MapTiler refused it): tiny, no AI, own daily cap.
+    if (req.url === '/api/beacon') {
+      let kind = '';
+      try { kind = String(JSON.parse(await readBody(req, 200)).kind || ''); } catch { /* ignored */ }
+      const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || 'unknown';
+      beacon(kind, ip);
+      return sendJson(res, 200, { ok: true });
+    }
     if (req.url !== '/api/usage' && overLimit(env, req)) return sendJson(res, 429, { error: 'Too many requests. Please try again in a while.' });
 
     let body: any;
@@ -1005,6 +1016,7 @@ function createHandler(env: PlanEnv): Connect.NextHandleFunction {
 
     if (req.url === '/api/plan') {
       if (!allow(res, acct, 'aiPlans')) return;
+      recordEvent('plan');
       const request = String(body.prompt || '').trim().slice(0, 4000);
       const history: ChatMessage[] = Array.isArray(body.history) ? body.history.slice(-10) : [];
       // The plan the map shows now (with choices made via quick replies), so changes build on it.
@@ -1207,6 +1219,8 @@ function createHandler(env: PlanEnv): Connect.NextHandleFunction {
       if (req.url === '/api/screen-journey') return sendJson(res, 200, { report });
       const origin = (env.PUBLIC_URL || '').replace(/\/$/, '') || `${(req.headers['x-forwarded-proto'] as string) || 'https'}://${req.headers.host}`;
       const emailed = await emailAdmin(env, sub, report, `${origin}/?review=${encodeURIComponent(id)}`);
+      if (req.url === '/api/submit-journey') recordEvent('journey-sent');
+      if (emailed) recordEvent('email');
       return sendJson(res, 200, { ok: true, emailed });
     }
 

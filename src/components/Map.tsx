@@ -12,6 +12,7 @@ import { createRoot, Root } from 'react-dom/client';
 import { Layers, Map as MapIcon, Globe, Mountain, Box, ShieldAlert } from 'lucide-react';
 import { Waypoint, RouteInfo, StopRef, InterestItem, Via, Story } from '../types';
 import { cn } from '../lib/utils';
+import { watchMap } from '../lib/usageBeacon';
 import SegmentDetails from './SegmentDetails';
 import { keepPopupInView, popupMaxWidth } from '../lib/popupInView';
 import { geocodeAddress } from '../lib/geocode';
@@ -338,6 +339,7 @@ const MapView: React.FC<MapProps> = ({
       zoom: 4,
       attributionControl: { compact: true },
     });
+    watchMap(map, 'map-route');
     map.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: false }), 'top-right');
     map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
     mapRef.current = map;
