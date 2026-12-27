@@ -320,3 +320,9 @@ export function mergeIntent(previous: TripIntent | null, next: TripIntent, messa
   if (!next.vehicleModel && sameMode) { merged.vehicleModel = previous.vehicleModel; merged.vehicleInfo = previous.vehicleInfo; }
   return merged;
 }
+
+/** An AI reply that talks about things that change (visas, borders, permits, closures, ferries, insurance): the chat
+ *  adds a short "check official sources" note under it. English, Portuguese and Spanish words. */
+export function needsCheckNote(text: string): boolean {
+  return /\b(visas?|vistos?|e-?visa|borders?|fronteiras?|fronteras?|permits?|licen[cç]as?|autoriza[cç][aã]o|carnet|closed|closures?|fechad[oa]s?|encerrad[oa]s?|cerrad[oa]s?|ferry|ferries|balsas?|insurance|seguro|check ?points?|postos? de controlo)\b/i.test(text || '');
+}

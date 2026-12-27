@@ -167,7 +167,7 @@ Return the complete plan:
   (e.g. "through the Alpujarras", "over Serra da Estrela") name one or two towns in it (Trevélez; Torre / Penhas da Saúde).
   Set overnight=true only if the user wants to sleep there.
   A loop or round trip ("around the island", "round the lake", "contornar a ilha", "volta à ilha", "a loop from X",
-  "circuit", "round trip"): origin and destination are the same place, and route must list 4-10 towns or landmarks
+  "circuit", "round trip", "to X and back", "there and back", "ida e volta", "e voltar"): origin and destination are the same place, and route must list 4-10 towns or landmarks
   around the loop in travel order (clockwise unless they say otherwise), spread all the way round, so the route really
   goes round it (e.g. around Mallorca from Palma: Andratx, Sóller, Pollença, Alcúdia, Artà, Cala d'Or, Santanyí).
 - lodging: "camping" if they want to camp, "hostel" or "hotel" if they say so, otherwise "any" (or the current plan's value).
@@ -218,7 +218,10 @@ Return the complete plan:
   the one or two most useful, specific tips for this trip and style: heat or cold for the season, water and resupply,
   big climbs, rough or remote stretches, border or ferry practicalities, a highlight on the way, or what suits who's
   going (children, a group) and their vehicle. Be concrete (place names), never generic. Don't repeat the distances or
-  day counts (the app shows them), don't ask questions (the app asks them), and don't invent facts you aren't sure of.${LANGUAGE_NAMES[language || ''] ? `
+  day counts (the app shows them), don't ask questions (the app asks them), and don't invent facts you aren't sure of.
+  Things that change (visa rules, border openings, permits, fees, ferry timetables, fuel on remote stretches, road or
+  pass closures): never state them as certain; say briefly to check the official source (the app's Borders and Safety
+  sections under the route show official advice). If you're not sure of a fact, say "check locally" instead of guessing.${LANGUAGE_NAMES[language || ''] ? `
 - Write the summary, the reply and the vehicle notes in ${LANGUAGE_NAMES[language!]}. The user may write in Portuguese: read place names and requests the same way.` : ''}`;
 }
 
@@ -1026,7 +1029,7 @@ function createHandler(env: PlanEnv): Connect.NextHandleFunction {
         ]);
         if (!intent.vehicle || intent.vehicle === 'unknown' || intent.travelMode !== 'DRIVING') intent.vehicle = '';
         cleanStyle(intent);
-        if (known && known.mode !== 'like' && applyKnownRoute(intent, known)) console.log(`[ai] put back the known route: ${known.title}`);
+        if (known && known.mode !== 'like' && applyKnownRoute(intent, known, request)) console.log(`[ai] put back the known route: ${known.title}`);
         // A country or a vague name as the start or finish ("France → France"): use the first and last places of its
         // route instead, which are real towns.
         if (Array.isArray(intent.route) && intent.route.length) {
@@ -1078,7 +1081,7 @@ function createHandler(env: PlanEnv): Connect.NextHandleFunction {
           const quick = direct
             || (known ? parseQuickIntent(`${known.places[0]} to ${known.places[known.places.length - 1]} ${request}`, null, usualMode) : null);
           // "Something like X" with no start of their own: without the AI, X itself is the closest answer.
-          if (quick && known && (known.mode !== 'like' || !direct)) applyKnownRoute(quick, known);
+          if (quick && known && (known.mode !== 'like' || !direct)) applyKnownRoute(quick, known, request);
           if (quick) {
             quick.reply = quickReply(language);
             console.log(`[ai] unavailable, quick plan: ${describeIntent(quick)}`);

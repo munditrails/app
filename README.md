@@ -124,6 +124,19 @@ Settings) needs in each, and for car and motorbike trips the driving papers, wit
 - Rebuild: `NODE_USE_ENV_PROXY=1 node scripts/borders/build.mjs` (writes `public/borders/` and
   `src/lib/countryCodes.ts`); the **Borders data** workflow does it on the 2nd of each month.
 
+## Planner evals
+
+`scripts/evals/planner-cases.json` holds 50 requests (moto, bike, foot, car, campervan, 4x4; English, Portuguese,
+Brazilian, Spanish, French; known routes, "a trip like…", loops, coasts, changes to a plan, re-plans on the road, a
+visa question) with what the planner should understand from each. Run them after changing the prompt or the model:
+
+```bash
+npm run dev            # with an AI key in .env
+node scripts/evals/run.mjs http://localhost:5173      # or the deployed URL; --only id1,id2 for a few
+```
+
+The results go to `scripts/evals/results/latest.md` (one AI call per case).
+
 ## Deploying
 
 The app runs as one Node service: `npm run build`, then `npx vite preview` serves the page and the `/api` endpoints on `$PORT`. Keys are read at start-up, so the same build works anywhere.

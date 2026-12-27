@@ -7,6 +7,7 @@ import { TripIntent, TripStyle } from '../types';
 import { PlanSummary, Question, Topic, summaryText, nextQuestion, applyAnswer, changesRoute, mentionsTravelMode, mergeIntent, vehicleNote, styleOf, profileLine } from '../lib/conversation';
 import { profileForAI, rememberPlan } from '../lib/profile';
 import { cn } from '../lib/utils';
+import { needsCheckNote } from '../lib/conversation';
 import { downServices, report, SERVICE_NAMES, SERVICE_ROLES } from '../lib/serviceHealth';
 import { startPlan, stageDone } from '../lib/planTimer';
 import { randomExample } from '../lib/examples';
@@ -310,6 +311,9 @@ const AIAgent: React.FC<AIAgentProps> = ({ onPlanTrip, initialPrompt, startDate,
               }`}>
                 {msg.text}
               </div>
+              {msg.role !== 'user' && needsCheckNote(msg.text) && (
+                <p className="mt-0.5 max-w-[85%] px-1 text-[10px] leading-snug text-slate-500">{t('AI advice: rules on visas, borders, permits and closures change. Check official sources (see Borders and Safety under the route).')}</p>
+              )}
               {msg.question && (
                 <div className="mt-1.5 flex max-w-[95%] flex-wrap items-center gap-1.5">
                   {msg.question.dateInput && !msg.answer && (

@@ -58,3 +58,28 @@ describe('"a trip like" a known route', () => {
     expect(knownRouteHint({ ...r, mode: 'follow' })).toContain('KNOWN ROUTE');
   });
 });
+
+describe('ordinary words and countries are not route names', () => {
+  it('does not hijack requests', () => {
+    expect(findKnownRoute('4x4 trip from Marrakech to Merzouga on dirt tracks, 5 days')).toBeNull();
+    expect(findKnownRoute('Two weeks in Morocco by motorbike')).toBeNull();
+    expect(findKnownRoute('Namibia by 4x4 for 10 days')).toBeNull();
+  });
+  it('distinctive one-word names still work', () => {
+    expect(findKnownRoute('climb Kilimanjaro')?.id).toBe('kilimanjaro-machame');
+    expect(findKnownRoute('the Transamazonica by motorbike')?.id).toBe('transamazonica');
+  });
+});
+
+describe('own start and end are kept', () => {
+  it('keeps Grenoble → Nice on the Route des Grandes Alpes', async () => {
+    const { applyKnownRoute } = await import('../../../server/knownRoutes');
+    const r = { id: 'x', title: 'Route des Grandes Alpes', mode: 'follow', places: ['Thonon-les-Bains, France', 'Val d’Isère, France', 'Briançon, France', 'Menton, France'] } as any;
+    const intent = { origin: 'Grenoble, France', destination: 'Nice, France', route: [{ place: 'Briançon, France', overnight: false }] };
+    expect(applyKnownRoute(intent, r, 'Balade à moto de Grenoble à Nice par la Route des Grandes Alpes')).toBe(false);
+    expect(intent.destination).toBe('Nice, France');
+    const bare = { origin: 'Grenoble, France', destination: 'Nice, France', route: [] };
+    expect(applyKnownRoute(bare, r, 'The Route des Grandes Alpes by motorbike')).toBe(true);
+    expect(bare.destination).toBe('Menton, France');
+  });
+});

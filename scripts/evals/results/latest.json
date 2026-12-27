@@ -1,0 +1,2285 @@
+{
+ "at": "2026-12-27T08:36:31.393Z",
+ "base": "http://localhost:5173",
+ "passed": 50,
+ "total": 50,
+ "results": [
+  {
+   "id": "basic-moto",
+   "prompt": "Lisbon to Porto by motorcycle, 3 days",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1222,
+   "plan": {
+    "origin": "Lisbon, Portugal",
+    "destination": "Porto, Portugal",
+    "travelMode": "DRIVING",
+    "travelModeStated": true,
+    "days": 3,
+    "dailyKm": 0,
+    "route": [],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": false,
+    "vehicle": "motorcycle",
+    "ride": "",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "A 3-day motorcycle trip from Lisbon to Porto.",
+    "reply": "Enjoy your ride from Lisbon to Porto! The coastal and interior roads offer great scenery, but watch out for coastal winds and watch your speed through towns.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "basic-bike",
+   "prompt": "Bordeaux to Biarritz by bike, 60 km a day, campsites",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1287,
+   "plan": {
+    "origin": "Bordeaux, France",
+    "destination": "Biarritz, France",
+    "travelMode": "BICYCLING",
+    "travelModeStated": true,
+    "days": 0,
+    "dailyKm": 60,
+    "route": [],
+    "lodging": "camping",
+    "avoidFerries": false,
+    "offroad": false,
+    "vehicle": "",
+    "ride": "",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "Cycling from Bordeaux to Biarritz averaging 60 km a day with camping accommodation.",
+    "reply": "Enjoy this beautiful coastal ride down through the Landes forest and the Atlantic coast! Keep an eye on wind conditions along the coast, and check local campsite availability if you are traveling during peak summer season.",
+    "preferences": [
+     "campsites",
+     "60 km a day"
+    ],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "basic-walk",
+   "prompt": "Walk from Sarria to Santiago de Compostela in 5 days",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1178,
+   "plan": {
+    "origin": "Sarria, Spain",
+    "destination": "Santiago de Compostela, Spain",
+    "travelMode": "WALKING",
+    "travelModeStated": true,
+    "days": 5,
+    "dailyKm": 0,
+    "route": [],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": true,
+    "vehicle": "",
+    "ride": "",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "Walking the final five stages of the Camino Francés from Sarria to Santiago de Compostela.",
+    "reply": "Buen Camino! Walking from Sarria covers the classic final 100 km required to earn your Compostela certificate. Be prepared for rolling green hills, traditional Galician stone villages, and occasional rain.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "car-family",
+   "prompt": "Family road trip by car from Madrid to Granada with two kids, 4 days, hotels",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1069,
+   "plan": {
+    "origin": "Madrid, Spain",
+    "destination": "Granada, Spain",
+    "travelMode": "DRIVING",
+    "travelModeStated": true,
+    "days": 4,
+    "dailyKm": 0,
+    "route": [],
+    "lodging": "hotel",
+    "avoidFerries": false,
+    "offroad": false,
+    "vehicle": "car",
+    "ride": "",
+    "party": "family",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "A 4-day family road trip by car from Madrid to Granada staying in hotels.",
+    "reply": "Enjoy your family road trip from Madrid to Granada! Take your time exploring the historic sites along the way and ensure you book family-friendly hotels in advance.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "campervan",
+   "prompt": "Campervan trip from Munich to Lake Garda over the Dolomites, 6 days",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1383,
+   "plan": {
+    "origin": "Munich, Germany",
+    "destination": "Lake Garda, Italy",
+    "travelMode": "DRIVING",
+    "travelModeStated": true,
+    "days": 6,
+    "dailyKm": 0,
+    "route": [
+     {
+      "place": "Bolzano, Italy",
+      "overnight": false
+     }
+    ],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": false,
+    "vehicle": "campervan",
+    "ride": "",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "A 6-day campervan road trip from Munich to Lake Garda crossing the Dolomites.",
+    "reply": "Crossing the Dolomites in a campervan is an incredible alpine drive, but remember that mountain passes can be steep and winding with tight switchbacks. Check local pass openings and weather conditions before heading out, especially if traveling outside the summer months. Enjoy the stunning mountain scenery as you make your way down to Lake Garda!",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "4x4-offroad",
+   "prompt": "4x4 trip from Marrakech to Merzouga on dirt tracks, 5 days",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1247,
+   "plan": {
+    "origin": "Marrakech, Morocco",
+    "destination": "Merzouga, Morocco",
+    "travelMode": "DRIVING",
+    "travelModeStated": true,
+    "days": 5,
+    "dailyKm": 0,
+    "route": [],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": true,
+    "vehicle": "4x4",
+    "ride": "",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "A 5-day 4x4 off-road adventure trip from Marrakech to Merzouga across dirt tracks.",
+    "reply": "Enjoy your 5-day 4x4 desert crossing from Marrakech to Merzouga! Make sure to check tyre pressures for the sandy tracks and carry plenty of water for the remote stretches.",
+    "preferences": [
+     "dirt tracks"
+    ],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "two-up",
+   "prompt": "Me and my wife on one motorbike from Milan to Nice, 3 days",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1080,
+   "plan": {
+    "origin": "Milan, Italy",
+    "destination": "Nice, France",
+    "travelMode": "DRIVING",
+    "travelModeStated": true,
+    "days": 3,
+    "dailyKm": 0,
+    "route": [],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": false,
+    "vehicle": "motorcycle_2up",
+    "ride": "touring",
+    "party": "couple",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "A 3-day motorcycle trip for two from Milan to Nice.",
+    "reply": "Enjoy your ride along the coast from Milan to Nice with your wife! Check local weather conditions before heading out.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "gravel",
+   "prompt": "Gravel ride from Girona to Andorra, 3 days, quiet roads",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1167,
+   "plan": {
+    "origin": "Girona, Spain",
+    "destination": "Andorra la Vella, Andorra",
+    "travelMode": "BICYCLING",
+    "travelModeStated": true,
+    "days": 3,
+    "dailyKm": 0,
+    "route": [],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": true,
+    "vehicle": "",
+    "ride": "gravel",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "A 3-day gravel bike ride from Girona to Andorra, focusing on quiet roads and unpaved tracks through the Pyrenees foothills.",
+    "reply": "Enjoy your gravel climb up into the Pyrenees from Girona! Keep an eye on changing mountain weather as you gain elevation, and check local conditions for any lingering snow or high-altitude track closures.",
+    "preferences": [
+     "quiet roads"
+    ],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "emtb",
+   "prompt": "E-MTB tour from Innsbruck to Bolzano, 4 days",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1217,
+   "plan": {
+    "origin": "Innsbruck, Austria",
+    "destination": "Bolzano, Italy",
+    "travelMode": "BICYCLING",
+    "travelModeStated": true,
+    "days": 4,
+    "dailyKm": 0,
+    "route": [],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": true,
+    "vehicle": "",
+    "ride": "emtb",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "An e-mountain bike tour from Innsbruck to Bolzano over 4 days, crossing the Alps on alpine trails.",
+    "reply": "Crossing the Alps from Innsbruck to Bolzano on an e-MTB is an incredible alpine ride. Make sure to check battery charging options along the mountain huts and keep an eye on changing weather conditions at high passes.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "enduro",
+   "prompt": "Enduro trip on a KTM 500 EXC from Salamanca to Seville on trails, 5 days",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1247,
+   "plan": {
+    "origin": "Salamanca, Spain",
+    "destination": "Seville, Spain",
+    "travelMode": "DRIVING",
+    "travelModeStated": true,
+    "days": 5,
+    "dailyKm": 0,
+    "route": [],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": true,
+    "vehicle": "motorcycle",
+    "ride": "enduro",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "KTM 500 EXC",
+    "vehicleInfo": {
+     "litresPer100km": 4.5,
+     "tankLitres": 8.5,
+     "rangeKm": 160,
+     "notes": [
+      "Lightweight and high-performance enduro bike ideal for technical trails.",
+      "Small fuel tank limits range on remote stretches: check fuel availability carefully.",
+      "Frequent oil changes and maintenance required for hard off-road use."
+     ]
+    },
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "An enduro motorcycle trip from Salamanca to Seville over 5 days, tackling unpaved trails.",
+    "reply": "Enjoy your enduro trip from Salamanca to Seville! Keep an eye on fuel stops along the remote trails and check local conditions for the route.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "via-places",
+   "prompt": "Porto to Lisbon by bike through Aveiro, Coimbra and Nazaré, 6 days",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1199,
+   "plan": {
+    "origin": "Porto, Portugal",
+    "destination": "Lisbon, Portugal",
+    "travelMode": "BICYCLING",
+    "travelModeStated": true,
+    "days": 6,
+    "dailyKm": 0,
+    "route": [
+     {
+      "place": "Aveiro, Portugal",
+      "overnight": false
+     },
+     {
+      "place": "Coimbra, Portugal",
+      "overnight": false
+     },
+     {
+      "place": "Nazaré, Portugal",
+      "overnight": false
+     }
+    ],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": false,
+    "vehicle": "",
+    "ride": "",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "A 6-day cycling trip from Porto to Lisbon passing through Aveiro, Coimbra, and Nazaré.",
+    "reply": "Enjoy your ride down the Portuguese coast! Keep an eye out for coastal winds and rolling hills around Nazaré and Coimbra.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "overnight",
+   "prompt": "Drive from Lyon to Barcelona, sleeping one night in Montpellier",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1231,
+   "plan": {
+    "origin": "Lyon, France",
+    "destination": "Barcelona, Spain",
+    "travelMode": "DRIVING",
+    "travelModeStated": true,
+    "days": 0,
+    "dailyKm": 0,
+    "route": [
+     {
+      "place": "Montpellier, France",
+      "overnight": true
+     }
+    ],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": false,
+    "vehicle": "car",
+    "ride": "",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "Driving from Lyon to Barcelona with an overnight stop in Montpellier.",
+    "reply": "Enjoy your drive down from Lyon to Barcelona! Stopping over in Montpellier breaks up the journey nicely.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "no-ferries",
+   "prompt": "Overland by motorcycle from Athens to Venice, no ferries, 7 days",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1192,
+   "plan": {
+    "origin": "Athens, Greece",
+    "destination": "Venice, Italy",
+    "travelMode": "DRIVING",
+    "travelModeStated": true,
+    "days": 7,
+    "dailyKm": 0,
+    "route": [],
+    "lodging": "any",
+    "avoidFerries": true,
+    "offroad": false,
+    "vehicle": "motorcycle",
+    "ride": "",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "An overland motorcycle trip from Athens to Venice avoiding ferries over 7 days.",
+    "reply": "Enjoy your overland ride from Athens to Venice! Since you are avoiding ferries, you'll be taking a scenic route up through the Balkans, so check border crossing requirements and mountain weather conditions locally before you set off.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "loop",
+   "prompt": "A 4-day motorcycle loop from Évora through the Alentejo",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1349,
+   "plan": {
+    "origin": "Évora, Portugal",
+    "destination": "Évora, Portugal",
+    "travelMode": "DRIVING",
+    "travelModeStated": true,
+    "days": 4,
+    "dailyKm": 0,
+    "route": [
+     {
+      "place": "Beja, Portugal",
+      "overnight": true
+     },
+     {
+      "place": "Mértola, Portugal",
+      "overnight": true
+     },
+     {
+      "place": "Serpa, Portugal",
+      "overnight": true
+     }
+    ],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": false,
+    "vehicle": "motorcycle",
+    "ride": "touring",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "A 4-day motorcycle loop starting and ending in Évora, exploring the scenic roads and historic towns of the Alentejo region.",
+    "reply": "Enjoy your 4-day ride through the rolling plains and historic towns of the Alentejo. Be prepared for potentially chilly mornings if you are riding in winter, and take time to explore the castle towns along your loop.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "loop-bike",
+   "prompt": "Round trip by bike from Annecy around the lake and the Aravis, 3 days",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1445,
+   "plan": {
+    "origin": "Annecy, France",
+    "destination": "Annecy, France",
+    "travelMode": "BICYCLING",
+    "travelModeStated": true,
+    "days": 3,
+    "dailyKm": 0,
+    "route": [
+     {
+      "place": "Talloires, France",
+      "overnight": false
+     },
+     {
+      "place": "Doussard, France",
+      "overnight": false
+     },
+     {
+      "place": "Faverges, France",
+      "overnight": false
+     },
+     {
+      "place": "Thônes, France",
+      "overnight": false
+     },
+     {
+      "place": "Le Grand-Bornand, France",
+      "overnight": false
+     },
+     {
+      "place": "La Clusaz, France",
+      "overnight": false
+     }
+    ],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": false,
+    "vehicle": "",
+    "ride": "",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "A 3-day round trip cycling route starting from Annecy around the lake and through the Aravis mountains.",
+    "reply": "Enjoy your 3-day loop around the lake and the Aravis mountains! Be prepared for some serious climbs in the Aravis passes, so pace yourself and check your brakes before descending.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "coast",
+   "prompt": "Ride the coast from Porto to Lisbon by motorcycle, 3 days",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 2180,
+   "plan": {
+    "origin": "Porto, Portugal",
+    "destination": "Lisbon, Portugal",
+    "travelMode": "DRIVING",
+    "travelModeStated": true,
+    "days": 3,
+    "dailyKm": 0,
+    "route": [
+     {
+      "place": "Espinho, Portugal",
+      "overnight": false
+     },
+     {
+      "place": "Aveiro, Portugal",
+      "overnight": false
+     },
+     {
+      "place": "Figueira da Foz, Portugal",
+      "overnight": false
+     },
+     {
+      "place": "São Pedro de Moel, Portugal",
+      "overnight": false
+     },
+     {
+      "place": "Nazaré, Portugal",
+      "overnight": false
+     },
+     {
+      "place": "Peniche, Portugal",
+      "overnight": false
+     },
+     {
+      "place": "Ericeira, Portugal",
+      "overnight": false
+     }
+    ],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": false,
+    "vehicle": "motorcycle",
+    "ride": "touring",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "Porto, Portugal",
+    "coastTo": "Lisbon, Portugal",
+    "summary": "A 3-day coastal motorcycle ride from Porto down to Lisbon.",
+    "reply": "Enjoy the Atlantic views down the Portuguese coast! Watch out for coastal winds and slippery tram tracks when entering Lisbon.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "date",
+   "prompt": "Seville to Lisbon by car starting on 3 May, 3 days",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1236,
+   "plan": {
+    "origin": "Seville, Spain",
+    "destination": "Lisbon, Portugal",
+    "travelMode": "DRIVING",
+    "travelModeStated": true,
+    "days": 3,
+    "dailyKm": 0,
+    "route": [],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": false,
+    "vehicle": "car",
+    "ride": "",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "A 3-day road trip from Seville to Lisbon starting on May 3.",
+    "reply": "Enjoy your drive from Seville to Lisbon starting May 3! The route offers smooth tarmac highways crossing the border, so just keep an eye on toll roads and enjoy the scenic Iberian countryside along the way.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": "2027-05-03"
+   }
+  },
+  {
+   "id": "budget",
+   "prompt": "Cheap bike trip from Ljubljana to Zagreb, hostels, shoestring budget",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1180,
+   "plan": {
+    "origin": "Ljubljana, Slovenia",
+    "destination": "Zagreb, Croatia",
+    "travelMode": "BICYCLING",
+    "travelModeStated": true,
+    "days": 0,
+    "dailyKm": 0,
+    "route": [],
+    "lodging": "hostel",
+    "avoidFerries": false,
+    "offroad": false,
+    "vehicle": "",
+    "ride": "",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "shoestring",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "A budget-friendly bicycle trip from Ljubljana to Zagreb staying in hostels.",
+    "reply": "Enjoy your ride from Ljubljana to Zagreb on a shoestring budget! Hostels are available in both cities, offering affordable stays for cyclists.",
+    "preferences": [
+     "shoestring budget",
+     "hostel accommodation"
+    ],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "max-price",
+   "prompt": "Car trip Florence to Rome, 3 days, hotels under 80 euros a night",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1320,
+   "plan": {
+    "origin": "Florence, Italy",
+    "destination": "Rome, Italy",
+    "travelMode": "DRIVING",
+    "travelModeStated": true,
+    "days": 3,
+    "dailyKm": 0,
+    "route": [],
+    "lodging": "hotel",
+    "avoidFerries": false,
+    "offroad": false,
+    "vehicle": "car",
+    "ride": "",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 80,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "A 3-day car trip from Florence to Rome focusing on hotels under 80 euros per night.",
+    "reply": "Enjoy your drive from Florence to Rome! With a budget of up to 80 euros a night, book your hotels in advance, especially if stopping in smaller historic towns along the way.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "interests",
+   "prompt": "Bike trip from Avignon to Arles to see Roman history and old towns, 2 days",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1127,
+   "plan": {
+    "origin": "Avignon, France",
+    "destination": "Arles, France",
+    "travelMode": "BICYCLING",
+    "travelModeStated": true,
+    "days": 2,
+    "dailyKm": 0,
+    "route": [],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": false,
+    "vehicle": "",
+    "ride": "",
+    "party": "",
+    "interests": [
+     "history"
+    ],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "A 2-day bicycle trip from Avignon to Arles exploring Roman history and old towns.",
+    "reply": "Enjoy your ride through Provence to see the incredible Roman monuments in Avignon and Arles! Be sure to check local bike path conditions along the Rhône.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "known-en2",
+   "prompt": "The EN2 on my motorbike in 5 days",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1837,
+   "plan": {
+    "origin": "Chaves, Portugal",
+    "destination": "Faro, Portugal",
+    "travelMode": "DRIVING",
+    "travelModeStated": true,
+    "days": 5,
+    "dailyKm": 0,
+    "route": [
+     {
+      "place": "Vila Real, Portugal",
+      "overnight": false
+     },
+     {
+      "place": "Peso da Régua, Portugal",
+      "overnight": false
+     },
+     {
+      "place": "Lamego, Portugal",
+      "overnight": false
+     },
+     {
+      "place": "Viseu, Portugal",
+      "overnight": false
+     },
+     {
+      "place": "Góis, Portugal",
+      "overnight": false
+     },
+     {
+      "place": "Sertã, Portugal",
+      "overnight": false
+     },
+     {
+      "place": "Abrantes, Portugal",
+      "overnight": false
+     },
+     {
+      "place": "Ponte de Sor, Portugal",
+      "overnight": false
+     },
+     {
+      "place": "Montemor-o-Novo, Portugal",
+      "overnight": false
+     },
+     {
+      "place": "Ferreira do Alentejo, Portugal",
+      "overnight": false
+     },
+     {
+      "place": "Castro Verde, Portugal",
+      "overnight": false
+     },
+     {
+      "place": "Almodôvar, Portugal",
+      "overnight": false
+     },
+     {
+      "place": "São Brás de Alportel, Portugal",
+      "overnight": false
+     }
+    ],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": false,
+    "vehicle": "motorcycle",
+    "ride": "touring",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "A motorcycle ride along Portugal's iconic Estrada Nacional 2 from Chaves to Faro.",
+    "reply": "Enjoy riding the EN2 from Chaves to Faro! Five days gives you a great pace to experience the diverse landscapes from the northern mountains down to the Algarve coast. Watch out for changing weather in the interior highlands.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "known-camino",
+   "prompt": "Walking the Camino Francés",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1588,
+   "plan": {
+    "origin": "Saint-Jean-Pied-de-Port, France",
+    "destination": "Santiago de Compostela, Spain",
+    "travelMode": "WALKING",
+    "travelModeStated": true,
+    "days": 0,
+    "dailyKm": 0,
+    "route": [
+     {
+      "place": "Roncesvalles, Spain",
+      "overnight": false
+     },
+     {
+      "place": "Pamplona, Spain",
+      "overnight": false
+     },
+     {
+      "place": "Logroño, Spain",
+      "overnight": false
+     },
+     {
+      "place": "Burgos, Spain",
+      "overnight": false
+     },
+     {
+      "place": "Frómista, Spain",
+      "overnight": false
+     },
+     {
+      "place": "León, Spain",
+      "overnight": false
+     },
+     {
+      "place": "Astorga, Spain",
+      "overnight": false
+     },
+     {
+      "place": "Ponferrada, Spain",
+      "overnight": false
+     },
+     {
+      "place": "O Cebreiro, Spain",
+      "overnight": false
+     },
+     {
+      "place": "Sarria, Spain",
+      "overnight": false
+     }
+    ],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": true,
+    "vehicle": "",
+    "ride": "",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "Walking the classic Camino Francés from Saint-Jean-Pied-de-Port across the Pyrenees and northern Spain to Santiago de Compostela.",
+    "reply": "Buen Camino! Walking the Camino Francés from Saint-Jean-Pied-de-Port is a fantastic journey across northern Spain. Make sure to break in your boots well before you start and prepare for the initial steep climb over the Pyrenees to Roncesvalles.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "known-ecopista",
+   "prompt": "Ecopista do Dão by bicycle",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1273,
+   "plan": {
+    "origin": "Viseu, Portugal",
+    "destination": "Santa Comba Dão, Portugal",
+    "travelMode": "BICYCLING",
+    "travelModeStated": true,
+    "days": 0,
+    "dailyKm": 0,
+    "route": [
+     {
+      "place": "Torredeita, Viseu",
+      "overnight": false
+     },
+     {
+      "place": "Tondela, Portugal",
+      "overnight": false
+     },
+     {
+      "place": "Treixedo, Santa Comba Dão",
+      "overnight": false
+     }
+    ],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": true,
+    "vehicle": "",
+    "ride": "",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "A scenic bike ride along the Ecopista do Dão following a converted railway line from Viseu to Santa Comba Dão.",
+    "reply": "Enjoy your ride along the Ecopista do Dão! I've assumed you are starting in Viseu and heading to Santa Comba Dão. Be sure to check your lights as there are several illuminated tunnels along the old railway path.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "known-tmb",
+   "prompt": "Tour du Mont Blanc on foot, 10 days",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1438,
+   "plan": {
+    "origin": "Les Houches, France",
+    "destination": "Les Houches, France",
+    "travelMode": "WALKING",
+    "travelModeStated": true,
+    "days": 10,
+    "dailyKm": 0,
+    "route": [
+     {
+      "place": "Les Contamines-Montjoie, France",
+      "overnight": false
+     },
+     {
+      "place": "Refuge de la Croix du Bonhomme",
+      "overnight": false
+     },
+     {
+      "place": "Refuge des Mottets",
+      "overnight": false
+     },
+     {
+      "place": "Courmayeur, Italy",
+      "overnight": false
+     },
+     {
+      "place": "Rifugio Bonatti",
+      "overnight": false
+     },
+     {
+      "place": "La Fouly, Switzerland",
+      "overnight": false
+     },
+     {
+      "place": "Champex-Lac, Switzerland",
+      "overnight": false
+     },
+     {
+      "place": "Trient, Switzerland",
+      "overnight": false
+     },
+     {
+      "place": "Argentière, France",
+      "overnight": false
+     }
+    ],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": true,
+    "vehicle": "",
+    "ride": "",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "Classic 10-day alpine hiking circuit around the Mont Blanc massif through France, Italy, and Switzerland.",
+    "reply": "The Tour du Mont Blanc is one of Europe's premier alpine hikes, crossing stunning glaciers and high mountain passes. Be prepared for significant daily elevation changes and changeable weather conditions in the high mountains.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "known-nc500",
+   "prompt": "NC500 by campervan in a week",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 2457,
+   "plan": {
+    "origin": "Inverness, Scotland",
+    "destination": "Inverness, Scotland",
+    "travelMode": "DRIVING",
+    "travelModeStated": true,
+    "days": 7,
+    "dailyKm": 0,
+    "route": [
+     {
+      "place": "Applecross, Scotland",
+      "overnight": false
+     },
+     {
+      "place": "Torridon, Scotland",
+      "overnight": false
+     },
+     {
+      "place": "Gairloch, Scotland",
+      "overnight": false
+     },
+     {
+      "place": "Ullapool, Scotland",
+      "overnight": false
+     },
+     {
+      "place": "Lochinver, Scotland",
+      "overnight": false
+     },
+     {
+      "place": "Durness, Scotland",
+      "overnight": false
+     },
+     {
+      "place": "Tongue, Scotland",
+      "overnight": false
+     },
+     {
+      "place": "John o' Groats, Scotland",
+      "overnight": false
+     },
+     {
+      "place": "Wick, Scotland",
+      "overnight": false
+     },
+     {
+      "place": "Dornoch, Scotland",
+      "overnight": false
+     }
+    ],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": false,
+    "vehicle": "campervan",
+    "ride": "",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "Inverness, Scotland",
+    "coastTo": "Inverness, Scotland",
+    "summary": "A campervan road trip around the North Coast 500 route starting and ending in Inverness.",
+    "reply": "Enjoy your campervan trip around the NC500! Keep in mind that some sections feature single-track roads with passing places, so take your time and watch out for oncoming traffic.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "like-route66",
+   "prompt": "Something like Route 66 but in Europe, by motorcycle, 10 days from Lisbon",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1342,
+   "plan": {
+    "origin": "Lisbon, Portugal",
+    "destination": "Paris, France",
+    "travelMode": "DRIVING",
+    "travelModeStated": true,
+    "days": 10,
+    "dailyKm": 0,
+    "route": [
+     {
+      "place": "Madrid, Spain",
+      "overnight": true
+     },
+     {
+      "place": "Bordeaux, France",
+      "overnight": true
+     }
+    ],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": false,
+    "vehicle": "motorcycle",
+    "ride": "touring",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "A 10-day motorcycle road trip from Lisbon inspired by the nostalgic, long-distance highway cruising feel of Route 66.",
+    "reply": "This 10-day motorcycle journey from Lisbon captures that classic open-road, cross-country spirit reminiscent of Route 66. Enjoy the winding roads across the Iberian Peninsula up through France, keeping an eye on changing weather through the mountain passes.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "like-camino",
+   "prompt": "A walk like the Camino Francés but in Portugal, 8 days",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1328,
+   "plan": {
+    "origin": "Coimbra, Portugal",
+    "destination": "Santiago de Compostela, Spain",
+    "travelMode": "WALKING",
+    "travelModeStated": true,
+    "days": 8,
+    "dailyKm": 0,
+    "route": [
+     {
+      "place": "Porto, Portugal",
+      "overnight": true
+     },
+     {
+      "place": "Valença, Portugal",
+      "overnight": true
+     }
+    ],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": true,
+    "vehicle": "",
+    "ride": "",
+    "party": "",
+    "interests": [
+     "history",
+     "nature"
+    ],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "An 8-day walking route in Portugal inspired by the Camino de Santiago, following historic footpaths and scenic landscapes.",
+    "reply": "This 8-day itinerary is inspired by the classic Camino de Santiago character, adapted for a scenic walking journey in Portugal. Enjoy the historic towns and coastal paths along the way!",
+    "preferences": [
+     "historic pilgrimage routes"
+    ],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "pt-moto",
+   "prompt": "De Lisboa ao Algarve de mota em 3 dias, hotéis",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1252,
+   "plan": {
+    "origin": "Lisboa, Portugal",
+    "destination": "Algarve, Portugal",
+    "travelMode": "DRIVING",
+    "travelModeStated": true,
+    "days": 3,
+    "dailyKm": 0,
+    "route": [],
+    "lodging": "hotel",
+    "avoidFerries": false,
+    "offroad": false,
+    "vehicle": "motorcycle",
+    "ride": "touring",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "Uma viagem de moto de Lisboa ao Algarve em 3 dias, com alojamento em hotéis.",
+    "reply": "Boa viagem de Lisboa até ao Algarve! Em três dias terás tempo suficiente para desfrutar da estrada e relaxar nos hotéis. Como vais de moto, recomendo ires pelas estradas nacionais para apreciar melhor a paisagem.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "pt-bike",
+   "prompt": "Volta de bicicleta pela Serra da Estrela, 4 dias, parques de campismo",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1507,
+   "plan": {
+    "origin": "Covilhã, Portugal",
+    "destination": "Covilhã, Portugal",
+    "travelMode": "BICYCLING",
+    "travelModeStated": true,
+    "days": 4,
+    "dailyKm": 0,
+    "route": [
+     {
+      "place": "Penhas da Saúde, Portugal",
+      "overnight": true
+     },
+     {
+      "place": "Torre, Portugal",
+      "overnight": false
+     },
+     {
+      "place": "Manteigas, Portugal",
+      "overnight": true
+     },
+     {
+      "place": "Seia, Portugal",
+      "overnight": true
+     },
+     {
+      "place": "Sabugueiro, Portugal",
+      "overnight": false
+     }
+    ],
+    "lodging": "camping",
+    "avoidFerries": false,
+    "offroad": true,
+    "vehicle": "",
+    "ride": "mtb",
+    "party": "",
+    "interests": [
+     "nature"
+    ],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "Uma volta de bicicleta de quatro dias pela Serra da Estrela com pernoitas em parques de campismo.",
+    "reply": "Para esta volta de bicicleta pela Serra da Estrela a partir de Covilhã, prepare-se para subidas longas e exigentes, especialmente na aproximação à Torre. Leve equipamento adequado para campismo e esteja atento às mudanças rápidas de temperatura na montanha.",
+    "preferences": [
+     "parques de campismo"
+    ],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "pt-walk",
+   "prompt": "Caminho Português da Costa a pé, do Porto a Santiago",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 2720,
+   "plan": {
+    "origin": "Sé do Porto, Porto",
+    "destination": "Praza do Obradoiro, Santiago de Compostela",
+    "travelMode": "WALKING",
+    "travelModeStated": true,
+    "days": 0,
+    "dailyKm": 0,
+    "route": [
+     {
+      "place": "Vila do Conde, Portugal",
+      "overnight": false
+     },
+     {
+      "place": "Esposende, Portugal",
+      "overnight": false
+     },
+     {
+      "place": "Viana do Castelo, Portugal",
+      "overnight": false
+     },
+     {
+      "place": "Caminha, Portugal",
+      "overnight": false
+     },
+     {
+      "place": "A Guarda, Spain",
+      "overnight": false
+     },
+     {
+      "place": "Baiona, Spain",
+      "overnight": false
+     },
+     {
+      "place": "Redondela, Spain",
+      "overnight": false
+     },
+     {
+      "place": "Pontevedra, Spain",
+      "overnight": false
+     },
+     {
+      "place": "Caldas de Reis, Spain",
+      "overnight": false
+     },
+     {
+      "place": "Padrón, Spain",
+      "overnight": false
+     }
+    ],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": true,
+    "vehicle": "",
+    "ride": "",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "Sé do Porto, Porto, Portugal",
+    "coastTo": "Vigo, Spain",
+    "summary": "Uma bela caminhada pela costa atlântica no Caminho Português, combinando calçadas de madeira, trilhas costeiras e vilas piscatórias até à Praza do Obradoiro em Santiago.",
+    "reply": "Bom Caminho! O Caminho Português da Costa oferece vistas soberbas sobre o mar e excelentes marisqueiras ao longo do percurso. Prepara-te para trocos em passadiços de madeira e calçada romana.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "br-car",
+   "prompt": "Viagem de carro de São Paulo ao Rio de Janeiro pela costa, 4 dias",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 2162,
+   "plan": {
+    "origin": "São Paulo, Brazil",
+    "destination": "Rio de Janeiro, Brazil",
+    "travelMode": "DRIVING",
+    "travelModeStated": true,
+    "days": 4,
+    "dailyKm": 0,
+    "route": [
+     {
+      "place": "São Sebastião, Brazil",
+      "overnight": false
+     },
+     {
+      "place": "Ubatuba, Brazil",
+      "overnight": true
+     },
+     {
+      "place": "Paraty, Brazil",
+      "overnight": true
+     },
+     {
+      "place": "Angra dos Reis, Brazil",
+      "overnight": true
+     },
+     {
+      "place": "Mangaratiba, Brazil",
+      "overnight": false
+     }
+    ],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": false,
+    "vehicle": "car",
+    "ride": "",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "São Paulo, Brazil",
+    "coastTo": "Rio de Janeiro, Brazil",
+    "summary": "Uma viagem de carro de São Paulo ao Rio de Janeiro pela deslumbrante Rodovia Rio-Santos, passando por praias e vilarejos litorâneos em 4 dias.",
+    "reply": "Boa viagem pela Rio-Santos! Reserve um tempo para curtir as praias de Ubatuba e o charme histórico de Paraty ao longo do caminho.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "br-moto",
+   "prompt": "Quero ir de moto de Curitiba a Florianópolis em 2 dias",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1289,
+   "plan": {
+    "origin": "Curitiba, Brazil",
+    "destination": "Florianópolis, Brazil",
+    "travelMode": "DRIVING",
+    "travelModeStated": true,
+    "days": 2,
+    "dailyKm": 0,
+    "route": [],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": false,
+    "vehicle": "motorcycle",
+    "ride": "",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "Viagem de moto de Curitiba a Florianópolis, planejada para 2 dias pela rodovia.",
+    "reply": "Boa viagem de Curitiba até Florianópolis! A descida da serra pela BR-116 ou Regis Bittencourt exige atenção com o movimento de caminhões e possíveis trechos de neblina na serra.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "es-bike",
+   "prompt": "Ruta en bici de Valencia a Alicante en 3 días",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 2027,
+   "plan": {
+    "origin": "Valencia, Spain",
+    "destination": "Alicante, Spain",
+    "travelMode": "BICYCLING",
+    "travelModeStated": true,
+    "days": 3,
+    "dailyKm": 0,
+    "route": [
+     {
+      "place": "Gandia, Spain",
+      "overnight": false
+     },
+     {
+      "place": "Denia, Spain",
+      "overnight": false
+     },
+     {
+      "place": "Benidorm, Spain",
+      "overnight": false
+     }
+    ],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": false,
+    "vehicle": "",
+    "ride": "",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "Valencia, Spain",
+    "coastTo": "Alicante, Spain",
+    "summary": "Una ruta en bicicleta de 3 días desde Valencia hasta Alicante por la costa.",
+    "reply": "¡Qué gran ruta en bici por la costa levantina! Tres días te dan un ritmo estupendo para disfrutar del Mediterráneo. Recuerda llevar suficiente agua y protector solar, especialmente en los tramos más abiertos.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "fr-moto",
+   "prompt": "Balade à moto de Grenoble à Nice par la Route des Grandes Alpes, 4 jours",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1451,
+   "plan": {
+    "origin": "Grenoble, France",
+    "destination": "Nice, France",
+    "travelMode": "DRIVING",
+    "travelModeStated": true,
+    "days": 4,
+    "dailyKm": 0,
+    "route": [
+     {
+      "place": "Col du Galibier, France",
+      "overnight": false
+     },
+     {
+      "place": "Briançon, France",
+      "overnight": true
+     },
+     {
+      "place": "Col de la Bonette, France",
+      "overnight": false
+     },
+     {
+      "place": "Barcelonnette, France",
+      "overnight": true
+     }
+    ],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": false,
+    "vehicle": "motorcycle",
+    "ride": "touring",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "A 4-day motorcycle trip from Grenoble to Nice following portions of the Route des Grandes Alpes, featuring scenic mountain passes and twisty alpine roads.",
+    "reply": "Enjoy your ride down the Alps towards the Mediterranean! Keep an eye on weather conditions at high mountain passes, as they can change quickly even in milder months.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "long-africa",
+   "prompt": "Lisbon to Dakar by adventure motorcycle, 12 days",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1601,
+   "plan": {
+    "origin": "Lisbon, Portugal",
+    "destination": "Dakar, Senegal",
+    "travelMode": "DRIVING",
+    "travelModeStated": true,
+    "days": 12,
+    "dailyKm": 0,
+    "route": [
+     {
+      "place": "Tarifa, Spain",
+      "overnight": false
+     },
+     {
+      "place": "Tangier, Morocco",
+      "overnight": false
+     },
+     {
+      "place": "Marrakech, Morocco",
+      "overnight": false
+     },
+     {
+      "place": "Agadir, Morocco",
+      "overnight": false
+     },
+     {
+      "place": "Tan-Tan, Morocco",
+      "overnight": false
+     },
+     {
+      "place": "Laayoune",
+      "overnight": false
+     },
+     {
+      "place": "Dakhla",
+      "overnight": false
+     },
+     {
+      "place": "Nouadhibou, Mauritania",
+      "overnight": false
+     },
+     {
+      "place": "Nouakchott, Mauritania",
+      "overnight": false
+     },
+     {
+      "place": "Saint-Louis, Senegal",
+      "overnight": false
+     }
+    ],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": true,
+    "vehicle": "motorcycle",
+    "ride": "adventure",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "An epic adventure motorcycle journey from Lisbon down through Spain, Morocco, Mauritania, and into Dakar, Senegal.",
+    "reply": "Getting to Dakar by motorcycle is an incredible adventure. Be prepared for vast desert stretches through Mauritania and check local border requirements for visa-on-arrival rules.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "long-silk",
+   "prompt": "Istanbul to Tashkent by 4x4 in 4 weeks",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1180,
+   "plan": {
+    "origin": "Istanbul, Turkey",
+    "destination": "Tashkent, Uzbekistan",
+    "travelMode": "DRIVING",
+    "travelModeStated": true,
+    "days": 28,
+    "dailyKm": 0,
+    "route": [],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": true,
+    "vehicle": "4x4",
+    "ride": "",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "An overland 4x4 expedition from Istanbul to Tashkent across Eurasia over four weeks.",
+    "reply": "An epic overland journey from Istanbul to Tashkent! Four weeks will keep you moving at a good pace across varied terrain. Check local border crossings and permit requirements well in advance, and ensure your 4x4 is fully serviced for remote stretches.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "iceland",
+   "prompt": "Iceland ring road by campervan, 8 days from Reykjavik",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1512,
+   "plan": {
+    "origin": "Reykjavík, Iceland",
+    "destination": "Reykjavík, Iceland",
+    "travelMode": "DRIVING",
+    "travelModeStated": true,
+    "days": 8,
+    "dailyKm": 0,
+    "route": [
+     {
+      "place": "Borgarnes, Iceland",
+      "overnight": true
+     },
+     {
+      "place": "Akureyri, Iceland",
+      "overnight": true
+     },
+     {
+      "place": "Húsavík, Iceland",
+      "overnight": true
+     },
+     {
+      "place": "Egilsstaðir, Iceland",
+      "overnight": true
+     },
+     {
+      "place": "Höfn, Iceland",
+      "overnight": true
+     },
+     {
+      "place": "Vík í Mýrdal, Iceland",
+      "overnight": true
+     },
+     {
+      "place": "Selfoss, Iceland",
+      "overnight": true
+     }
+    ],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": false,
+    "vehicle": "campervan",
+    "ride": "",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "An 8-day campervan loop around Iceland's Ring Road starting and ending in Reykjavík.",
+    "reply": "Enjoy your campervan trip around the Ring Road! Keep an eye on the weather and wind conditions as you drive along the southern coast and eastern fjords.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "nz",
+   "prompt": "New Zealand South Island on a motorbike, Christchurch to Queenstown via the West Coast, 6 days",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 2418,
+   "plan": {
+    "origin": "Christchurch, New Zealand",
+    "destination": "Queenstown, New Zealand",
+    "travelMode": "DRIVING",
+    "travelModeStated": true,
+    "days": 6,
+    "dailyKm": 0,
+    "route": [
+     {
+      "place": "Greymouth, New Zealand",
+      "overnight": true
+     },
+     {
+      "place": "Hokitika, New Zealand",
+      "overnight": false
+     },
+     {
+      "place": "Franz Josef, New Zealand",
+      "overnight": true
+     },
+     {
+      "place": "Haast, New Zealand",
+      "overnight": true
+     },
+     {
+      "place": "Wanaka, New Zealand",
+      "overnight": true
+     }
+    ],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": false,
+    "vehicle": "motorcycle",
+    "ride": "touring",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "Greymouth, New Zealand",
+    "coastTo": "Haast, New Zealand",
+    "summary": "A 6-day motorcycle trip across New Zealand's South Island from Christchurch to Queenstown via the dramatic West Coast.",
+    "reply": "Riding the West Coast is incredible, but be prepared for frequent rain and winding coastal roads. Arthur's Pass offers a stunning alpine crossing from Christchurch before you hit the wild coast. Check weather and road conditions locally before tackling Haast Pass.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "transit",
+   "prompt": "From Vienna to Budapest by train and bus",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1120,
+   "plan": {
+    "origin": "Vienna, Austria",
+    "destination": "Budapest, Hungary",
+    "travelMode": "TRANSIT",
+    "travelModeStated": true,
+    "days": 0,
+    "dailyKm": 0,
+    "route": [],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": false,
+    "vehicle": "",
+    "ride": "",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "A public transit journey from Vienna to Budapest.",
+    "reply": "Traveling by train and bus between Vienna and Budapest is fast, frequent, and very straightforward. Enjoy the scenic views of the Danube valley as you cross the border.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "solo-woman",
+   "prompt": "I'm a woman travelling solo by bike from Utrecht to Bruges, 3 days, B&Bs",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1149,
+   "plan": {
+    "origin": "Utrecht, Netherlands",
+    "destination": "Bruges, Belgium",
+    "travelMode": "BICYCLING",
+    "travelModeStated": true,
+    "days": 3,
+    "dailyKm": 0,
+    "route": [],
+    "lodging": "hotel",
+    "avoidFerries": false,
+    "offroad": false,
+    "vehicle": "",
+    "ride": "",
+    "party": "solo",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "A 3-day solo bicycle trip from Utrecht to Bruges staying in B&Bs.",
+    "reply": "Enjoy your solo ride from Utrecht to Bruges! B&Bs offer a great and comfortable way to rest along this flat and scenic route through the Netherlands and Belgium.",
+    "preferences": [
+     "stays in B&Bs",
+     "travelling solo by bike"
+    ],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "group",
+   "prompt": "Five friends on motorbikes from Zurich to the Stelvio pass and back, 3 days",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1215,
+   "plan": {
+    "origin": "Zurich, Switzerland",
+    "destination": "Zurich, Switzerland",
+    "travelMode": "DRIVING",
+    "travelModeStated": true,
+    "days": 3,
+    "dailyKm": 0,
+    "route": [
+     {
+      "place": "Chur, Switzerland",
+      "overnight": true
+     },
+     {
+      "place": "Bormio, Italy",
+      "overnight": true
+     },
+     {
+      "place": "Livigno, Italy",
+      "overnight": false
+     }
+    ],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": false,
+    "vehicle": "motorcycle",
+    "ride": "touring",
+    "party": "group",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "A 3-day round trip from Zurich to the Stelvio Pass and back on motorbikes with a group of friends.",
+    "reply": "Enjoy the ride over the Stelvio Pass with your friends! Make sure to check if the pass is open before you set off, as high-altitude alpine passes can close unexpectedly due to weather.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "no-highways",
+   "prompt": "Car trip from Toulouse to Bilbao avoiding motorways, 2 days",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1052,
+   "plan": {
+    "origin": "Toulouse, France",
+    "destination": "Bilbao, Spain",
+    "travelMode": "DRIVING",
+    "travelModeStated": true,
+    "days": 2,
+    "dailyKm": 0,
+    "route": [],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": false,
+    "vehicle": "car",
+    "ride": "",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "A 2-day car trip from Toulouse to Bilbao avoiding motorways.",
+    "reply": "Enjoy your scenic drive from Toulouse to Bilbao avoiding the motorways! Take your time on the secondary roads through the Pyrenees foothills and the Basque country.",
+    "preferences": [
+     "avoid motorways"
+    ],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "vague-country",
+   "prompt": "Two weeks in Morocco by motorbike",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1475,
+   "plan": {
+    "origin": "Tangier, Morocco",
+    "destination": "Marrakesh, Morocco",
+    "travelMode": "DRIVING",
+    "travelModeStated": true,
+    "days": 14,
+    "dailyKm": 0,
+    "route": [],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": false,
+    "vehicle": "motorcycle",
+    "ride": "",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "A two-week motorcycle trip through Morocco from Tangier to Marrakesh.",
+    "reply": "Morocco is incredible on two wheels! Since you are starting in Tangier, be prepared for winding mountain roads in the Rif and Atlas ranges. Check local weather for mountain passes, as they can get quite cold.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "change-days",
+   "prompt": "Make it 5 days instead",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1072,
+   "plan": {
+    "origin": "Lisbon, Portugal",
+    "destination": "Porto, Portugal",
+    "travelMode": "DRIVING",
+    "travelModeStated": false,
+    "days": 5,
+    "dailyKm": 0,
+    "route": [],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": false,
+    "vehicle": "",
+    "ride": "",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "Lisbon to Porto by car over 5 days",
+    "reply": "Updated your trip from Lisbon to Porto to take 5 days.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "change-mode",
+   "prompt": "Actually by bike",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1215,
+   "plan": {
+    "origin": "Lisbon, Portugal",
+    "destination": "Porto, Portugal",
+    "travelMode": "BICYCLING",
+    "travelModeStated": true,
+    "days": 3,
+    "dailyKm": 0,
+    "route": [],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": false,
+    "vehicle": "",
+    "ride": "",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "Lisbon to Porto by bike",
+    "reply": "Switching to a bicycle trip from Lisbon to Porto. Enjoy the coastal views and rolling hills along the way.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "replan-behind",
+   "prompt": "I'm on the road now, near Évora, Portugal. Re-plan the rest of my trip: I'm behind schedule. From Évora, Portugal to Faro, Portugal by motorcycle in 2 days, through Beja, Mértola if they still fit (drop the ones that don't).",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1236,
+   "plan": {
+    "origin": "Évora, Portugal",
+    "destination": "Faro, Portugal",
+    "travelMode": "DRIVING",
+    "travelModeStated": true,
+    "days": 2,
+    "dailyKm": 0,
+    "route": [
+     {
+      "place": "Beja, Portugal",
+      "overnight": true
+     },
+     {
+      "place": "Mértola, Portugal",
+      "overnight": false
+     }
+    ],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": false,
+    "vehicle": "motorcycle",
+    "ride": "",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "A 2-day motorcycle ride from Évora to Faro via Beja and Mértola.",
+    "reply": "Since you are behind schedule, we adjusted the route straight south through Beja and Mértola down to Faro. Enjoy the ride through the Alentejo plains and the scenic descent toward the Algarve.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "replan-avoid",
+   "prompt": "I'm on the road now, near Tbilisi. Re-plan the rest of my trip: I can't go through Azerbaijan (closed border or unsafe). From Tbilisi to Tehran by 4x4, avoiding Azerbaijan completely: route round it with places in other countries, about 6 days.",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1369,
+   "plan": {
+    "origin": "Tbilisi, Georgia",
+    "destination": "Tehran, Iran",
+    "travelMode": "DRIVING",
+    "travelModeStated": true,
+    "days": 6,
+    "dailyKm": 0,
+    "route": [
+     {
+      "place": "Yerevan, Armenia",
+      "overnight": true
+     }
+    ],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": true,
+    "vehicle": "4x4",
+    "ride": "",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "An overland 4x4 trip from Tbilisi to Tehran avoiding Azerbaijan, passing through Armenia in about 6 days.",
+    "reply": "Since you are heading south from Tbilisi into Armenia and on to Iran, check local border status and current entry requirements before setting off. Expect mountainous terrain and changing winter conditions, so make sure your 4x4 is equipped with proper tires and recovery gear for high passes.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "question-weather",
+   "prompt": "Is September good for riding the Pyrenees from Biarritz to Perpignan by motorbike?",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1405,
+   "plan": {
+    "origin": "Biarritz, France",
+    "destination": "Perpignan, France",
+    "travelMode": "DRIVING",
+    "travelModeStated": true,
+    "days": 0,
+    "dailyKm": 0,
+    "route": [],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": false,
+    "vehicle": "motorcycle",
+    "ride": "",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "A motorcycle trip across the Pyrenees from Biarritz to Perpignan.",
+    "reply": "September is generally a great month for riding the Pyrenees, with lighter traffic and pleasant daytime temperatures, though high mountain passes can get chilly in the mornings. Be prepared for changing weather conditions and check local forecasts before tackling the highest cols.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": "2027-09-01"
+   }
+  },
+  {
+   "id": "visa-hedge",
+   "prompt": "Lisbon to Istanbul by car, 10 days, do I need a visa for Turkey with a Portuguese passport?",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1378,
+   "plan": {
+    "origin": "Lisbon, Portugal",
+    "destination": "Istanbul, Turkey",
+    "travelMode": "DRIVING",
+    "travelModeStated": true,
+    "days": 10,
+    "dailyKm": 0,
+    "route": [],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": false,
+    "vehicle": "car",
+    "ride": "",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "A long-distance road trip from Lisbon to Istanbul by car over 10 days.",
+    "reply": "Visa requirements for Turkey with a Portuguese passport depend on your nationality and length of stay, so please check the official Turkish consular portal to confirm if you need one. Enjoy the epic drive across Europe, and keep all your vehicle documents handy at the borders.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  },
+  {
+   "id": "sea-island",
+   "prompt": "Motorbike trip from Barcelona to Mallorca and around the island, 4 days",
+   "ok": true,
+   "failed": [],
+   "provider": "gemini",
+   "ms": 1286,
+   "plan": {
+    "origin": "Barcelona, Spain",
+    "destination": "Barcelona, Spain",
+    "travelMode": "DRIVING",
+    "travelModeStated": true,
+    "days": 4,
+    "dailyKm": 0,
+    "route": [
+     {
+      "place": "Andratx, Spain",
+      "overnight": true
+     },
+     {
+      "place": "Sóller, Spain",
+      "overnight": true
+     },
+     {
+      "place": "Pollença, Spain",
+      "overnight": true
+     },
+     {
+      "place": "Artà, Spain",
+      "overnight": true
+     }
+    ],
+    "lodging": "any",
+    "avoidFerries": false,
+    "offroad": false,
+    "vehicle": "motorcycle",
+    "ride": "",
+    "party": "",
+    "interests": [],
+    "budgetStyle": "",
+    "maxStayPrice": 0,
+    "vehicleModel": "",
+    "coastFrom": "",
+    "coastTo": "",
+    "summary": "A 4-day motorcycle trip starting from Barcelona, taking the ferry to Mallorca, and touring around the island.",
+    "reply": "Enjoy your 4-day motorcycle trip around Mallorca! Remember to book the ferry from Barcelona in advance and watch out for winding mountain roads in the Tramuntana range.",
+    "preferences": [],
+    "fromProfile": [],
+    "startDate": ""
+   }
+  }
+ ]
+}

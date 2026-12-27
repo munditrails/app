@@ -3,6 +3,7 @@
 // sent "Ecopista do Dão" from Viseu to Aveiro: a different railway).
 import fs from 'fs';
 import path from 'path';
+import { PASSPORTS } from '../src/lib/countryCodes';
 
 export interface KnownRoute {
   id: string; title: string; km: number; places: string[];
@@ -40,6 +41,21 @@ const ALIASES: Record<string, string[]> = {
   'route-des-grandes-alpes': ['route des grandes alpes'],
 };
 
+// One-word names that are also countries or everyday words ("Morocco", "Tracks") would hijack ordinary requests
+// ("two weeks in Morocco", "on dirt tracks"): they don't count as a route's name (aliases still do).
+const COMMON = new Set(['tracks', 'track', 'trail', 'trails', 'road', 'roads', 'wild', 'journey', 'loop', 'overland', 'coast', 'desert', 'mountains', 'alps', 'andes', 'sahara', 'patagonia', 'himalaya', 'balkans', 'caucasus', 'scandinavia', 'lapland']);
+let countries: Set<string> | null = null;
+function isCountryWord(key: string) {
+  if (!countries) {
+    countries = new Set();
+    try {
+      const names = new Intl.DisplayNames(['en'], { type: 'region' });
+      for (const code of PASSPORTS) { const n = names.of(code); if (n) countries.add(norm(n).trim()); }
+    } catch { /* no ICU: COMMON only */ }
+  }
+  return countries.has(key);
+}
+
 const norm = (s: string) => ` ${s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `;
 
 let names: { id: string; title: string; key: string }[] | null = null;
@@ -54,7 +70,13 @@ function loadNames() {
         // The route's own name: the title before any ":" or "(" (e.g. "Ecopista do Dão", "Route 66"), and its id.
         const main = j.title.split(/[:(]/)[0];
         const keys = new Set([norm(main), norm(j.id.replace(/-/g, ' ')), ...(ALIASES[j.id] || []).map(norm)]);
-        for (const key of keys) if (key.trim().length >= 6 || ALIASES[j.id]?.map(norm).includes(key)) names.push({ id: j.id, title: j.title, key });
+        const alias = new Set((ALIASES[j.id] || []).map(norm));
+        for (const key of keys) {
+          const k = key.trim();
+          if (alias.has(key)) { names.push({ id: j.id, title: j.title, key }); continue; }
+          if (k.length < 6 || (!k.includes(' ') && (COMMON.has(k) || isCountryWord(k)))) continue;
+          names.push({ id: j.id, title: j.title, key });
+        }
       }
       break;
     } catch { /* try the next folder */ }
@@ -97,9 +119,12 @@ const town = (p: string) => norm(String(p || '').split(',')[0]).trim();
 
 /** Puts the known line back when the AI's answer left it (start, finish and places not on the route), and gives the
  *  places their full names (with the country) so the map finds the right ones. */
-export function applyKnownRoute(intent: { origin: string; destination: string; route?: { place: string; overnight: boolean }[] }, r: KnownRoute) {
+export function applyKnownRoute(intent: { origin: string; destination: string; route?: { place: string; overnight: boolean }[] }, r: KnownRoute, request = '') {
   const byTown = new Map(r.places.map(p => [town(p), p]));
   const [a, b] = [town(intent.origin), town(intent.destination)];
+  // Their own start and end ("Grenoble to Nice by the Route des Grandes Alpes"): keep them, and the AI's places.
+  const asked = norm(request);
+  if (a && b && a !== b && !(byTown.has(a) && byTown.has(b)) && asked.includes(` ${a.trim()} `) && asked.includes(` ${b.trim()} `)) return false;
   const nights = new Set((intent.route || []).filter(x => x.overnight).map(x => town(x.place)));
   if (byTown.has(a) && byTown.has(b)) {
     // It used the route (all of it, part of it, or the other way): full names, and the places between if it gave none.
