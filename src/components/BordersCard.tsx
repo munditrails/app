@@ -58,7 +58,7 @@ export function checkText(item: CheckItem, t: (s: string, v?: Record<string, str
     case 'eta': return t('Get the online travel authorisation for {list} before you go.', { list: names(item.countries) });
     case 'arrival': return t('Visa on arrival in {list}: carry the fee in cash (often US dollars or euros) and passport photos.', { list: names(item.countries) });
     case 'schengen': return t('Schengen area ({list}): {days} days in any 180 in total, for all of it together.', { list: names(item.countries), days: item.days });
-    case 'passport-validity': return t('Passport validity: {list} ask for months left after you arrive, or blank pages. Check yours.', { list: names(item.countries) });
+    case 'passport-validity': return t('Passport validity: check how many months must be left on your passport, and how many blank pages you need, for {list}.', { list: names(item.countries) });
     case 'idp': return t('International driving permit ({versions} convention) for {list}: get it at home before you go.', { versions: item.versions.join(' + '), list: names(item.countries) });
     case 'green-card': return t('Ask your insurer for a Green Card valid in {list}.', { list: names(item.countries) });
     case 'insurance-local': return t('Your insurance won’t cover {list}: buy local third-party insurance at the border.', { list: names(item.countries) });
@@ -147,7 +147,9 @@ const BordersCard: React.FC<{ paths: LatLng[][]; vehicle: boolean }> = ({ paths,
           )}
           {loading && passport && <p className="text-[11px] text-slate-500">{t('Loading…')}</p>}
           <p className="text-[10px] leading-snug text-slate-500">
-            {t('Visa rules: Passport Index data, updated {date}. Driving notes: UK government travel advice. Rules change and depend on your situation: check with the embassy or official sites before you go.', { date: visaDate || '—' })}
+            {visaDate
+              ? t('Visa rules: Passport Index data, updated {date}. Driving notes: UK government travel advice. Rules change and depend on your situation: check with the embassy or official sites before you go.', { date: visaDate })
+              : t('Driving notes: UK government travel advice. Rules change and depend on your situation: check with the embassy or official sites before you go.')}
           </p>
         </div>
       )}

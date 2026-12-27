@@ -46,3 +46,18 @@ describe('routes across a gap in the road network', () => {
     expect(f).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('landing', () => {
+  it('finds the far coast between a lone stop and the port', async () => {
+    const { landing } = await import('../osrm');
+    // Land from lat 0 to 9.5 (the far side), sea beyond, port at lat 10.
+    const route = async (_a: any, b: any) => ({ ok: b.lat <= 9.5, at: b });
+    const at = await landing(route, { lat: 0, lng: 0 }, { lat: 10, lng: 0 });
+    expect(at!.lat).toBeGreaterThan(9);
+    expect(at!.lat).toBeLessThanOrEqual(9.5);
+  });
+  it('none when even the first step is off the network', async () => {
+    const { landing } = await import('../osrm');
+    expect(await landing(async () => ({ ok: false }), { lat: 0, lng: 0 }, { lat: 10, lng: 0 })).toBeNull();
+  });
+});

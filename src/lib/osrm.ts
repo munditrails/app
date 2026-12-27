@@ -68,18 +68,83 @@ const joinLegs = (a: RoutedLeg, b: RoutedLeg): RoutedLeg => ({
   path: [...a.path, ...b.path], steps: [...a.steps, ...b.steps],
 });
 
-/** From one point to the next across the gap: the road to where the network ends (usually the port), then the
- *  crossing; or the crossing first when it's the start that lies on the other side. */
+const lerp = (a: LatLng, b: LatLng, t: number): LatLng => ({ lat: a.lat + (b.lat - a.lat) * t, lng: a.lng + (b.lng - a.lng) * t });
+
+/** A place on the far side of a gap closest to it: walking from `from` (beyond the gap) straight toward `port`
+ *  (where the near network ends), the last point that still routes from `from` with both ends on the road, i.e.
+ *  the far coast. So only the water is drawn as a crossing, not the whole way to a lone stop (Porto → Marrakech
+ *  without stops was a 530 km "ferry" from Tarifa). Null if it can't tell. */
+export async function landing(
+  route: (a: LatLng, b: LatLng) => Promise<{ ok: boolean; at?: LatLng }>, from: LatLng, port: LatLng,
+): Promise<LatLng | null> {
+  const probe = (t: number) => route(from, lerp(from, port, t)).catch(() => ({ ok: false, at: undefined as LatLng | undefined }));
+  // All along the line at once (a gap in a desert's roads is not the sea): the furthest point that still routes.
+  const ts = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95];
+  const res = await Promise.all(ts.map(probe));
+  const k = res.map(r => r.ok).lastIndexOf(true);
+  if (k < 0) return null;
+  let good = ts[k], bad = ts[k + 1] ?? 1, at = res[k].at || lerp(from, port, good);
+  for (let i = 0; i < 3; i++) {
+    const t = (good + bad) / 2, r = await probe(t);
+    if (r.ok) { good = t; at = r.at || lerp(from, port, t); } else bad = t;
+  }
+  return at;
+}
+
+async function onRoad(profile: string, a: LatLng, b: LatLng) {
+  // The landing is the road point it snapped to (not the probe, which may be out at sea near the coast).
+  const { snaps } = await osrmRequest(profile, [{ at: a, via: false }, { at: b, via: false }]);
+  return { ok: (snaps[0]?.km ?? 99) <= SNAP_KM && (snaps[1]?.km ?? 99) <= SNAP_KM, at: snaps[1]?.at };
+}
+
+/** Real ferry lines the car network lacks (both ways). Where the server snaps a stop across the gap is no guide
+ *  to where the gap is (it moved Dakar to Sagres, across the Atlantic), so these are tried first. */
+export const FERRY_PORTS: [LatLng, LatLng][] = [
+  [{ lat: 36.128, lng: -5.443 }, { lat: 35.888, lng: -5.502 }], // Algeciras – Tanger Med
+  [{ lat: 36.128, lng: -5.443 }, { lat: 35.889, lng: -5.315 }], // Algeciras – Ceuta
+  [{ lat: 36.834, lng: -2.461 }, { lat: 35.274, lng: -2.931 }], // Almería – Nador
+  [{ lat: 38.131, lng: 13.367 }, { lat: 36.811, lng: 10.305 }], // Palermo – Tunis (La Goulette)
+  [{ lat: 43.303, lng: 5.364 }, { lat: 36.773, lng: 3.067 }], // Marseille – Algiers
+];
+
+/** By the ferry line that gives the shortest trip, if one joins the two sides: road, crossing, road. */
+async function viaPorts(profile: string, a: LatLng, b: LatLng): Promise<RoutedLeg | null> {
+  const road = (x: LatLng, y: LatLng) => osrmRequest(profile, [{ at: x, via: false }, { at: y, via: false }])
+    .then(r => (r.snaps.every(s => s.km <= SNAP_KM) ? r.trip.legs[0] : null)).catch(() => null);
+  const options = await Promise.all(FERRY_PORTS.flatMap(([p, q]) => [[p, q], [q, p]]).map(async ([p, q]) => {
+    const [x, y] = await Promise.all([road(a, p), road(q, b)]);
+    if (!x || !y) return null;
+    const c = crossing(p, q);
+    return joinLegs(joinLegs(x, { path: [p, q], steps: [c], distanceMeters: c.distanceMeters, durationSeconds: c.durationSeconds }), y);
+  }));
+  const ok = options.filter((o): o is RoutedLeg => Boolean(o));
+  return ok.length ? ok.reduce((m, o) => (o.distanceMeters < m.distanceMeters ? o : m)) : null;
+}
+
+/** From one point to the next across the gap: the road to where the network ends (usually the port), the
+ *  crossing to the far coast, and the road on from there; or the other way round when it's the start that lies on
+ *  the other side. */
 async function bridge(profile: string, a: LatLng, b: LatLng): Promise<RoutedLeg> {
   const { trip, snaps } = await osrmRequest(profile, [{ at: a, via: false }, { at: b, via: false }]);
+  const ferry = await viaPorts(profile, a, b).catch(() => null);
+  if (ferry) return ferry;
   let leg = trip.legs[0];
+  const join = (x: RoutedLeg, y: RoutedLeg) => joinLegs(x, y);
+  const cross = (from: LatLng, to: LatLng): RoutedLeg => {
+    const step = crossing(from, to);
+    return { path: [from, to], steps: [step], distanceMeters: step.distanceMeters, durationSeconds: step.durationSeconds };
+  };
   if (snaps[1]?.km > SNAP_KM) {
-    const step = crossing(snaps[1].at, b);
-    leg = { ...leg, path: [...leg.path, b], steps: [...leg.steps, step], distanceMeters: leg.distanceMeters + step.distanceMeters, durationSeconds: leg.durationSeconds + step.durationSeconds };
+    const port = snaps[1].at;
+    const land = await landing((x, y) => onRoad(profile, x, y), b, port).catch(() => null);
+    const after = land ? (await osrmRequest(profile, [{ at: land, via: false }, { at: b, via: false }]).catch(() => null))?.trip.legs[0] : null;
+    leg = after ? join(join(leg, cross(port, land!)), after) : join(leg, cross(port, b));
   }
   if (snaps[0]?.km > SNAP_KM) {
-    const step = crossing(a, snaps[0].at);
-    leg = { ...leg, path: [a, ...leg.path], steps: [step, ...leg.steps], distanceMeters: leg.distanceMeters + step.distanceMeters, durationSeconds: leg.durationSeconds + step.durationSeconds };
+    const port = snaps[0].at;
+    const land = await landing((x, y) => onRoad(profile, x, y), a, port).catch(() => null);
+    const before = land ? (await osrmRequest(profile, [{ at: a, via: false }, { at: land, via: false }]).catch(() => null))?.trip.legs[0] : null;
+    leg = before ? join(join(before, cross(land!, port)), leg) : join(cross(a, port), leg);
   }
   return leg;
 }
