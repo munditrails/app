@@ -4,7 +4,15 @@
 import fs from 'fs';
 import path from 'path';
 
-export interface KnownRoute { id: string; title: string; km: number; places: string[] }
+export interface KnownRoute {
+  id: string; title: string; km: number; places: string[];
+  /** 'like': the traveller wants a trip like it ("something like the Long Way Down"), not that very route. */
+  mode?: 'follow' | 'like';
+  summary?: string; kind?: string;
+}
+
+// Words that, just before a route's name, mean "a trip like it" (English, Portuguese, Spanish, French, Italian).
+const LIKE = /\b(like|similar to|inspired by|in the style of|style of|a la|tipo|como|como o|como a|parecid[oa]s? (com|a|ao)|semelhante a|ao estilo d[aeo]|estilo d[aeo]|inspirad[oa] n[aeo]|comme|facon|stile|come)\s+(?:(?:the|o|a|os|as|el|la|le|il|do|da|de)\s+)?$/;
 
 /** Other names people use for some routes. */
 const ALIASES: Record<string, string[]> = {
@@ -59,11 +67,14 @@ export function findKnownRoute(request: string): KnownRoute | null {
   const text = norm(request);
   const hit = loadNames().filter(n => text.includes(n.key)).sort((a, b) => b.key.length - a.key.length)[0];
   if (!hit) return null;
+  // The few words before the name: "something like the …", "algo como o …".
+  const before = text.slice(0, text.indexOf(hit.key) + 1).split(' ').slice(-5).join(' ').trim() + ' ';
+  const mode: 'follow' | 'like' = LIKE.test(before) ? 'like' : 'follow';
   for (const dir of ['dist/inspiration', 'public/inspiration']) {
     try {
       const j = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), dir, `${hit.id}.json`), 'utf8'));
       const places = (j.stops || []).map((s: { place?: string; q?: string; name: string }) => s.place || s.q || s.name).filter(Boolean);
-      if (places.length >= 2) return { id: hit.id, title: j.title, km: Math.round(j.km || 0), places };
+      if (places.length >= 2) return { id: hit.id, title: j.title, km: Math.round(j.km || 0), places, mode, summary: String(j.summary || '').slice(0, 400), kind: j.kind };
     } catch { /* next */ }
   }
   return null;
@@ -71,6 +82,12 @@ export function findKnownRoute(request: string): KnownRoute | null {
 
 /** What the AI is told about it. */
 export function knownRouteHint(r: KnownRoute): string {
+  if (r.mode === 'like') return `\n\nINSPIRATION: the traveller wants a trip LIKE "${r.title}" (about ${r.km} km${r.kind ? `, ${r.kind}` : ''}), not
+necessarily that same route. What it is: ${r.summary || '(no summary)'}
+Its real line, in order: ${r.places.join(' → ')}.
+Keep its character (kind of roads, landscapes, adventure level). Fit what they asked: if they give a start, days or a
+distance, choose from its places (or similar places nearby) what fits, and you may begin and end elsewhere on it. If they
+give nothing else, a shorter part of it is fine. In "reply", say in one sentence that the plan is inspired by it.`;
   return `\n\nKNOWN ROUTE: the traveller named "${r.title}" (about ${r.km} km). Its real line, in order: ${r.places.join(' → ')}.
 Use it: origin "${r.places[0]}", destination "${r.places[r.places.length - 1]}", and the places between as route places
 (overnight false), unless the traveller clearly asks for only part of it, the other direction, or different places.`;

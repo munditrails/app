@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { getTripBriefing } from '../lib/tripBriefingStore';
 import { useSettings, getSettings, t as tr } from '../lib/settings';
 import { authFetch, checkLimit, LimitError, refreshAccount, openLogin } from '../lib/account';
 import { Sparkles, Send, Loader2 } from 'lucide-react';
@@ -47,7 +48,9 @@ async function requestPlan(prompt: string, history: Message[], current: TripInte
     // The current plan travels with the request, so the AI changes only what the user asks.
     // The traveller's habits from earlier trips: defaults for a new trip (the AI uses them only when starting fresh).
     // The browser's time zone (e.g. Europe/Lisbon): roughly where they are, for a request that doesn't say where it starts.
-    body: JSON.stringify({ prompt, history: history.map(({ role, text }) => ({ role, text })), current, language: getSettings().language, profile: current ? undefined : profileForAI(), timeZone: browserTimeZone() }),
+    body: JSON.stringify({ prompt, history: history.map(({ role, text }) => ({ role, text })), current, language: getSettings().language, profile: current ? undefined : profileForAI(), timeZone: browserTimeZone(),
+      // What the trip briefing found on the route on the map (weather, advice, visas, fuel…), so answers match it.
+      briefing: current ? getTripBriefing() || undefined : undefined }),
   });
   await checkLimit(response);
   refreshAccount();

@@ -43,3 +43,18 @@ describe('known loops', () => {
     expect(intent.route.map(x => x.place)).toContain('Trient, Switzerland');
   });
 });
+
+describe('"a trip like" a known route', () => {
+  it('tells following a route from a trip like it', () => {
+    expect(findKnownRoute('the EN2 on my motorbike in 4 days')?.mode).toBe('follow');
+    expect(findKnownRoute('something like the Camino Frances but in Portugal, 10 days')?.mode).toBe('like');
+    expect(findKnownRoute('quero uma viagem tipo a Route 66 mas na Europa')?.mode).toBe('like');
+    expect(findKnownRoute('inspired by Route 66, two weeks from Lisbon')?.mode).toBe('like');
+  });
+  it('the hint for a trip like it does not force the line', async () => {
+    const { knownRouteHint } = await import('../../../server/knownRoutes');
+    const r = findKnownRoute('something like Route 66 from Lisbon')!;
+    expect(knownRouteHint(r)).toContain('INSPIRATION');
+    expect(knownRouteHint({ ...r, mode: 'follow' })).toContain('KNOWN ROUTE');
+  });
+});
