@@ -1091,6 +1091,19 @@ export const PT: Record<string, string> = {
   'Names and texts only: the places on the map stay where they are.': 'Só nomes e textos: os locais no mapa ficam onde estão.',
 
   'Log in with your admin account to open the journey to review.': 'Inicie sessão com a sua conta de administrador para abrir a viagem a rever.',
+  'Drawing the lines…': 'A desenhar as linhas…',
+  'Couldn\'t draw the lines; try again.': 'Não foi possível desenhar as linhas; tente de novo.',
+  'How they got here': 'Como chegaram aqui',
+  'Got here:': 'Chegaram:',
+  'By road': 'Por estrada',
+  'Boat or river': 'Barco ou rio',
+  'Ferry': 'Ferry',
+  'Train': 'Comboio',
+  'Truck': 'Camião',
+  'Bus': 'Autocarro',
+  'Flight': 'Avião',
+  'Redraw the lines': 'Redesenhar as linhas',
+  'After changing how they got to a stop: roads by road, boats along the river or ferry line where the map knows it. The places stay where they are.': 'Depois de mudar como chegaram a uma paragem: estradas por estrada, barcos pelo rio ou linha de ferry quando o mapa a conhece. Os locais ficam onde estão.',
 };
 
 /** Brazilian Portuguese: the European text, except where Brazil says it differently. */
@@ -1539,4 +1552,17 @@ export const PT_BR: Record<string, string> = {
   'Done editing': 'Concluir edição',
   'Stop name': 'Nome da parada',
   'Log in with your admin account to open the journey to review.': 'Entre com sua conta de administrador para abrir a viagem para revisar.',
+  'Drawing the lines…': 'Desenhando as linhas…',
+  'Couldn\'t draw the lines; try again.': 'Não foi possível desenhar as linhas; tente de novo.',
+  'How they got here': 'Como chegaram aqui',
+  'Got here:': 'Chegaram:',
+  'By road': 'Por estrada',
+  'Boat or river': 'Barco ou rio',
+  'Ferry': 'Balsa',
+  'Train': 'Trem',
+  'Truck': 'Caminhão',
+  'Bus': 'Ônibus',
+  'Flight': 'Avião',
+  'Redraw the lines': 'Redesenhar as linhas',
+  'After changing how they got to a stop: roads by road, boats along the river or ferry line where the map knows it. The places stay where they are.': 'Depois de mudar como chegaram a uma parada: estradas por estrada, barcos pelo rio ou linha de balsa quando o mapa a conhece. Os locais ficam onde estão.',
 };

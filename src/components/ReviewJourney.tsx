@@ -5,7 +5,8 @@ import React, { useState } from 'react';
 import { ArrowLeft, CheckCircle2, Loader2, Pencil, ShieldCheck, XCircle } from 'lucide-react';
 import { authFetch } from '../lib/account';
 import { useSettings } from '../lib/settings';
-import type { Journey } from '../lib/inspiration';
+import type { Journey, LegKind } from '../lib/inspiration';
+import { routeLegs } from '../lib/journeyBuild';
 import { publishJourney, setSubmissionStatus, Submission, SubmissionReport } from '../lib/inspirationStore';
 
 interface Props {
@@ -35,6 +36,17 @@ const ReviewJourney: React.FC<Props> = ({ submission: sub, uid, onBack, onPublis
   const edit = (next: Journey) => { setJ(next); onEdit?.(next); };
   const editStop = (i: number, change: Partial<Journey['stops'][number]>) =>
     edit({ ...j, stops: j.stops.map((s, k) => (k === i ? { ...s, ...change } : s)) });
+  // How they got to each stop, and drawing the lines again with it (rivers and ferries follow the water where the map knows it).
+  const HOW: [LegKind, string][] = [['ride', 'By road'], ['boat', 'Boat or river'], ['ferry', 'Ferry'], ['train', 'Train'], ['truck', 'Truck'], ['bus', 'Bus'], ['walk', 'On foot'], ['flight', 'Flight']];
+  const [redrawing, setRedrawing] = useState('');
+  const redraw = async () => {
+    setRedrawing(t('Drawing the lines…'));
+    try {
+      const legs = await routeLegs(j.stops, step => setRedrawing(`${t('Drawing the lines…')} ${step.replace('routes ', '')}`));
+      edit({ ...j, legs, km: legs.reduce((sum, l) => sum + l.km, 0) });
+    } catch { setProblem(t('Couldn\'t draw the lines; try again.')); }
+    setRedrawing('');
+  };
 
   const screen = async () => {
     setBusy(t('Screening…'));
@@ -127,6 +139,11 @@ const ReviewJourney: React.FC<Props> = ({ submission: sub, uid, onBack, onPublis
               <input value={s.name} onChange={e => editStop(i, { name: e.target.value })} aria-label={t('Stop name')} className={`${field} font-semibold`} />
               <input value={s.date || ''} onChange={e => editStop(i, { date: e.target.value })} aria-label={t('Date')} placeholder={t('Date')} className={`${field} w-28 shrink-0`} />
             </div>
+            {i > 0 && (
+              <select value={s.by || 'ride'} onChange={e => editStop(i, { by: e.target.value === 'ride' ? undefined : e.target.value as LegKind })} aria-label={t('How they got here')} className={`${field} w-auto text-[11px]`}>
+                {HOW.map(([k, label]) => <option key={k} value={k}>{t('Got here:')} {t(label)}</option>)}
+              </select>
+            )}
             <textarea value={s.text} onChange={e => editStop(i, { text: e.target.value })} rows={3} aria-label={t('Text for {place}', { place: s.name })} className={field} />
             {s.photo && (
               // A photo of the wrong thing (a fish called Bonito): take it out.
@@ -140,7 +157,14 @@ const ReviewJourney: React.FC<Props> = ({ submission: sub, uid, onBack, onPublis
           <li key={i} className="text-[11px] text-slate-700"><b>{i + 1}. {s.name}</b>{s.date ? ` · ${s.date}` : ''} · {s.text}</li>
         ))}
       </ol>
-      {editing && <p className="text-[10.5px] text-slate-500">{t('Names and texts only: the places on the map stay where they are.')}</p>}
+      {editing && (
+        <div className="space-y-1">
+          <button onClick={() => void redraw()} disabled={Boolean(redrawing)} className="inline-flex items-center gap-1 rounded-md border border-slate-300 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60">
+            {redrawing ? <Loader2 size={12} className="animate-spin" /> : <Pencil size={12} />}{redrawing || t('Redraw the lines')}
+          </button>
+          <p className="text-[10.5px] text-slate-500">{t('After changing how they got to a stop: roads by road, boats along the river or ferry line where the map knows it. The places stay where they are.')}</p>
+        </div>
+      )}
 
       {problem && <p className="text-xs text-red-600">{problem}</p>}
       {status === 'pending' && (
