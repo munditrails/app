@@ -543,7 +543,7 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin, open }) => {
           <span className="h-1.5 w-12 rounded-full bg-slate-300" />
         </button>
         {reviewing && uid ? (
-          <ReviewJourney submission={reviewing} uid={uid} onBack={() => review(null)}
+          <ReviewJourney submission={reviewing} uid={uid} onBack={() => review(null)} onEdit={setPreview}
             onPublished={(j) => { setPublished(list => [j, ...list]); setQueue(q => q.filter(x => x.id !== reviewing.id)); }} />
         ) : adding ? (
           <div className="space-y-2">
