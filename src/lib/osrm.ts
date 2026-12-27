@@ -46,7 +46,75 @@ const describe = (step: any) => {
   return road ? `${verb} onto ${road}` : verb;
 };
 
-async function osrm(profile: string, locs: Loc[]): Promise<RoutedTrip> {
+// A point OSRM moved further than this to reach its road network is on a part of the map the network doesn't
+// connect to (e.g. Morocco seen from Lisbon: the car network has no ferry over the Strait of Gibraltar, so OSRM
+// quietly moved Rabat to Tarifa, or Lisbon to Tangier, and half the trip vanished from the map).
+const SNAP_KM = 15;
+interface Snap { km: number; at: LatLng }
+
+async function osrm(profile: string, locs: Loc[], depth = 0): Promise<RoutedTrip> {
+  const { trip, snaps } = await osrmRequest(profile, locs);
+  if (depth > 2 || locs.length < 2 || !snaps.some(s => s.km > SNAP_KM)) return trip;
+  return stitch(profile, locs, snaps, depth);
+}
+
+/** A crossing the routing network doesn't have (a ferry or boat), drawn straight. */
+function crossing(from: LatLng, to: LatLng): RoutedStep {
+  const km = haversineKm(from, to);
+  return { instruction: 'Ferry or boat crossing (not in the road data: check how to cross)', distanceMeters: km * 1000, durationSeconds: (km / 25) * 3600, ferry: true };
+}
+const joinLegs = (a: RoutedLeg, b: RoutedLeg): RoutedLeg => ({
+  distanceMeters: a.distanceMeters + b.distanceMeters, durationSeconds: a.durationSeconds + b.durationSeconds,
+  path: [...a.path, ...b.path], steps: [...a.steps, ...b.steps],
+});
+
+/** From one point to the next across the gap: the road to where the network ends (usually the port), then the
+ *  crossing; or the crossing first when it's the start that lies on the other side. */
+async function bridge(profile: string, a: LatLng, b: LatLng): Promise<RoutedLeg> {
+  const { trip, snaps } = await osrmRequest(profile, [{ at: a, via: false }, { at: b, via: false }]);
+  let leg = trip.legs[0];
+  if (snaps[1]?.km > SNAP_KM) {
+    const step = crossing(snaps[1].at, b);
+    leg = { ...leg, path: [...leg.path, b], steps: [...leg.steps, step], distanceMeters: leg.distanceMeters + step.distanceMeters, durationSeconds: leg.durationSeconds + step.durationSeconds };
+  }
+  if (snaps[0]?.km > SNAP_KM) {
+    const step = crossing(a, snaps[0].at);
+    leg = { ...leg, path: [a, ...leg.path], steps: [step, ...leg.steps], distanceMeters: leg.distanceMeters + step.distanceMeters, durationSeconds: leg.durationSeconds + step.durationSeconds };
+  }
+  return leg;
+}
+
+/** The trip in pieces the network does connect (runs of points on the same side), joined by crossings. Each
+ *  piece's ends are requested as stops so its legs line up; then legs are joined back between the real stops. */
+async function stitch(profile: string, locs: Loc[], snaps: Snap[], depth: number): Promise<RoutedTrip> {
+  const far = snaps.map(s => s.km > SNAP_KM);
+  const runs: number[][] = [];
+  far.forEach((f, i) => { if (i && f === far[i - 1]) runs[runs.length - 1].push(i); else runs.push([i]); });
+  const pieces: { leg: RoutedLeg; end: number }[] = [];
+  for (let r = 0; r < runs.length; r++) {
+    const run = runs[r];
+    if (run.length >= 2) {
+      const sub = run.map((i, k) => ({ at: locs[i].at, via: k > 0 && k < run.length - 1 ? locs[i].via : false }));
+      const part = await osrm(profile, sub, depth + 1);
+      const ends = run.filter((i, k) => k > 0 && !sub[k].via);
+      part.legs.forEach((leg, k) => pieces.push({ leg, end: ends[k] ?? run[run.length - 1] }));
+    }
+    if (r + 1 < runs.length) {
+      const a = run[run.length - 1], b = runs[r + 1][0];
+      pieces.push({ leg: await bridge(profile, locs[a].at, locs[b].at), end: b });
+    }
+  }
+  const legs: RoutedLeg[] = [];
+  let cur: RoutedLeg | null = null;
+  for (const p of pieces) {
+    cur = cur ? joinLegs(cur, p.leg) : p.leg;
+    if (!locs[p.end].via || p.end === locs.length - 1) { legs.push(cur); cur = null; }
+  }
+  if (cur) legs.push(cur);
+  return { legs };
+}
+
+async function osrmRequest(profile: string, locs: Loc[]): Promise<{ trip: RoutedTrip; snaps: Snap[] }> {
   const coords = locs.map(l => `${l.at.lng.toFixed(6)},${l.at.lat.toFixed(6)}`).join(';');
   const breaks = locs.map((l, i) => (l.via ? -1 : i)).filter(i => i >= 0).join(';');
   const url = `${OSRM}/${profile}/route/v1/driving/${coords}?overview=false&steps=true&geometries=geojson&waypoints=${breaks}`;
@@ -60,7 +128,8 @@ async function osrm(profile: string, locs: Loc[]): Promise<RoutedTrip> {
     if (data.code === 'Ok' && data.routes?.length) break;
   }
   if (data.code !== 'Ok' || !data.routes?.length) throw new Error(data.code === 'NoRoute' ? 'ZERO_RESULTS' : `OSRM ${data.code || res?.status || 'unreachable'}`);
-  return {
+  const snaps: Snap[] = (data.waypoints || []).map((w: any) => ({ km: (w.distance || 0) / 1000, at: { lat: w.location[1], lng: w.location[0] } }));
+  return { snaps, trip: {
     legs: data.routes[0].legs.map((leg: any): RoutedLeg => ({
       distanceMeters: leg.distance,
       durationSeconds: leg.duration,
@@ -72,7 +141,7 @@ async function osrm(profile: string, locs: Loc[]): Promise<RoutedTrip> {
         ferry: isFerryStep(st),
       })),
     })),
-  };
+  } };
 }
 
 /** Valhalla's encoded polyline (precision 6) → points. */
