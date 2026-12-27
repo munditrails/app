@@ -3,6 +3,7 @@
 // (famous trips) and classics.mjs (the usual way most people do a route). Texts are written for this app.
 // Built by build.mjs.
 
+const REPORT = (label, url) => ({ label, url });
 const WIKI = t => ({ label: `Wikipedia: ${t}`, url: `https://en.wikipedia.org/wiki/${encodeURIComponent(t.replace(/ /g, '_'))}` });
 const ROUGH = 'Main points only; the roads and tracks between them are approximate.';
 const USUAL = 'The usual stops; the line follows roads or paths near the route only approximately.';
@@ -1345,6 +1346,60 @@ export const MORE = [
       { q: 'Ulan-Ude, Russia', name: 'Ulan-Ude', by: 'train', wiki: 'Ulan-Ude', text: 'Buryat capital; the Trans-Mongolian line branches off.' },
       { q: 'Khabarovsk, Russia', name: 'Khabarovsk', by: 'train', wiki: 'Khabarovsk', text: 'Over the Amur.' },
       { q: 'Vladivostok, Russia', name: 'Vladivostok', by: 'train', wiki: 'Vladivostok', text: 'The Pacific, at kilometre 9,288.' },
+    ],
+  },
+  // ───────────────────────── Europe ─────────────────────────
+  {
+    id: 'camino-del-norte-coast',
+    title: 'Camino del Norte: from France along the coast to Santiago',
+    who: 'Classic route · the Northern Way, with the French coastal path from Bayonne',
+    when: 'Best May–June and September; busy and hot inland in August',
+    vehicle: 'On foot, about 5 weeks (34–36 stages from Irun)',
+    kind: 'walk',
+    color: '#0e7490',
+    summary: 'From Bayonne the pilgrims\' coastal way (voie du littoral) follows the Basque coast to the border bridge over the Bidasoa at Hendaye–Irun. From there the Camino del Norte runs about 825 km along Spain\'s green north coast: the Basque Country, Cantabria and Asturias, beaches, fishing towns and steep headlands, two short boat crossings, then inland across Galicia to join the Camino Francés at Arzúa, two days from Santiago. Hillier and quieter than the Francés.',
+    sources: [
+      REPORT('American Pilgrims on the Camino: Camino del Norte overview', 'https://americanpilgrims.org/?p=34076'),
+      REPORT('American Pilgrims on the Camino: La Voie Littorale (PDF)', 'https://americanpilgrims.org/wp-content/uploads/2019/04/route_littorale.pdf'),
+      REPORT('Gronze: Camino del Norte, information and stages (Spanish)', 'https://www.gronze.com/camino-norte/informacion'),
+      WIKI('Camino de Santiago'),
+    ],
+    approximate: 'The usual stage towns; the line follows paths and roads near the waymarked way only approximately. Distances from Irun: San Sebastián about 24 km, Bilbao 145, Santander 271, Gijón 479, Ribadeo 628, Arzúa 786, Santiago about 825 (guides give 815–833 km).',
+    stops: [
+      { q: 'Bayonne, France', name: 'Bayonne', wiki: 'Bayonne', text: 'Three pilgrim ways leave Bayonne; the coastal one heads for the sea.' },
+      { q: 'Bidart, France', name: 'Bidart', wiki: 'Bidart', text: 'Basque villages on the cliffs between Biarritz and Saint-Jean-de-Luz.' },
+      { q: 'Saint-Jean-de-Luz, France', name: 'Saint-Jean-de-Luz', wiki: 'Saint-Jean-de-Luz', text: 'A fishing port on a round bay; the coastal path is physical, the pilgrim way cuts through town.' },
+      { q: 'Hendaye, France', name: 'Hendaye', wiki: 'Hendaye', text: 'The last French town, with a small boat across the bay to Hondarribia as an option.' },
+      { q: 'Irun, Spain', name: 'Irun', wiki: 'Irun', text: 'Over the Bidasoa by the Santiago bridge into Spain, where the Camino del Norte begins.' },
+      { q: 'San Sebastián, Spain', name: 'San Sebastián', wiki: 'San Sebastián', text: 'Over Mount Jaizkibel to the shell-shaped bay of La Concha.' },
+      { q: 'Zarautz, Spain', name: 'Zarautz', wiki: 'Zarautz', text: 'Vineyards of txakoli above the surf beaches.' },
+      { q: 'Deba, Spain', name: 'Deba', wiki: 'Deba, Gipuzkoa', text: 'Down to the river mouth after the cliffs of the Basque Coast geopark.' },
+      { q: 'Markina-Xemein, Spain', name: 'Markina', wiki: 'Markina-Xemein', text: 'The way turns inland through green Basque valleys.' },
+      { q: 'Gernika, Spain', name: 'Gernika', wiki: 'Guernica', text: 'The town of the oak tree of the Basque assemblies, bombed in 1937.' },
+      { q: 'Bilbao, Spain', name: 'Bilbao', wiki: 'Bilbao', text: 'Into the city past the Begoña basilica; the Guggenheim on the river.' },
+      { q: 'Portugalete, Spain', name: 'Portugalete', wiki: 'Portugalete', text: 'Out along the estuary to the hanging Vizcaya Bridge, then on to the beaches.' },
+      { q: 'Castro Urdiales, Spain', name: 'Castro Urdiales', wiki: 'Castro Urdiales', text: 'Into Cantabria: a Gothic church and castle on the harbour.' },
+      { q: 'Laredo, Spain', name: 'Laredo', wiki: 'Laredo, Cantabria', text: 'Along the long beach to the point.' },
+      { q: 'Santoña, Spain', name: 'Santoña', by: 'boat', wiki: 'Santoña', text: 'A small boat across the estuary.' },
+      { q: 'Güemes, Spain', name: 'Güemes', wiki: 'Güemes', text: 'A famous albergue in the hills, then the cliffs to Somo.' },
+      { q: 'Somo, Cantabria, Spain', name: 'Somo', wiki: 'Somo', text: 'A surf beach facing Santander across the bay.' },
+      { q: 'Santander, Spain', name: 'Santander', by: 'boat', wiki: 'Santander, Spain', text: 'The small ferry across the bay to the city.' },
+      { q: 'Santillana del Mar, Spain', name: 'Santillana del Mar', wiki: 'Santillana del Mar', text: 'A stone village of noble houses and a Romanesque collegiate church, near the Altamira caves.' },
+      { q: 'Comillas, Spain', name: 'Comillas', wiki: 'Comillas', text: 'Gaudí\'s El Capricho and a seminary on the hill.' },
+      { q: 'San Vicente de la Barquera, Spain', name: 'San Vicente de la Barquera', wiki: 'San Vicente de la Barquera', text: 'A long bridge over the estuary with the Picos de Europa behind.' },
+      { q: 'Llanes, Spain', name: 'Llanes', wiki: 'Llanes', text: 'Asturias: a harbour town between the mountains and the sea.' },
+      { q: 'Ribadesella, Spain', name: 'Ribadesella', wiki: 'Ribadesella', text: 'At the mouth of the Sella.' },
+      { q: 'Villaviciosa, Spain', name: 'Villaviciosa', wiki: 'Villaviciosa, Asturias', text: 'Cider country. Just after it some pilgrims turn inland to Oviedo for the Camino Primitivo.' },
+      { q: 'Gijón, Spain', name: 'Gijón', wiki: 'Gijón', text: 'The biggest city of Asturias, on its beach.' },
+      { q: 'Avilés, Spain', name: 'Avilés', wiki: 'Avilés', text: 'An old town of arcades past the industrial edge.' },
+      { q: 'Luarca, Spain', name: 'Luarca', wiki: 'Luarca', text: 'A white fishing town in a narrow cove.' },
+      { q: 'Navia, Spain', name: 'Navia', wiki: 'Navia', text: 'Along the coast towards Galicia.' },
+      { q: 'Ribadeo, Spain', at: [43.5363, -7.041], name: 'Ribadeo', wiki: 'Ribadeo', text: 'Over the high bridge on the Eo into Galicia; the way leaves the sea for good.' },
+      { q: 'Mondoñedo, Spain', name: 'Mondoñedo', wiki: 'Mondoñedo', text: 'A small cathedral town in the hills.' },
+      { q: 'Vilalba, Spain', name: 'Vilalba', wiki: 'Vilalba', text: 'The high, rolling farmland of inland Galicia.' },
+      { q: 'Sobrado dos Monxes, Spain', name: 'Sobrado dos Monxes', wiki: 'Sobrado dos Monxes', text: 'A great Cistercian monastery where pilgrims can sleep.' },
+      { q: 'Arzúa, Spain', name: 'Arzúa', wiki: 'Arzúa', text: 'The Camino del Norte joins the Camino Francés: suddenly many more pilgrims.' },
+      { q: 'Praza do Obradoiro, Santiago de Compostela', name: 'Santiago de Compostela', wiki: 'Santiago de Compostela Cathedral', text: 'The Obradoiro square and the cathedral.' },
     ],
   },
   // ───────────────────────── Travellers' own stories ─────────────────────────
