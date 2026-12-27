@@ -49,14 +49,46 @@ export interface ReplanInput {
   /** 'avoid': the country to keep out of; 'other': the traveller's own words. */
   country?: string;
   text?: string;
+  /** The app's language: the request shows in the chat as the traveller's own words, so it's written in theirs. */
+  language?: string;
 }
 
 // Nights in open country are named "Near Serpa" / "Perto de Serpa": the planner wants the place itself.
 const town = (p: string) => p.split(',')[0].trim().replace(/^(Near|Perto de|Cerca de)\s+/i, '');
 const list = (xs: string[]) => xs.map(town).join(', ');
 
+function comoPt(travelMode: string, vehicle = '', br = false): string {
+  if (travelMode === 'BICYCLING') return 'de bicicleta';
+  if (travelMode === 'WALKING') return 'a pé';
+  if (travelMode === 'TRANSIT') return 'de transportes públicos';
+  return vehicle.startsWith('motorcycle') ? (br ? 'de moto' : 'de mota') : vehicle === 'campervan' ? (br ? 'de motorhome' : 'de autocaravana') : vehicle === '4x4' ? 'de 4x4' : 'de carro';
+}
+
+function replanPt(r: ReplanInput): string {
+  const br = r.language === 'pt-BR';
+  const como = comoPt(r.travelMode, r.vehicle, br);
+  const dias = r.days > 0 ? `${r.days} dia${r.days === 1 ? '' : 's'}` : '';
+  const onRoad = `Estou na estrada, perto de ${r.here}. ${br ? 'Replaneje' : 'Volta a planear'} o resto da viagem:`;
+  const paragens = br ? 'paradas' : 'paragens';
+  const por = (xs: string[], fit: boolean) => (xs.length ? `, por ${list(xs)}${fit ? ' se ainda couberem (tira as que não couberem)' : ''}` : '');
+  switch (r.kind) {
+    case 'behind':
+      return `${onRoad} estou com atraso. De ${r.here} a ${r.destination} ${como}${dias ? ` em ${dias}` : ''}${por(r.stops, true)}.`;
+    case 'skip': {
+      const [next, ...rest] = r.stops;
+      return `${onRoad} de ${r.here} a ${r.destination} ${como}, sem passar por ${next ? town(next) : `a próxima ${br ? 'parada' : 'paragem'}`}${por(rest, false)}${dias ? `, ${dias}` : ''}.`;
+    }
+    case 'avoid':
+      return `${onRoad} não posso passar por ${r.country} (fronteira fechada ou inseguro). De ${r.here} a ${r.destination} ${como}, evitando ${r.country} por completo: contorna por outros países${dias ? `, cerca de ${dias}` : ''}. Mantém estas ${paragens} se ficarem fora de ${r.country}: ${list(r.stops) || 'nenhuma'}.`;
+    case 'other':
+    default:
+      return `${onRoad} de ${r.here} a ${r.destination} ${como}${dias ? ` (faltam ${dias})` : ''}${r.stops.length ? `; ${paragens} que faltam: ${list(r.stops)}` : ''}. ${String(r.text || '').trim().slice(0, 500)}`;
+  }
+}
+
 /** Pure (tested): the planner request. */
 export function replanRequest(r: ReplanInput): string {
+  if (r.language?.startsWith('pt')) return replanPt(r);
   const how = howWords(r.travelMode, r.vehicle);
   const days = r.days > 0 ? `${r.days} day${r.days === 1 ? '' : 's'}` : '';
   const onRoad = `I'm on the road now, near ${r.here}. Re-plan the rest of my trip:`;

@@ -66,3 +66,15 @@ describe('stopsAheadOf', () => {
     expect(stopsAheadOf([line], stops, { lat: 38.01, lng: -8.3 })).toEqual(['B', 'C']);
   });
 });
+
+describe('replan in Portuguese', () => {
+  it('PT and BR wording', () => {
+    const pt = replanRequest({ ...base, kind: 'behind', language: 'pt-PT' });
+    expect(pt).toContain('Estou na estrada, perto de Évora');
+    expect(pt).toContain('de mota em 2 dias');
+    const br = replanRequest({ ...base, kind: 'skip', language: 'pt-BR' });
+    expect(br).toContain('de moto');
+    expect(br).toContain('sem passar por Beja');
+    expect(replanRequest({ ...base, kind: 'avoid', country: 'Espanha', language: 'pt-PT' })).toContain('evitando Espanha por completo');
+  });
+});

@@ -50,6 +50,7 @@ const ReplanPanel: React.FC<{
     ]) : null;
     const here = place?.name || known || start;
     onReplan(replanRequest({
+      language: settings.language,
       kind, here, destination: routeInfo.destination, travelMode: routeInfo.travelMode, vehicle: vehicle || vehicleOf(routeInfo),
       // Not the place they're at already, nor stops they've passed.
       stops: (position ? stopsAheadOf(paths, routeInfo.waypoints.map((w, i) => ({ name: w.location, at: w.position || routeInfo.legs?.[i]?.end })).filter(w => stops.includes(w.name)), position) : stops)
