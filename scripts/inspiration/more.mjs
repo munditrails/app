@@ -237,8 +237,8 @@ export const MORE = [
     vehicle: 'Bike, 4–6 days',
     kind: 'bike',
     color: '#0369a1',
-    summary: 'About 300 km from the foot of Aoraki / Mount Cook to the Victorian harbour of Oamaru: glacial lakes, hydro canals, the Clay Cliffs, Maori rock art and the Waitaki valley, almost all downhill to the Pacific.',
-    sources: [WIKI('Alps 2 Ocean Cycle Trail')],
+    summary: 'About 300 km from the foot of Aoraki / Mount Cook to the Victorian harbour of Oamaru: glacial lakes, hydro canals, the Clay Cliffs, Maori rock art and the Waitaki valley, almost all downhill to the Pacific. The Benmore Dam car park on Section 6 is partly closed until mid-2029 for earthquake strengthening, with riders sent round on the dam roads.',
+    sources: [{ label: 'Timaru District Council: Alps 2 Ocean latest trail information', url: 'https://www.timaru.govt.nz/alps2ocean/trail-conditions/latest-trail-information' }, WIKI('Alps 2 Ocean Cycle Trail')],
     approximate: USUAL,
     stops: [
       { q: 'Aoraki / Mount Cook Village', name: 'Aoraki / Mount Cook', wiki: 'Aoraki / Mount Cook', text: 'New Zealand\'s highest peak over the start (a short helicopter hop crosses the Tasman River).' },
@@ -259,8 +259,8 @@ export const MORE = [
     vehicle: 'On foot, 8–10 days',
     kind: 'walk',
     color: '#166534',
-    summary: 'About 96 km over the Owen Stanley Range on a single-file trail, scene of the 1942 Kokoda campaign: steep mud, river crossings, jungle villages and memorials. Walked with local guides and porters.',
-    sources: [WIKI('Kokoda Track'), WIKI('Kokoda Track campaign')],
+    summary: 'About 96 km over the Owen Stanley Range on a single-file trail, scene of the 1942 Kokoda campaign: steep mud, river crossings, jungle villages and memorials. Walked with local guides and porters. Landowner blockades still flare up: in January 2026 they forced at least one group trek to be postponed, so go with a licensed operator who follows the local situation.',
+    sources: [{ label: 'IB News: blockades postpone Kokoda leadership trek (Jan 2026)', url: 'https://ibnews.com.au/blockades-postpone-kokoda-leadership-trek/' }, WIKI('Kokoda Track'), WIKI('Kokoda Track campaign')],
     approximate: 'Villages on the trail; the line is drawn straight between them.',
     route: 'line',
     stops: [
@@ -280,8 +280,8 @@ export const MORE = [
     vehicle: 'Off-road motorcycle or desert car',
     kind: 'rally',
     color: '#ca8a04',
-    summary: 'A two-day off-road race from Alice Springs south to the community of Aputula (Finke) and back, about 450 km in all on a sandy, whooped-out track beside the old Ghan railway. One of the toughest off-road races in Australia; spectators camp along the track.',
-    sources: [WIKI('Finke Desert Race')],
+    summary: 'A two-day off-road race from Alice Springs south to the community of Aputula (Finke) and back, about 450 km in all on a sandy, whooped-out track beside the old Ghan railway. One of the toughest off-road races in Australia; spectators camp along the track. The 50th race ran in June 2026: David Walsh took his sixth bike win, equalling Toby Price\'s record, and Travis Robinson won the cars for the second year running in what he said was his last Finke as a driver.',
+    sources: [{ label: 'Motorcycling Australia: Walsh makes it six King of the Desert titles', url: 'https://www.ma.org.au/walsh-makes-dream-finke-return-to-make-it-six-king-of-the-desert-titles/' }, { label: 'Speedcafe: Travis Robinson wins the 2026 Finke', url: 'https://speedcafe.com/motorsport-news-2026-finke-desert-race-results-travis-robinson-wins-comments-reaction-retirement-details-toby-price/' }, WIKI('Finke Desert Race')],
     approximate: 'Start and turnaround; the race track is drawn along nearby roads.',
     stops: [
       { q: 'Alice Springs, Northern Territory', name: 'Alice Springs', wiki: 'Alice Springs', text: 'The start, on the south side of town.' },
@@ -347,8 +347,8 @@ export const MORE = [
     vehicle: 'On foot with a licensed guide, 4–5 days',
     kind: 'walk',
     color: '#047857',
-    summary: 'About 45 km there and back through the jungle of the Sierra Nevada de Santa Marta to Teyuna, a city of the Tairona people built centuries before Machu Picchu: river crossings, Kogui villages and about 1,200 stone steps up to its terraces.',
-    sources: [WIKI('Ciudad Perdida')],
+    summary: 'About 45 km there and back through the jungle of the Sierra Nevada de Santa Marta to Teyuna, a city of the Tairona people built centuries before Machu Picchu: river crossings, Kogui villages and about 1,200 stone steps up to its terraces. Since April 2026 a new access system for the Teyuna park requires every expedition to hold a minimum-impact certification; book early for the mid-year holidays.',
+    sources: [{ label: 'Calendario de Colombia: new access rules for Ciudad Perdida (2026)', url: 'https://www.calendariodecolombia.com/noticia/sierra-nevada-de-santa-marta-redefine-el-acceso-a-ciudad-perdida-con-nuevas-medidas-de-proteccion-nwd1lt' }, WIKI('Ciudad Perdida')],
     approximate: 'Start and the Lost City; the trail is drawn straight.',
     route: 'line',
     stops: [
