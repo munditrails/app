@@ -34,7 +34,8 @@ describe('routes across a gap in the road network', () => {
     expect(haversineKm(day2.path[0], seville)).toBeLessThan(1);
     expect(haversineKm(day2.path[day2.path.length - 1], rabat)).toBeLessThan(1);
     expect(day2.steps.some(s => s.ferry)).toBe(true);
-    expect(day2.path.some(p => haversineKm(p, TARIFA) < 1)).toBe(true);
+    // By the real ferry line (Algeciras – Tanger Med), not a straight line from wherever the road data stops.
+    expect(day2.path.some(p => haversineKm(p, { lat: 36.128, lng: -5.443 }) < 1)).toBe(true);
     expect(haversineKm(trip.legs[2].path[trip.legs[2].path.length - 1], marrakech)).toBeLessThan(1);
   });
 
