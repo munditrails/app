@@ -1080,6 +1080,9 @@ export const PT: Record<string, string> = {
   'Next: plan its budget, and keep your bookings and documents with it, in the ☰ menu.': 'A seguir: planeie o orçamento e guarde as reservas e documentos com a viagem, no menu ☰.',
   'Save this trip to plan its budget and keep your bookings and documents with it.': 'Guarde esta viagem para planear o orçamento e ter as reservas e documentos com ela.',
   'to save this trip, plan its budget and keep your bookings and documents with it.': 'para guardar esta viagem, planear o orçamento e ter as reservas e documentos com ela.',
+  'Tap to go back to the chat': 'Toque para voltar à conversa',
+  'Show chat': 'Mostrar conversa',
+  'See the map': 'Ver o mapa',
 };
 
 /** Brazilian Portuguese: the European text, except where Brazil says it differently. */
