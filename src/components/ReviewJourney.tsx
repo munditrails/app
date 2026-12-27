@@ -125,6 +125,13 @@ const ReviewJourney: React.FC<Props> = ({ submission: sub, uid, onBack, onPublis
               <input value={s.date || ''} onChange={e => editStop(i, { date: e.target.value })} aria-label={t('Date')} placeholder={t('Date')} className={`${field} w-28 shrink-0`} />
             </div>
             <textarea value={s.text} onChange={e => editStop(i, { text: e.target.value })} rows={3} aria-label={t('Text for {place}', { place: s.name })} className={field} />
+            {s.photo && (
+              // A photo of the wrong thing (a fish called Bonito): take it out.
+              <div className="flex items-center gap-2">
+                <img src={s.photo.url} alt="" className="h-10 w-14 rounded object-cover" />
+                <button onClick={() => editStop(i, { photo: undefined })} className="text-[11px] font-semibold text-red-700 hover:underline">{t('Remove photo')}</button>
+              </div>
+            )}
           </li>
         ) : (
           <li key={i} className="text-[11px] text-slate-700"><b>{i + 1}. {s.name}</b>{s.date ? ` · ${s.date}` : ''} · {s.text}</li>

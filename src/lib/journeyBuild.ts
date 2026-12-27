@@ -63,18 +63,38 @@ async function roadLine(a: Pt, b: Pt): Promise<{ km: number; line: Pt[] } | null
   } catch { return null; }
 }
 
-/** The lead photo of a place's Wikipedia article, only when it's on Wikimedia Commons (free licences only). */
-export async function placePhoto(place: string): Promise<JourneyPhoto | undefined> {
+const PHOTO_NEAR_KM = 30;
+const plain = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+async function summaryPhoto(title: string, at?: Pt): Promise<JourneyPhoto | undefined> {
+  const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`, { signal: AbortSignal.timeout(10000) });
+  if (!res.ok) return undefined;
+  const data = await res.json();
+  // The article must be about this place: one with coordinates near the stop ("Bonito" alone is a fish).
+  if (at) {
+    const c = data?.coordinates;
+    if (!c || kmBetween(at, [c.lat, c.lon]) > PHOTO_NEAR_KM) return undefined;
+  }
+  const src: string = data?.thumbnail?.source || '';
+  const m = src.match(/\/wikipedia\/commons\/thumb\/[0-9a-f]\/[0-9a-f]{2}\/([^/]+)\//);
+  // Drawings (SVG: road signs, maps, flags, logos) don't illustrate a place.
+  if (!m || data.type === 'disambiguation' || /\.svg$/i.test(decodeURIComponent(m[1]))) return undefined;
+  return { url: src.replace(/\/\d+px-/, '/500px-').replace(/\?.*$/, '').replace('://thumb.wikimedia.org/', '://upload.wikimedia.org/'), page: data.title, source: `https://commons.wikimedia.org/wiki/File:${m[1]}`, credit: 'Wikimedia Commons', license: 'free licence' };
+}
+
+/** The lead photo of a place's Wikipedia article, only when it's on Wikimedia Commons (free licences only). With the
+ *  stop's position, only an article about a place near it: the plain name first, else the articles near the spot whose
+ *  title starts with the name ("Bonito, Mato Grosso do Sul"). No photo rather than a wrong one. */
+export async function placePhoto(place: string, at?: Pt): Promise<JourneyPhoto | undefined> {
   try {
-    const title = place.split(',')[0].trim().replace(/ /g, '_');
-    const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`, { signal: AbortSignal.timeout(10000) });
-    if (!res.ok) return undefined;
-    const data = await res.json();
-    const src: string = data?.thumbnail?.source || '';
-    const m = src.match(/\/wikipedia\/commons\/thumb\/[0-9a-f]\/[0-9a-f]{2}\/([^/]+)\//);
-    // Drawings (SVG: road signs, maps, flags, logos) don't illustrate a place.
-    if (!m || data.type === 'disambiguation' || /\.svg$/i.test(decodeURIComponent(m[1]))) return undefined;
-    return { url: src.replace(/\/\d+px-/, '/500px-').replace(/\?.*$/, '').replace('://thumb.wikimedia.org/', '://upload.wikimedia.org/'), page: data.title, source: `https://commons.wikimedia.org/wiki/File:${m[1]}`, credit: 'Wikimedia Commons', license: 'free licence' };
+    const name = place.split(',')[0].trim();
+    const first = await summaryPhoto(name, at);
+    if (first || !at) return first;
+    const geo = await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=geosearch&gscoord=${at[0]}|${at[1]}&gsradius=10000&gslimit=20&format=json&origin=*`, { signal: AbortSignal.timeout(10000) });
+    const hits: { title: string }[] = geo.ok ? (await geo.json())?.query?.geosearch || [] : [];
+    const want = plain(name);
+    const match = hits.find(h => plain(h.title) === want || plain(h.title).startsWith(`${want} `));
+    return match ? await summaryPhoto(match.title, at) : undefined;
   } catch { return undefined; }
 }
 
@@ -106,7 +126,7 @@ export async function buildJourney(draft: JourneyDraft, onProgress: (step: strin
   }
   for (const [i, s] of stops.entries()) {
     onProgress(`photos ${i + 1}/${stops.length}`);
-    const photo = await placePhoto(s.place || s.name);
+    const photo = await placePhoto(s.place || s.name, s.at);
     if (photo) s.photo = photo;
   }
   const all = legs.flatMap(l => l.line);

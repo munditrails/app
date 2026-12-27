@@ -1089,6 +1089,7 @@ export const PT: Record<string, string> = {
   'Stop name': 'Nome da paragem',
   'Date': 'Data',
   'Names and texts only: the places on the map stay where they are.': 'Só nomes e textos: os locais no mapa ficam onde estão.',
+
 };
 
 /** Brazilian Portuguese: the European text, except where Brazil says it differently. */
