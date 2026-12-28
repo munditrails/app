@@ -1,0 +1,30 @@
+# Borders and papers: refreshes the visa rules (Passport Index Data) and the driving notes (UK travel advice) once a
+# month and commits them when they changed (public/borders, src/lib/countryCodes.ts). See scripts/borders/build.mjs.
+name: Borders data
+on:
+  schedule:
+    - cron: '41 3 2 * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: borders-data
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/borders/build.mjs
+      - name: Commit if changed
+        run: |
+          git add public/borders src/lib/countryCodes.ts
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Borders data: monthly refresh"
+          git push

@@ -11,6 +11,7 @@ import { auth } from '../firebase';
 import { checkAdmin, loadPendingSubmissions, loadPublished, loadSubmission, summarize, unpublishJourney, type Submission } from '../lib/inspirationStore';
 import AddJourneyChat from './AddJourneyChat';
 import ReviewJourney from './ReviewJourney';
+import { watchMap } from '../lib/usageBeacon';
 import ImportJourney from './ImportJourney';
 import { SafetyButton, SafetyLayer, SafetyPanel } from './SafetyLayer';
 import { GLOBE_STYLE, closeSatellite, libertyStyle, singleNames, DEM_SOURCE, HILLSHADE_LAYER } from '../lib/mapStyle';
@@ -28,6 +29,8 @@ interface Props {
   onPlan: (prompt: string) => void;
   /** Opens the login dialog. */
   onLogin?: () => void;
+  /** A journey to open (from the planner's "others have travelled this way"); `n` changes on each request. */
+  open?: { id: string; n: number } | null;
 }
 
 /** The buttons at the map's top left: one size. */
@@ -169,7 +172,7 @@ const StopCard: React.FC<{ journey: Journey; index: number; onPlan: (prompt: str
   );
 };
 
-const InspirationView: React.FC<Props> = ({ onPlan, onLogin }) => {
+const InspirationView: React.FC<Props> = ({ onPlan, onLogin, open }) => {
   const { t, dist, locale, settings } = useSettings();
   const [list, setList] = useState<JourneySummary[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -311,11 +314,13 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin }) => {
   };
   const selectRef = useRef(select);
   selectRef.current = select;
+  useEffect(() => { if (open?.id) selectRef.current(open.id); }, [open?.id, open?.n]);
 
   // The map, once.
   useEffect(() => {
     if (!container.current) return;
     const map = new maplibregl.Map({ container: container.current, style: GLOBE_STYLE, center: [10, 25], zoom: narrow() ? 0.9 : 1.9, attributionControl: { compact: true } });
+    watchMap(map, 'map-globe');
     // The globe sits beside the panel (desktop) or above the sheet (phones).
     map.setPadding(narrow() ? { top: 60, bottom: Math.round((container.current.clientHeight || 800) * 0.45), left: 0, right: 0 } : { left: 380, top: 40, right: 0, bottom: 0 });
     // A globe: the journeys wrap round the world as they did. It turns slowly until the visitor touches it.
@@ -540,8 +545,15 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin }) => {
           <span className="h-1.5 w-12 rounded-full bg-slate-300" />
         </button>
         {reviewing && uid ? (
-          <ReviewJourney submission={reviewing} uid={uid} onBack={() => review(null)}
-            onPublished={(j) => { setPublished(list => [j, ...list]); setQueue(q => q.filter(x => x.id !== reviewing.id)); }} />
+          <ReviewJourney submission={reviewing} uid={uid} onBack={() => review(null)} onEdit={setPreview}
+            onPublished={(j) => { setPublished(list => [j, ...list]); setQueue(q => q.filter(x => x.id !== reviewing.id)); }}
+            onRejected={() => setQueue(q => q.filter(x => x.id !== reviewing.id))} />
+        ) : !uid && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('review') ? (
+          // The review link from the admin email, opened while logged out.
+          <div className="space-y-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+            <p>{t('Log in with your admin account to open the journey to review.')}</p>
+            <button onClick={() => onLogin?.()} className="rounded-md bg-emerald-700 px-3 py-1.5 font-bold text-white hover:bg-emerald-800">{t('Log in')}</button>
+          </div>
         ) : adding ? (
           <div className="space-y-2">
             <h2 className="flex items-center gap-1.5 text-sm font-bold uppercase tracking-wide text-emerald-800"><Plus size={16} />{t('Add your journey')}</h2>
@@ -553,7 +565,13 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin }) => {
                   <p className="text-[11px] text-slate-600">{[preview.who, preview.when, preview.vehicle].filter(Boolean).join(' · ')}</p>
                 </div>
                 <p className="text-[11px] text-slate-700">{preview.summary}</p>
-                <ol className="space-y-0.5">{preview.stops.map((s, i) => <li key={i} className="text-[11px] text-slate-700"><b>{i + 1}. {s.name}</b>{s.date ? ` · ${s.date}` : ''}</li>)}</ol>
+                <ol className="space-y-1.5">{preview.stops.map((s, i) => (
+                  <li key={i} className="text-[11px] text-slate-700">
+                    <b>{i + 1}. {s.name}</b>{s.date ? ` · ${s.date}` : ''}
+                    {/* What will show at this stop, so it can be checked before sending. */}
+                    {s.text && <p className="mt-0.5 whitespace-pre-line leading-snug text-slate-600">{s.text}</p>}
+                  </li>
+                ))}</ol>
               </div>
             )}
           </div>

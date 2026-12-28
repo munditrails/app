@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useRef, useEffect, useMemo, lazy, Suspense } from 'react';
+import { vehicleOf } from './lib/replan';
 // The map (MapLibre, OpenStreetMap) is loaded after the first paint.
 const MapView = lazy(() => import('./components/Map'));
 const SafetyLayer = lazy(() => import('./components/SafetyLayer').then(m => ({ default: m.SafetyLayer })));
@@ -205,7 +206,9 @@ const App: React.FC = () => {
   const [user, setUser] = useState<any>(null);
   const [hasChanges, setHasChanges] = useState(false);
   const [expeditionName, setExpeditionName] = useState('');
-  const [showWelcome, setShowWelcome] = useState(true);
+  // The review link in the admin email (?review=<id>) goes straight to the Mappa Mundi, where the review opens.
+  const reviewLink = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('review');
+  const [showWelcome, setShowWelcome] = useState(!reviewLink);
   const [initialPrompt, setInitialPrompt] = useState('');
   // A planner request from the Inspiration map ("plan this stretch").
   const [plannerRequest, setPlannerRequest] = useState<{ text: string; n: number } | null>(null);
@@ -221,7 +224,7 @@ const App: React.FC = () => {
     setBudgetSettings(prev => prev && { ...prev, currency: appSettings.currency });
   }, [appSettings.currency]);
   // Top tabs: the map (Route), the Budget table or the Documents bucket.
-  const [view, setView] = useState<AppView>('route');
+  const [view, setView] = useState<AppView>(reviewLink ? 'inspire' : 'route');
   // Ride mode: the day being ridden, the live position and whether the map follows it.
   const [rideDay, setRideDay] = useState(0);
   const [ridePos, setRidePos] = useState<{ lat: number; lng: number } | undefined>(undefined);
@@ -1009,19 +1012,31 @@ const App: React.FC = () => {
 
   // Each day's path, for the budget's toll estimate.
   const legPaths = useMemo(() => (trip?.legs || []).map(leg => leg.path), [trip]);
-  // Budget and Documents appear with a route (a new one or a saved one opened); the first time, a hint points at them.
+  // Budget and Documents appear with a route (a new one or a saved one opened). After the first save, a hint points
+  // at them as the next steps (not on the first route: that's the moment to look at the map, not a popup).
   const toolsUnlocked = Boolean(routeInfo);
   const [toolsHint, setToolsHint] = useState(false);
-  useEffect(() => {
-    if (!routeInfo) return;
-    try { if (localStorage.getItem('mt-tools-hint')) return; localStorage.setItem('mt-tools-hint', '1'); } catch { return; }
+  const firstSaveHint = useCallback(() => {
+    try { if (localStorage.getItem('mt-saved-hint')) return; localStorage.setItem('mt-saved-hint', '1'); } catch { return; }
     setToolsHint(true);
-  }, [routeInfo]);
+  }, []);
   // No route any more (a new trip): back to the map; opening Budget or Documents ends the hint.
   useEffect(() => { if (!routeInfo && (view === 'budget' || view === 'documents')) setView('route'); }, [routeInfo, view]);
   useEffect(() => { if (view === 'budget' || view === 'documents') setToolsHint(false); }, [view]);
   // "Safety on this route": the safety pins over the route map.
   const [routeSafetyOn, setRouteSafetyOn] = useState(false);
+  // "Others have travelled this way" in the trip briefing: open that journey on Mappa Mundi.
+  const [openJourney, setOpenJourney] = useState<{ id: string; n: number } | null>(null);
+  useEffect(() => {
+    const open = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      if (!id) return;
+      setView('inspire');
+      setOpenJourney(o => ({ id, n: (o?.n || 0) + 1 }));
+    };
+    window.addEventListener('mt-open-journey', open);
+    return () => window.removeEventListener('mt-open-journey', open);
+  }, []);
   const showSafetyItem = useCallback((kind: string, i: number, at: [number, number]) => {
     setRouteSafetyOn(true);
     setView('route');
@@ -1224,6 +1239,7 @@ const App: React.FC = () => {
       setToast(failed
         ? { message: tr("Saved, but {n} file(s) couldn't be uploaded (is Firebase Storage enabled?). Booking details were saved.", { n: failed }), type: 'error' }
         : { message: tr('Expedition saved successfully!'), type: 'success' });
+      if (isNew && !failed) firstSaveHint();
     } catch (err) {
       setToast({ message: tr('Failed to save expedition.'), type: 'error' });
       try { handleFirestoreError(err, OperationType.CREATE, path); } catch { /* logged */ }
@@ -1418,10 +1434,15 @@ const App: React.FC = () => {
               onExportGpx={handleExportGpx}
               onClose={() => setView('route')}
               gotoRequest={gotoRequest}
+              vehicle={vehicleOf({ vehicle: vehicle || undefined, style: tripStyle })}
+              onReplan={(text) => {
+                setView('route');
+                setPlannerRequest(r => ({ text, n: (r?.n || 0) + 1 }));
+              }}
             /></Suspense>
           )}
           {view === 'inspire' && (
-            <Suspense fallback={null}><InspirationView onLogin={() => setShowLogin(true)} onPlan={(text) => {
+            <Suspense fallback={null}><InspirationView open={openJourney} onLogin={() => setShowLogin(true)} onPlan={(text) => {
               setView('route');
               setPlannerRequest(r => ({ text, n: (r?.n || 0) + 1 }));
             }} /></Suspense>

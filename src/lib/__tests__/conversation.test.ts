@@ -182,3 +182,12 @@ describe('travel style', () => {
     expect(mergeIntent(prev, { ...intent, travelMode: 'DRIVING', travelModeStated: true }, 'actually by moto').ride).toBe('');
   });
 });
+
+describe('needsCheckNote', () => {
+  it('flags replies about things that change', async () => {
+    const { needsCheckNote } = await import('../conversation');
+    expect(needsCheckNote('Get your e-visa for Mauritania before the border.')).toBe(true);
+    expect(needsCheckNote('O passo pode estar fechado em maio.')).toBe(true);
+    expect(needsCheckNote('Lovely coastal riding with great seafood in Peniche.')).toBe(false);
+  });
+});

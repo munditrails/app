@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { getTripBriefing } from '../lib/tripBriefingStore';
 import { useSettings, getSettings, t as tr } from '../lib/settings';
 import { authFetch, checkLimit, LimitError, refreshAccount, openLogin } from '../lib/account';
 import { Sparkles, Send, Loader2 } from 'lucide-react';
@@ -6,6 +7,7 @@ import { TripIntent, TripStyle } from '../types';
 import { PlanSummary, Question, Topic, summaryText, nextQuestion, applyAnswer, changesRoute, mentionsTravelMode, mergeIntent, vehicleNote, styleOf, profileLine } from '../lib/conversation';
 import { profileForAI, rememberPlan } from '../lib/profile';
 import { cn } from '../lib/utils';
+import { needsCheckNote } from '../lib/conversation';
 import { downServices, report, SERVICE_NAMES, SERVICE_ROLES } from '../lib/serviceHealth';
 import { startPlan, stageDone } from '../lib/planTimer';
 import { randomExample } from '../lib/examples';
@@ -47,7 +49,9 @@ async function requestPlan(prompt: string, history: Message[], current: TripInte
     // The current plan travels with the request, so the AI changes only what the user asks.
     // The traveller's habits from earlier trips: defaults for a new trip (the AI uses them only when starting fresh).
     // The browser's time zone (e.g. Europe/Lisbon): roughly where they are, for a request that doesn't say where it starts.
-    body: JSON.stringify({ prompt, history: history.map(({ role, text }) => ({ role, text })), current, language: getSettings().language, profile: current ? undefined : profileForAI(), timeZone: browserTimeZone() }),
+    body: JSON.stringify({ prompt, history: history.map(({ role, text }) => ({ role, text })), current, language: getSettings().language, profile: current ? undefined : profileForAI(), timeZone: browserTimeZone(),
+      // What the trip briefing found on the route on the map (weather, advice, visas, fuel…), so answers match it.
+      briefing: current ? getTripBriefing() || undefined : undefined }),
   });
   await checkLimit(response);
   refreshAccount();
@@ -307,6 +311,9 @@ const AIAgent: React.FC<AIAgentProps> = ({ onPlanTrip, initialPrompt, startDate,
               }`}>
                 {msg.text}
               </div>
+              {msg.role !== 'user' && needsCheckNote(msg.text) && (
+                <p className="mt-0.5 max-w-[85%] px-1 text-[10px] leading-snug text-slate-500">{t('Rules on visas and borders change: check official sources.')}</p>
+              )}
               {msg.question && (
                 <div className="mt-1.5 flex max-w-[95%] flex-wrap items-center gap-1.5">
                   {msg.question.dateInput && !msg.answer && (

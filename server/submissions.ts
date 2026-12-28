@@ -21,7 +21,7 @@ export interface SubmissionEnv {
 
 export interface ChatTurn { role: 'user' | 'assistant'; text: string }
 
-export function buildJourneyChatPrompt(messages: ChatTurn[], draft: unknown, language: string, material: string): string {
+export function buildJourneyChatPrompt(messages: ChatTurn[], draft: unknown, language: string, material: string, again = false): string {
   const talk = messages.slice(-14).map(m => `${m.role === 'user' ? 'Traveller' : 'You'}: ${m.text.slice(0, 3000)}`).join('\n');
   return `You help a traveller add a journey they made to a public map of inspiring adventures (overland trips by motorcycle,
 bicycle, on foot, 4x4, etc.). They can share a link to their blog, send a document, or describe the route; you turn it
@@ -32,7 +32,9 @@ ${talk || '(none)'}
 
 Current version of the journey (JSON, empty if none yet):
 ${draft ? JSON.stringify(draft).slice(0, 20000) : '{}'}
-${material ? '\nThe traveller just shared the attached material (a page or a document): read the journey from it.\n' : ''}
+${material ? (again
+    ? '\nThe material the traveller shared earlier (a page or a document) is attached again so you can go back to it: use it for what they ask now (e.g. more detail from it), keeping the journey as drafted unless they ask for changes.\n'
+    : '\nThe traveller just shared the attached material (a page or a document): read the journey from it.\n') : ''}
 Answer with:
 - reply: a short, friendly message (1-4 sentences) in the traveller's language (${language || 'the language they write in'}).
   Say what you drew and ask for the single most useful missing or doubtful thing (the order of places, where it started or
@@ -46,8 +48,11 @@ Answer with:
   - stops in travel order (3 to 40): name (short label), place (a geocodable modern place with its country, e.g.
     "Khorog, Tajikistan"; for a road or region, the town in its middle), date ("" if unknown), by (how they got there
     from the previous stop: "ride", "walk", "truck", "bus", "train", "ferry", "boat" or "flight"; the first stop "ride"),
-    text (1-3 sentences in your own words about that stop, from what the traveller said).
-Only use what the traveller or their material says; never invent places, dates or events. If there is nothing to draw
+    text (1-3 sentences in your own words about that stop, from what the traveller said; up to 6 when they ask
+    for more detail and their material has it: what happened there, the road, the weather, who they met).
+Only use what the traveller or their material says; never invent places, dates or events.
+If they ask for more from a document or page and none is attached to this message (the page was reloaded), say so
+plainly and ask them to attach the file or send the link again; never ask them to paste its text. If there is nothing to draw
 yet, return an empty stops list and ask how they'd like to share the journey.`;
 }
 

@@ -55,26 +55,78 @@ export function simplify(points: Pt[], tol = 0.01): Pt[] {
 }
 const round = (line: Pt[]) => line.map(([lat, lng]) => [Math.round(lat * 1e4) / 1e4, Math.round(lng * 1e4) / 1e4] as Pt);
 
-async function roadLine(a: Pt, b: Pt): Promise<{ km: number; line: Pt[] } | null> {
+async function osrmLine(a: Pt, b: Pt, profile = 'routed-car/route/v1/driving'): Promise<{ km: number; waterKm: number; line: Pt[] } | null> {
   try {
-    const res = await fetch(`${SERVICES.osrm}/routed-car/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`, { signal: AbortSignal.timeout(30000) });
+    const res = await fetch(`${SERVICES.osrm}/${profile}/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson&steps=true`, { signal: AbortSignal.timeout(30000) });
     const r = res.ok ? (await res.json()).routes?.[0] : null;
-    return r ? { km: r.distance / 1000, line: r.geometry.coordinates.map(([lng, lat]: number[]) => [lat, lng] as Pt) } : null;
+    if (!r) return null;
+    const waterKm = (r.legs || []).flatMap((l: { steps?: { mode?: string; distance: number }[] }) => l.steps || [])
+      .filter((x: { mode?: string }) => x.mode === 'ferry').reduce((sum: number, x: { distance: number }) => sum + x.distance, 0) / 1000;
+    return { km: r.distance / 1000, waterKm, line: r.geometry.coordinates.map(([lng, lat]: number[]) => [lat, lng] as Pt) };
   } catch { return null; }
 }
+const roadLine = (a: Pt, b: Pt) => osrmLine(a, b);
+/** A boat leg along the riverboat and ferry lines OpenStreetMap has (the walking profile takes ferries): only when most of
+ *  it is on water and it isn't a long detour, else nothing ("by boat" drawn by road would mislead). */
+async function waterLine(a: Pt, b: Pt): Promise<{ km: number; line: Pt[] } | null> {
+  const r = await osrmLine(a, b, 'routed-foot/route/v1/foot');
+  return r && r.waterKm >= r.km * 0.6 && r.km < kmBetween(a, b) * 2.5 ? r : null;
+}
 
-/** The lead photo of a place's Wikipedia article, only when it's on Wikimedia Commons (free licences only). */
-export async function placePhoto(place: string): Promise<JourneyPhoto | undefined> {
+/** The line of each leg between stops: roads for riding legs, river and sea ferry lines for boat legs (a "ferry" leg with
+ *  no ferry line known goes by road: a crossing at the end of a ride), else a gentle curve. */
+export async function routeLegs(stops: Pick<JourneyStop, 'at' | 'by'>[], onProgress: (step: string) => void = () => undefined): Promise<JourneyLeg[]> {
+  const legs: JourneyLeg[] = [];
+  for (let i = 1; i < stops.length; i++) {
+    onProgress(`routes ${i}/${stops.length - 1}`);
+    const a = stops[i - 1].at, b = stops[i].at, by = stops[i].by || 'ride';
+    const straight = kmBetween(a, b);
+    let line = arc(a, b, Math.max(2, Math.min(48, Math.round(straight / 100)))), km = straight, exact = false;
+    if (ON_ROAD.has(by)) {
+      const r = await roadLine(a, b);
+      if (r && r.km < straight * 3) { line = r.line; km = r.km; exact = true; }
+    } else if ((by === 'boat' || by === 'ferry') && straight > 2) {
+      const w = await waterLine(a, b);
+      const r = w || (by === 'ferry' ? await roadLine(a, b) : null);
+      if (r && (w || r.km < straight * 2)) { line = r.line; km = r.km; exact = true; }
+    }
+    legs.push({ by, km: Math.round(km), line: round(simplify(line, exact ? 0.01 : 0.05)) });
+  }
+  return legs;
+}
+
+const PHOTO_NEAR_KM = 30;
+const plain = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+async function summaryPhoto(title: string, at?: Pt): Promise<JourneyPhoto | undefined> {
+  const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`, { signal: AbortSignal.timeout(10000) });
+  if (!res.ok) return undefined;
+  const data = await res.json();
+  // The article must be about this place: one with coordinates near the stop ("Bonito" alone is a fish).
+  if (at) {
+    const c = data?.coordinates;
+    if (!c || kmBetween(at, [c.lat, c.lon]) > PHOTO_NEAR_KM) return undefined;
+  }
+  const src: string = data?.thumbnail?.source || '';
+  const m = src.match(/\/wikipedia\/commons\/thumb\/[0-9a-f]\/[0-9a-f]{2}\/([^/]+)\//);
+  // Drawings (SVG: road signs, maps, flags, logos) don't illustrate a place.
+  if (!m || data.type === 'disambiguation' || /\.svg$/i.test(decodeURIComponent(m[1]))) return undefined;
+  return { url: src.replace(/\/\d+px-/, '/500px-').replace(/\?.*$/, '').replace('://thumb.wikimedia.org/', '://upload.wikimedia.org/'), page: data.title, source: `https://commons.wikimedia.org/wiki/File:${m[1]}`, credit: 'Wikimedia Commons', license: 'free licence' };
+}
+
+/** The lead photo of a place's Wikipedia article, only when it's on Wikimedia Commons (free licences only). With the
+ *  stop's position, only an article about a place near it: the plain name first, else the articles near the spot whose
+ *  title starts with the name ("Bonito, Mato Grosso do Sul"). No photo rather than a wrong one. */
+export async function placePhoto(place: string, at?: Pt): Promise<JourneyPhoto | undefined> {
   try {
-    const title = place.split(',')[0].trim().replace(/ /g, '_');
-    const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`, { signal: AbortSignal.timeout(10000) });
-    if (!res.ok) return undefined;
-    const data = await res.json();
-    const src: string = data?.thumbnail?.source || '';
-    const m = src.match(/\/wikipedia\/commons\/thumb\/[0-9a-f]\/[0-9a-f]{2}\/([^/]+)\//);
-    // Drawings (SVG: road signs, maps, flags, logos) don't illustrate a place.
-    if (!m || data.type === 'disambiguation' || /\.svg$/i.test(decodeURIComponent(m[1]))) return undefined;
-    return { url: src.replace(/\/\d+px-/, '/500px-').replace(/\?.*$/, '').replace('://thumb.wikimedia.org/', '://upload.wikimedia.org/'), page: data.title, source: `https://commons.wikimedia.org/wiki/File:${m[1]}`, credit: 'Wikimedia Commons', license: 'free licence' };
+    const name = place.split(',')[0].trim();
+    const first = await summaryPhoto(name, at);
+    if (first || !at) return first;
+    const geo = await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=geosearch&gscoord=${at[0]}|${at[1]}&gsradius=10000&gslimit=20&format=json&origin=*`, { signal: AbortSignal.timeout(10000) });
+    const hits: { title: string }[] = geo.ok ? (await geo.json())?.query?.geosearch || [] : [];
+    const want = plain(name);
+    const match = hits.find(h => plain(h.title) === want || plain(h.title).startsWith(`${want} `));
+    return match ? await summaryPhoto(match.title, at) : undefined;
   } catch { return undefined; }
 }
 
@@ -92,21 +144,10 @@ export async function buildJourney(draft: JourneyDraft, onProgress: (step: strin
     stops.push({ name: s.name, place: s.place, at: [Math.round(at.lat * 1e4) / 1e4, Math.round(at.lng * 1e4) / 1e4], text: s.text, ...(s.date ? { date: s.date } : {}), ...(i > 0 && s.by !== 'ride' ? { by: s.by } : {}) });
   }
   if (stops.length < 2) throw new Error('Fewer than two places could be found on the map.');
-  const legs: JourneyLeg[] = [];
-  for (let i = 1; i < stops.length; i++) {
-    onProgress(`routes ${i}/${stops.length - 1}`);
-    const a = stops[i - 1].at, b = stops[i].at, by = stops[i].by || 'ride';
-    const straight = kmBetween(a, b);
-    let line = arc(a, b, Math.max(2, Math.min(48, Math.round(straight / 100)))), km = straight, exact = false;
-    if (ON_ROAD.has(by)) {
-      const r = await roadLine(a, b);
-      if (r && r.km < straight * 3) { line = r.line; km = r.km; exact = true; }
-    }
-    legs.push({ by, km: Math.round(km), line: round(simplify(line, exact ? 0.01 : 0.05)) });
-  }
+  const legs = await routeLegs(stops, onProgress);
   for (const [i, s] of stops.entries()) {
     onProgress(`photos ${i + 1}/${stops.length}`);
-    const photo = await placePhoto(s.place || s.name);
+    const photo = await placePhoto(s.place || s.name, s.at);
     if (photo) s.photo = photo;
   }
   const all = legs.flatMap(l => l.line);

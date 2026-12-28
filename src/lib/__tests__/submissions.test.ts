@@ -35,3 +35,12 @@ describe('journey lines', () => {
     expect(landPieces([legs[1]])).toHaveLength(1);
   });
 });
+
+describe('journey chat: material shared earlier', () => {
+  it('says the material is attached again, to go back to it', () => {
+    const p = buildJourneyChatPrompt([{ role: 'user', text: 'add more text from the pdf' }], { title: 'x' }, 'pt', 'trip.pdf', true);
+    expect(p).toContain('shared earlier');
+    expect(p).not.toContain('just shared');
+    expect(buildJourneyChatPrompt([], null, 'pt', 'trip.pdf')).toContain('just shared');
+  });
+});

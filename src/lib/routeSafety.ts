@@ -1,11 +1,12 @@
 // Overland safety along a planned route: the countries it crosses (in order, with their advice level), the advice
 // areas, news incidents and natural hazards close to it. Uses the same data as the safety layer (/api/safety) and the
 // Natural Earth country borders (1:50m, loaded only when needed).
+import { COUNTRY_CODE } from './countryCodes';
 import type { SafetyArea, SafetyCountry, SafetyData, SafetyEvent, SafetyIncident } from '../../server/safety';
 
 type LatLng = [number, number];
 type Ring = [number, number][]; // [lng, lat]
-interface Shape { name: string; box: [number, number, number, number]; polys: Ring[][] }
+interface Shape { name: string; code?: string; box: [number, number, number, number]; polys: Ring[][] }
 
 // Natural Earth's short names → the names in the safety data.
 const ALIASES: Record<string, string> = {
@@ -26,17 +27,17 @@ const ALIASES: Record<string, string> = {
 export const safetyName = (atlasName: string) => ALIASES[atlasName] || atlasName;
 
 let shapes: Promise<Shape[]> | null = null;
-function loadShapes(): Promise<Shape[]> {
+export function loadShapes(): Promise<Shape[]> {
   shapes ||= Promise.all([import('world-atlas/countries-50m.json'), import('topojson-client')]).then(([topo, { feature }]) => {
     const t = (topo as any).default || topo;
-    const fc = feature(t, t.objects.countries) as unknown as { features: { properties: { name: string }; geometry: { type: string; coordinates: any } | null }[] };
+    const fc = feature(t, t.objects.countries) as unknown as { features: { id?: string; properties: { name: string }; geometry: { type: string; coordinates: any } | null }[] };
     const out: Shape[] = [];
     for (const f of fc.features) {
       if (!f.geometry) continue;
       const polys: Ring[][] = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
       let x0 = 180, y0 = 90, x1 = -180, y1 = -90;
       for (const p of polys) for (const [x, y] of p[0]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-      out.push({ name: f.properties.name, box: [x0, y0, x1, y1], polys });
+      out.push({ name: f.properties.name, code: COUNTRY_CODE[f.id || f.properties.name], box: [x0, y0, x1, y1], polys });
     }
     return out;
   });
@@ -61,6 +62,19 @@ export function countryAt(list: Shape[], [lat, lng]: LatLng): string | null {
       // France's polygon includes French Guiana.
       if (s.name === 'France' && lng < -40) return 'French Guiana';
       return safetyName(s.name);
+    }
+  }
+  return null;
+}
+
+/** The ISO two-letter code of the country at a point, or null at sea. */
+export function codeAt(list: Shape[], [lat, lng]: LatLng): string | null {
+  for (const s of list) {
+    const [x0, y0, x1, y1] = s.box;
+    if (lng < x0 || lng > x1 || lat < y0 || lat > y1) continue;
+    for (const p of s.polys) if (inRing(lng, lat, p[0]) && !p.slice(1).some(h => inRing(lng, lat, h))) {
+      if (s.code === 'FR' && lng < -40) return 'GF';
+      return s.code || null;
     }
   }
   return null;

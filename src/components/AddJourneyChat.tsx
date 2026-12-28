@@ -2,7 +2,7 @@
 // document or describes the route; after each turn the AI's version is drawn on the globe (only theirs shows). When
 // they're happy they tick the responsibility box and send it: it's saved for review, screened, and the admin decides.
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, Loader2, Paperclip, Send, X } from 'lucide-react';
+import { Check, ChevronUp, Loader2, Map as MapIcon, Paperclip, Send, X } from 'lucide-react';
 import { auth } from '../firebase';
 import { authFetch } from '../lib/account';
 import { useSettings } from '../lib/settings';
@@ -33,6 +33,8 @@ const AddJourneyChat: React.FC<Props> = ({ preview, onPreview, onClose, onLogin 
   const { t, locale } = useSettings();
   const [messages, setMessages] = useState<ChatTurn[]>(() => [{ role: 'assistant', text: t('How would you like to add your journey? You can share a link to your blog, send me a document, or describe the route to me.') }]);
   const [input, setInput] = useState('');
+  // Folded to a thin bar, to check the route on the map behind it.
+  const [folded, setFolded] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [draft, setDraft] = useState<JourneyDraft | null>(null);
   const [ready, setReady] = useState(false);
@@ -44,6 +46,8 @@ const AddJourneyChat: React.FC<Props> = ({ preview, onPreview, onClose, onLogin 
   const [color] = useState(() => COLORS[Math.floor(Math.random() * COLORS.length)]);
   const list = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  // The last page or document they shared, sent again with later turns so the AI can go back to it ("add more from the PDF").
+  const lastSource = useRef<{ url?: string; file?: { fileName: string; mimeType: string; data: string } } | null>(null);
 
   useEffect(() => { list.current?.scrollTo({ top: list.current.scrollHeight, behavior: 'smooth' }); }, [messages, busy]);
 
@@ -64,6 +68,9 @@ const AddJourneyChat: React.FC<Props> = ({ preview, onPreview, onClose, onLogin 
       const payload: Record<string, unknown> = { messages: history.slice(1), draft, language: locale };
       if (isLink) payload.url = text;
       if (sending) payload.file = { fileName: sending.name, mimeType: sending.type || 'application/octet-stream', data: await readBase64(sending) };
+      if (isLink) lastSource.current = { url: text };
+      else if (sending) lastSource.current = { file: payload.file as { fileName: string; mimeType: string; data: string } };
+      else if (lastSource.current) Object.assign(payload, lastSource.current, { again: true });
       const res = await authFetch('/api/journey-chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || `${res.status}`);
@@ -100,18 +107,31 @@ const AddJourneyChat: React.FC<Props> = ({ preview, onPreview, onClose, onLogin 
       setSent(true);
       setMessages(m => [...m, { role: 'assistant', text: t('Thank you! Your journey was sent for review. We check every journey before it appears on the map; this usually takes a few days.') }]);
     } catch (err) {
-      setProblem(`${t("Couldn't send it")}: ${err instanceof Error ? err.message : String(err)}`);
+      const msg = err instanceof Error ? err.message : String(err);
+      // Firestore's "Missing or insufficient permissions": the database refused (its rules); nothing is lost here.
+      setProblem(/permission/i.test(msg)
+        ? t("Couldn't send it: the server refused to save it. Your journey is still here; please try again later or tell us via Feedback.")
+        : `${t("Couldn't send it")}: ${msg}`);
     } finally {
       setBusy('');
     }
   };
 
   return (
-    <div className="absolute inset-x-2 bottom-2 z-20 mx-auto flex max-h-[62dvh] max-w-[640px] flex-col overflow-hidden rounded-xl border border-slate-300 bg-[#fffcf4] shadow-2xl md:bottom-4 md:left-[392px] md:right-4">
-      <div className="flex items-center justify-between border-b border-slate-200 px-3 py-2">
-        <p className="text-xs font-bold uppercase tracking-wide text-emerald-800">{t('Add your journey')}</p>
+    <div className={cn('absolute inset-x-2 bottom-2 z-20 mx-auto flex max-w-[640px] flex-col overflow-hidden rounded-xl border border-slate-300 bg-[#fffcf4] shadow-2xl md:bottom-4 md:left-[392px] md:right-4',
+      folded ? 'max-h-none' : 'max-h-[62dvh]')}>
+      <div className={cn('flex items-center justify-between gap-2 px-3 py-2', !folded && 'border-b border-slate-200')}>
+        <button onClick={() => setFolded(f => !f)} className="flex min-w-0 flex-1 items-center gap-1.5 text-left" aria-expanded={!folded}>
+          <p className="text-xs font-bold uppercase tracking-wide text-emerald-800">{t('Add your journey')}</p>
+          {folded && <span className="truncate text-[11px] text-slate-500">{t('Tap to go back to the chat')}</span>}
+        </button>
+        <button onClick={() => setFolded(f => !f)}
+          className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-100">
+          {folded ? <><ChevronUp size={13} />{t('Show chat')}</> : <><MapIcon size={13} />{t('See the map')}</>}
+        </button>
         <button onClick={() => { onPreview(null); onClose(); }} aria-label={t('Close')} className="rounded p-1 text-slate-500 hover:bg-slate-100"><X size={15} /></button>
       </div>
+      <div className={cn('flex min-h-0 flex-1 flex-col', folded && 'hidden')}>
       <div ref={list} className="min-h-[90px] flex-1 space-y-2 overflow-y-auto px-3 py-2">
         {messages.map((m, i) => (
           <div key={i} className={cn('max-w-[85%] whitespace-pre-wrap rounded-lg px-2.5 py-1.5 text-xs leading-relaxed',
@@ -147,6 +167,7 @@ const AddJourneyChat: React.FC<Props> = ({ preview, onPreview, onClose, onLogin 
             className="rounded-md bg-emerald-700 p-2 text-white hover:bg-emerald-800 disabled:opacity-40"><Send size={16} /></button>
         </div>
       )}
+      </div>
     </div>
   );
 };

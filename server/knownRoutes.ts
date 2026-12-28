@@ -3,8 +3,17 @@
 // sent "Ecopista do Dão" from Viseu to Aveiro: a different railway).
 import fs from 'fs';
 import path from 'path';
+import { PASSPORTS } from '../src/lib/countryCodes';
 
-export interface KnownRoute { id: string; title: string; km: number; places: string[] }
+export interface KnownRoute {
+  id: string; title: string; km: number; places: string[];
+  /** 'like': the traveller wants a trip like it ("something like the Long Way Down"), not that very route. */
+  mode?: 'follow' | 'like';
+  summary?: string; kind?: string;
+}
+
+// Words that, just before a route's name, mean "a trip like it" (English, Portuguese, Spanish, French, Italian).
+const LIKE = /\b(like|similar to|inspired by|in the style of|style of|a la|tipo|como|como o|como a|parecid[oa]s? (com|a|ao)|semelhante a|ao estilo d[aeo]|estilo d[aeo]|inspirad[oa] n[aeo]|comme|facon|stile|come)\s+(?:(?:the|o|a|os|as|el|la|le|il|do|da|de)\s+)?$/;
 
 /** Other names people use for some routes. */
 const ALIASES: Record<string, string[]> = {
@@ -32,6 +41,21 @@ const ALIASES: Record<string, string[]> = {
   'route-des-grandes-alpes': ['route des grandes alpes'],
 };
 
+// One-word names that are also countries or everyday words ("Morocco", "Tracks") would hijack ordinary requests
+// ("two weeks in Morocco", "on dirt tracks"): they don't count as a route's name (aliases still do).
+const COMMON = new Set(['tracks', 'track', 'trail', 'trails', 'road', 'roads', 'wild', 'journey', 'loop', 'overland', 'coast', 'desert', 'mountains', 'alps', 'andes', 'sahara', 'patagonia', 'himalaya', 'balkans', 'caucasus', 'scandinavia', 'lapland']);
+let countries: Set<string> | null = null;
+function isCountryWord(key: string) {
+  if (!countries) {
+    countries = new Set();
+    try {
+      const names = new Intl.DisplayNames(['en'], { type: 'region' });
+      for (const code of PASSPORTS) { const n = names.of(code); if (n) countries.add(norm(n).trim()); }
+    } catch { /* no ICU: COMMON only */ }
+  }
+  return countries.has(key);
+}
+
 const norm = (s: string) => ` ${s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `;
 
 let names: { id: string; title: string; key: string }[] | null = null;
@@ -46,7 +70,13 @@ function loadNames() {
         // The route's own name: the title before any ":" or "(" (e.g. "Ecopista do Dão", "Route 66"), and its id.
         const main = j.title.split(/[:(]/)[0];
         const keys = new Set([norm(main), norm(j.id.replace(/-/g, ' ')), ...(ALIASES[j.id] || []).map(norm)]);
-        for (const key of keys) if (key.trim().length >= 6 || ALIASES[j.id]?.map(norm).includes(key)) names.push({ id: j.id, title: j.title, key });
+        const alias = new Set((ALIASES[j.id] || []).map(norm));
+        for (const key of keys) {
+          const k = key.trim();
+          if (alias.has(key)) { names.push({ id: j.id, title: j.title, key }); continue; }
+          if (k.length < 6 || (!k.includes(' ') && (COMMON.has(k) || isCountryWord(k)))) continue;
+          names.push({ id: j.id, title: j.title, key });
+        }
       }
       break;
     } catch { /* try the next folder */ }
@@ -59,11 +89,14 @@ export function findKnownRoute(request: string): KnownRoute | null {
   const text = norm(request);
   const hit = loadNames().filter(n => text.includes(n.key)).sort((a, b) => b.key.length - a.key.length)[0];
   if (!hit) return null;
+  // The few words before the name: "something like the …", "algo como o …".
+  const before = text.slice(0, text.indexOf(hit.key) + 1).split(' ').slice(-5).join(' ').trim() + ' ';
+  const mode: 'follow' | 'like' = LIKE.test(before) ? 'like' : 'follow';
   for (const dir of ['dist/inspiration', 'public/inspiration']) {
     try {
       const j = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), dir, `${hit.id}.json`), 'utf8'));
       const places = (j.stops || []).map((s: { place?: string; q?: string; name: string }) => s.place || s.q || s.name).filter(Boolean);
-      if (places.length >= 2) return { id: hit.id, title: j.title, km: Math.round(j.km || 0), places };
+      if (places.length >= 2) return { id: hit.id, title: j.title, km: Math.round(j.km || 0), places, mode, summary: String(j.summary || '').slice(0, 400), kind: j.kind };
     } catch { /* next */ }
   }
   return null;
@@ -71,6 +104,12 @@ export function findKnownRoute(request: string): KnownRoute | null {
 
 /** What the AI is told about it. */
 export function knownRouteHint(r: KnownRoute): string {
+  if (r.mode === 'like') return `\n\nINSPIRATION: the traveller wants a trip LIKE "${r.title}" (about ${r.km} km${r.kind ? `, ${r.kind}` : ''}), not
+necessarily that same route. What it is: ${r.summary || '(no summary)'}
+Its real line, in order: ${r.places.join(' → ')}.
+Keep its character (kind of roads, landscapes, adventure level). Fit what they asked: if they give a start, days or a
+distance, choose from its places (or similar places nearby) what fits, and you may begin and end elsewhere on it. If they
+give nothing else, a shorter part of it is fine. In "reply", say in one sentence that the plan is inspired by it.`;
   return `\n\nKNOWN ROUTE: the traveller named "${r.title}" (about ${r.km} km). Its real line, in order: ${r.places.join(' → ')}.
 Use it: origin "${r.places[0]}", destination "${r.places[r.places.length - 1]}", and the places between as route places
 (overnight false), unless the traveller clearly asks for only part of it, the other direction, or different places.`;
@@ -80,9 +119,12 @@ const town = (p: string) => norm(String(p || '').split(',')[0]).trim();
 
 /** Puts the known line back when the AI's answer left it (start, finish and places not on the route), and gives the
  *  places their full names (with the country) so the map finds the right ones. */
-export function applyKnownRoute(intent: { origin: string; destination: string; route?: { place: string; overnight: boolean }[] }, r: KnownRoute) {
+export function applyKnownRoute(intent: { origin: string; destination: string; route?: { place: string; overnight: boolean }[] }, r: KnownRoute, request = '') {
   const byTown = new Map(r.places.map(p => [town(p), p]));
   const [a, b] = [town(intent.origin), town(intent.destination)];
+  // Their own start and end ("Grenoble to Nice by the Route des Grandes Alpes"): keep them, and the AI's places.
+  const asked = norm(request);
+  if (a && b && a !== b && !(byTown.has(a) && byTown.has(b)) && asked.includes(` ${a.trim()} `) && asked.includes(` ${b.trim()} `)) return false;
   const nights = new Set((intent.route || []).filter(x => x.overnight).map(x => town(x.place)));
   if (byTown.has(a) && byTown.has(b)) {
     // It used the route (all of it, part of it, or the other way): full names, and the places between if it gave none.
