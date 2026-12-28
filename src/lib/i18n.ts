@@ -1104,6 +1104,13 @@ export const PT: Record<string, string> = {
   'Flight': 'Avião',
   'Redraw the lines': 'Redesenhar as linhas',
   'After changing how they got to a stop: roads by road, boats along the river or ferry line where the map knows it. The places stay where they are.': 'Depois de mudar como chegaram a uma paragem: estradas por estrada, barcos pelo rio ou linha de ferry quando o mapa a conhece. Os locais ficam onde estão.',
+  'How would you like to add your journey? Share links to your blog, send documents and GPS tracks (PDF, Word, text, GPX, KML; several at once), or describe the route to me.': 'Como quer adicionar a sua viagem? Partilhe links do seu blogue, envie documentos e trilhos GPS (PDF, Word, texto, GPX, KML; vários de uma vez), ou descreva-me o percurso.',
+  'Those files are too big together ({mb} MB at most); send them in turns.': 'Esses ficheiros são grandes demais juntos ({mb} MB no máximo); envie-os aos poucos.',
+  'Chat': 'Conversa',
+  'Change anything by hand; the map follows. The assistant keeps your changes when you go back to the chat.': 'Altere o que quiser à mão; o mapa acompanha. O assistente mantém as suas alterações quando voltar à conversa.',
+  'Attach files': 'Anexar ficheiros',
+  'Attach files: PDF, Word, text, GPX, KML, photos': 'Anexar ficheiros: PDF, Word, texto, GPX, KML, fotos',
+  'Legs covered by your GPS track follow it.': 'Os troços cobertos pelo seu trilho GPS seguem-no.',
 };
 
 /** Brazilian Portuguese: the European text, except where Brazil says it differently. */
@@ -1565,4 +1572,11 @@ export const PT_BR: Record<string, string> = {
   'Flight': 'Avião',
   'Redraw the lines': 'Redesenhar as linhas',
   'After changing how they got to a stop: roads by road, boats along the river or ferry line where the map knows it. The places stay where they are.': 'Depois de mudar como chegaram a uma parada: estradas por estrada, barcos pelo rio ou linha de balsa quando o mapa a conhece. Os locais ficam onde estão.',
+  'How would you like to add your journey? Share links to your blog, send documents and GPS tracks (PDF, Word, text, GPX, KML; several at once), or describe the route to me.': 'Como você quer adicionar sua viagem? Compartilhe links do seu blog, envie documentos e trilhas GPS (PDF, Word, texto, GPX, KML; vários de uma vez), ou me descreva o percurso.',
+  'Those files are too big together ({mb} MB at most); send them in turns.': 'Esses arquivos são grandes demais juntos ({mb} MB no máximo); envie-os aos poucos.',
+  'Chat': 'Conversa',
+  'Change anything by hand; the map follows. The assistant keeps your changes when you go back to the chat.': 'Altere o que quiser à mão; o mapa acompanha. O assistente mantém suas alterações quando você voltar à conversa.',
+  'Attach files': 'Anexar arquivos',
+  'Attach files: PDF, Word, text, GPX, KML, photos': 'Anexar arquivos: PDF, Word, texto, GPX, KML, fotos',
+  'Legs covered by your GPS track follow it.': 'Os trechos cobertos pela sua trilha GPS a seguem.',
 };

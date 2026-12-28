@@ -19,7 +19,8 @@ export interface JourneyStop {
   /** The video episode filmed here (travellers' channels). */
   video?: { label: string; url: string };
 }
-export interface JourneyLeg { by: LegKind; km: number; line: [number, number][] }
+/** track: drawn from the traveller's own GPX/KML (kept as it is when the lines are drawn again). */
+export interface JourneyLeg { by: LegKind; km: number; line: [number, number][]; track?: true }
 export interface JourneySummary {
   id: string;
   title: string;

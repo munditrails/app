@@ -5,8 +5,8 @@ import React, { useState } from 'react';
 import { ArrowLeft, CheckCircle2, Loader2, Pencil, ShieldCheck, XCircle } from 'lucide-react';
 import { authFetch } from '../lib/account';
 import { useSettings } from '../lib/settings';
-import type { Journey, LegKind } from '../lib/inspiration';
-import { routeLegs } from '../lib/journeyBuild';
+import type { Journey } from '../lib/inspiration';
+import JourneyEditor from './JourneyEditor';
 import { publishJourney, setSubmissionStatus, Submission, SubmissionReport } from '../lib/inspirationStore';
 
 interface Props {
@@ -20,8 +20,6 @@ interface Props {
   onEdit?: (journey: Journey) => void;
 }
 
-const field = 'w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs focus:border-emerald-500 focus:outline-none';
-
 const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50);
 const COLOUR: Record<string, string> = { ok: 'text-emerald-700', warning: 'text-amber-700', problem: 'text-red-700' };
 
@@ -34,20 +32,6 @@ const ReviewJourney: React.FC<Props> = ({ submission: sub, uid, onBack, onPublis
   const [j, setJ] = useState<Journey>(sub.journey);
   const [editing, setEditing] = useState(false);
   const edit = (next: Journey) => { setJ(next); onEdit?.(next); };
-  const editStop = (i: number, change: Partial<Journey['stops'][number]>) =>
-    edit({ ...j, stops: j.stops.map((s, k) => (k === i ? { ...s, ...change } : s)) });
-  // How they got to each stop, and drawing the lines again with it (rivers and ferries follow the water where the map knows it).
-  const HOW: [LegKind, string][] = [['ride', 'By road'], ['boat', 'Boat or river'], ['ferry', 'Ferry'], ['train', 'Train'], ['truck', 'Truck'], ['bus', 'Bus'], ['walk', 'On foot'], ['flight', 'Flight']];
-  const [redrawing, setRedrawing] = useState('');
-  const redraw = async () => {
-    setRedrawing(t('Drawing the lines…'));
-    try {
-      const legs = await routeLegs(j.stops, step => setRedrawing(`${t('Drawing the lines…')} ${step.replace('routes ', '')}`));
-      edit({ ...j, legs, km: legs.reduce((sum, l) => sum + l.km, 0) });
-    } catch { setProblem(t('Couldn\'t draw the lines; try again.')); }
-    setRedrawing('');
-  };
-
   const screen = async () => {
     setBusy(t('Screening…'));
     setProblem('');
@@ -90,15 +74,7 @@ const ReviewJourney: React.FC<Props> = ({ submission: sub, uid, onBack, onPublis
         </button>
       )}
       {editing ? (
-        <div className="space-y-1.5">
-          <input value={j.title} onChange={e => edit({ ...j, title: e.target.value })} aria-label={t('Title')} className={`${field} font-bold`} />
-          <div className="grid grid-cols-2 gap-1.5">
-            <input value={j.who} onChange={e => edit({ ...j, who: e.target.value })} aria-label={t('Who')} placeholder={t('Who')} className={field} />
-            <input value={j.when} onChange={e => edit({ ...j, when: e.target.value })} aria-label={t('When')} placeholder={t('When')} className={field} />
-          </div>
-          <input value={j.vehicle} onChange={e => edit({ ...j, vehicle: e.target.value })} aria-label={t('Vehicle')} placeholder={t('Vehicle')} className={field} />
-          <textarea value={j.summary} onChange={e => edit({ ...j, summary: e.target.value })} rows={4} aria-label={t('Summary')} className={field} />
-        </div>
+        <JourneyEditor journey={j} onChange={edit} />
       ) : (
         <>
           <div className="border-l-4 pl-2" style={{ borderColor: j.color }}>
@@ -131,39 +107,10 @@ const ReviewJourney: React.FC<Props> = ({ submission: sub, uid, onBack, onPublis
         <div className="mt-1 space-y-1">{sub.messages.map((m, i) => <p key={i}><b>{m.role === 'user' ? t('Traveller') : 'AI'}:</b> {m.text}</p>)}</div>
       </details>
 
-      <ol className="space-y-1">
-        {j.stops.map((s, i) => editing ? (
-          <li key={i} className="space-y-0.5 rounded-md border border-slate-200 bg-white p-1.5">
-            <div className="flex gap-1.5">
-              <span className="mt-1 w-5 shrink-0 text-[11px] font-bold text-slate-500">{i + 1}.</span>
-              <input value={s.name} onChange={e => editStop(i, { name: e.target.value })} aria-label={t('Stop name')} className={`${field} font-semibold`} />
-              <input value={s.date || ''} onChange={e => editStop(i, { date: e.target.value })} aria-label={t('Date')} placeholder={t('Date')} className={`${field} w-28 shrink-0`} />
-            </div>
-            {i > 0 && (
-              <select value={s.by || 'ride'} onChange={e => editStop(i, { by: e.target.value === 'ride' ? undefined : e.target.value as LegKind })} aria-label={t('How they got here')} className={`${field} w-auto text-[11px]`}>
-                {HOW.map(([k, label]) => <option key={k} value={k}>{t('Got here:')} {t(label)}</option>)}
-              </select>
-            )}
-            <textarea value={s.text} onChange={e => editStop(i, { text: e.target.value })} rows={3} aria-label={t('Text for {place}', { place: s.name })} className={field} />
-            {s.photo && (
-              // A photo of the wrong thing (a fish called Bonito): take it out.
-              <div className="flex items-center gap-2">
-                <img src={s.photo.url} alt="" className="h-10 w-14 rounded object-cover" />
-                <button onClick={() => editStop(i, { photo: undefined })} className="text-[11px] font-semibold text-red-700 hover:underline">{t('Remove photo')}</button>
-              </div>
-            )}
-          </li>
-        ) : (
-          <li key={i} className="text-[11px] text-slate-700"><b>{i + 1}. {s.name}</b>{s.date ? ` · ${s.date}` : ''} · {s.text}</li>
-        ))}
-      </ol>
-      {editing && (
-        <div className="space-y-1">
-          <button onClick={() => void redraw()} disabled={Boolean(redrawing)} className="inline-flex items-center gap-1 rounded-md border border-slate-300 px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60">
-            {redrawing ? <Loader2 size={12} className="animate-spin" /> : <Pencil size={12} />}{redrawing || t('Redraw the lines')}
-          </button>
-          <p className="text-[10.5px] text-slate-500">{t('After changing how they got to a stop: roads by road, boats along the river or ferry line where the map knows it. The places stay where they are.')}</p>
-        </div>
+      {!editing && (
+        <ol className="space-y-1">
+          {j.stops.map((s, i) => <li key={i} className="text-[11px] text-slate-700"><b>{i + 1}. {s.name}</b>{s.date ? ` · ${s.date}` : ''} · {s.text}</li>)}
+        </ol>
       )}
 
       {problem && <p className="text-xs text-red-600">{problem}</p>}

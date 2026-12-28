@@ -33,8 +33,14 @@ ${talk || '(none)'}
 Current version of the journey (JSON, empty if none yet):
 ${draft ? JSON.stringify(draft).slice(0, 20000) : '{}'}
 ${material ? (again
-    ? '\nThe material the traveller shared earlier (a page or a document) is attached again so you can go back to it: use it for what they ask now (e.g. more detail from it), keeping the journey as drafted unless they ask for changes.\n'
-    : '\nThe traveller just shared the attached material (a page or a document): read the journey from it.\n') : ''}
+    ? `\nThe material the traveller shared earlier (${material}) is attached again so you can go back to it: use it for what they ask now (e.g. more detail from it), keeping the journey as drafted unless they ask for changes.\n`
+    : `\nThe traveller just shared the attached material (${material}): read the journey from all of it together, and from
+the current version if there is one (add to it; don't start again). Pages and documents tell the story; GPS tracks (GPX,
+KML) give the real route: points along it with dates when the file has them, and named places. Use a track for the order
+of the stops, where it started and ended, and the dates; name places from the story or, for a track alone, the towns at
+those coordinates. Where they disagree, ask the traveller.\n`) : ''}
+The traveller can also edit the journey by hand (names, texts, dates, how they got to each stop): the current version
+includes those edits, so keep them exactly unless they ask you to change them.
 Answer with:
 - reply: a short, friendly message (1-4 sentences) in the traveller's language (${language || 'the language they write in'}).
   Say what you drew and ask for the single most useful missing or doubtful thing (the order of places, where it started or
