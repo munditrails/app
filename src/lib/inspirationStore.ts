@@ -19,7 +19,14 @@ export function summarize(j: Journey): JourneySummary {
 /** Published journeys, newest first (none if Firestore can't be reached). */
 export async function loadPublished(): Promise<Journey[]> {
   try {
-    const snap = await getDocs(collection(db, 'inspiration'));
+    // A weak connection when the app opens: try again (twice) before showing none.
+    let snap;
+    for (let attempt = 0; ; attempt++) {
+      try { snap = await getDocs(collection(db, 'inspiration')); break; } catch (err) {
+        if (attempt >= 2) throw err;
+        await new Promise(r => setTimeout(r, 2000 * (attempt + 1)));
+      }
+    }
     return snap.docs
       .map(d => { try { return unwrapJourney({ ...JSON.parse(String(d.data().data)), id: d.id, imported: true } as Journey); } catch { return null; } })
       .filter((j): j is Journey => j !== null)
