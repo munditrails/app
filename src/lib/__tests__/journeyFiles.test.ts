@@ -76,6 +76,10 @@ describe('journey files', () => {
     const [leg] = await routeLegs([{ at: [-1.456, -48.49] }, { at: [-2.53, -44.3], by: 'ferry' }]);
     expect(leg.km).toBeLessThan(600);
     expect(leg.line.some(([lat, lng]) => Math.abs(lat + 2.505) < 0.01 && Math.abs(lng + 44.521) < 0.01)).toBe(true);
+    // Marked as a ride: the road goes far round the bay, so riders took the ferry too.
+    const [ride] = await routeLegs([{ at: [-1.456, -48.49] }, { at: [-2.53, -44.3] }]);
+    expect(ride.km).toBeLessThan(600);
+    expect(ride.by).toBe('ride');
   });
 
   it('hand edits go back into the draft the AI sees', () => {

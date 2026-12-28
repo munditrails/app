@@ -53,7 +53,8 @@ Answer with:
   - sourceLabel: e.g. "Told by the traveller", or the blog's name,
   - stops in travel order (3 to 40): name (short label), place (a geocodable modern place with its country, e.g.
     "Khorog, Tajikistan"; for a road or region, the town in its middle), date ("" if unknown), by (how they got there
-    from the previous stop: "ride", "walk", "truck", "bus", "train", "ferry", "boat" or "flight"; the first stop "ride"),
+    from the previous stop: "ride", "walk", "truck", "bus", "train", "ferry", "boat" or "flight"; the first stop "ride";
+    "ferry" when they rode there but crossed water on a ferry on the way, e.g. a bay or a strait),
     text (1-3 sentences in your own words about that stop, from what the traveller said; up to 6 when they ask
     for more detail and their material has it: what happened there, the road, the weather, who they met).
 Only use what the traveller or their material says; never invent places, dates or events.

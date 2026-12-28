@@ -5,10 +5,11 @@ import * as maplibregl from 'maplibre-gl';
 import mapWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { createRoot, Root } from 'react-dom/client';
-import { ArrowLeft, Bike, ClipboardCheck, Plus, BookOpen, Compass, ExternalLink, Loader2, MapPinned, PlayCircle, Sparkles, Trash2, Upload } from 'lucide-react';
+import { ArrowLeft, Bike, ClipboardCheck, Pencil, Plus, BookOpen, Compass, ExternalLink, Loader2, MapPinned, PlayCircle, Sparkles, Trash2, Upload } from 'lucide-react';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from '../firebase';
-import { checkAdmin, loadPendingSubmissions, loadPublished, loadSubmission, summarize, unpublishJourney, type Submission } from '../lib/inspirationStore';
+import { checkAdmin, loadPendingSubmissions, loadPublished, loadSubmission, publishJourney, summarize, unpublishJourney, type Submission } from '../lib/inspirationStore';
+import JourneyEditor from './JourneyEditor';
 import AddJourneyChat from './AddJourneyChat';
 import ReviewJourney from './ReviewJourney';
 import { watchMap } from '../lib/usageBeacon';
@@ -487,6 +488,23 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin, open }) => {
     fitTo(map, journey.bbox);
   }, [ready, journey_?.id, journey_?.legs]);
 
+  // Admins: fixing a published journey (names, texts, how they got there, the lines), saved over the published copy.
+  const [fixing, setFixing] = useState<{ before: Journey; now: Journey } | null>(null);
+  const [fixBusy, setFixBusy] = useState('');
+  useEffect(() => { if (fixing && journey?.id !== fixing.now.id) setFixing(null); }, [journey?.id]);
+  const saveFix = async () => {
+    if (!fixing || !uid) return;
+    setFixBusy(t('Saving…'));
+    try {
+      await publishJourney(fixing.now, uid);
+      const saved = { ...fixing.now, imported: true as const };
+      setPublished(list => list.map(x => (x.id === saved.id ? saved : x)));
+      setJourney(saved);
+      setFixing(null);
+      setFixBusy('');
+    } catch (err) { setFixBusy(`${t("Couldn't save")}: ${err instanceof Error ? err.message : String(err)}`); }
+  };
+
   const remove = async (j: Journey) => {
     if (!window.confirm(t('Remove "{title}" from the Inspiration map for everyone?', { title: j.title }))) return;
     await unpublishJourney(j.id);
@@ -659,8 +677,21 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin, open }) => {
             </div>
             <p className="text-xs leading-relaxed text-slate-700">{journey.summary}</p>
             {journey.approximate && <p className="text-[10.5px] italic text-slate-500">{journey.approximate}</p>}
-            {admin && journey.imported && (
-              <button onClick={() => remove(journey)} className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-red-600 hover:underline"><Trash2 size={11} />{t('Remove from the map')}</button>
+            {admin && journey.imported && !fixing && (
+              <p className="flex gap-3">
+                <button onClick={() => setFixing({ before: journey, now: journey })} className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-emerald-800 hover:underline"><Pencil size={11} />{t('Edit')}</button>
+                <button onClick={() => remove(journey)} className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-red-600 hover:underline"><Trash2 size={11} />{t('Remove from the map')}</button>
+              </p>
+            )}
+            {fixing && (
+              <div className="space-y-2 rounded-md border border-emerald-300 bg-emerald-50/50 p-2">
+                <JourneyEditor journey={fixing.now} onChange={j => { setFixing(f => (f ? { ...f, now: j } : f)); setJourney(j); }} />
+                <div className="flex gap-2">
+                  <button onClick={() => { setJourney(fixing.before); setFixing(null); setFixBusy(''); }} className="flex-1 rounded-md border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-white">{t('Cancel')}</button>
+                  <button onClick={() => void saveFix()} disabled={Boolean(fixBusy) && fixBusy === t('Saving…')} className="flex-[2] rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-800 disabled:opacity-50">{t('Save changes for everyone')}</button>
+                </div>
+                {fixBusy && <p className="text-[11px] text-slate-600">{fixBusy}</p>}
+              </div>
             )}
             <p className="flex flex-wrap gap-x-3 text-[10.5px]">
               {journey.sources.filter(s => !s.url).map(s => <span key={s.label} className="text-slate-500">{s.label}</span>)}

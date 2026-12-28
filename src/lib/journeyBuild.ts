@@ -145,7 +145,12 @@ export async function routeLegs(stops: Pick<JourneyStop, 'at' | 'by'>[], onProgr
     const straight = kmBetween(a, b);
     let line = arc(a, b, Math.max(2, Math.min(48, Math.round(straight / 100)))), km = straight, exact = false;
     if (ON_ROAD.has(by)) {
-      const r = await roadLine(a, b);
+      let r = await roadLine(a, b);
+      // The road goes far round a bay or a strait that a known car ferry crosses: riders take the ferry.
+      if (r && r.km > straight * 1.4 && (by === 'ride' || by === 'truck' || by === 'bus')) {
+        const ferry = await viaCrossing(a, b);
+        if (ferry && ferry.km < r.km * 0.8) r = { ...ferry, waterKm: 0 };
+      }
       if (r && r.km < straight * 3) { line = r.line; km = r.km; exact = true; }
     } else if ((by === 'boat' || by === 'ferry') && straight > 2) {
       const w = await waterLine(a, b);

@@ -1111,6 +1111,8 @@ export const PT: Record<string, string> = {
   'Attach files': 'Anexar ficheiros',
   'Attach files: PDF, Word, text, GPX, KML, photos': 'Anexar ficheiros: PDF, Word, texto, GPX, KML, fotos',
   'Legs covered by your GPS track follow it.': 'Os troços cobertos pelo seu trilho GPS seguem-no.',
+  'Couldn\'t save': 'Não foi possível guardar',
+  'Save changes for everyone': 'Guardar as alterações para todos',
 };
 
 /** Brazilian Portuguese: the European text, except where Brazil says it differently. */
@@ -1579,4 +1581,6 @@ export const PT_BR: Record<string, string> = {
   'Attach files': 'Anexar arquivos',
   'Attach files: PDF, Word, text, GPX, KML, photos': 'Anexar arquivos: PDF, Word, texto, GPX, KML, fotos',
   'Legs covered by your GPS track follow it.': 'Os trechos cobertos pela sua trilha GPS a seguem.',
+  'Couldn\'t save': 'Não foi possível salvar',
+  'Save changes for everyone': 'Salvar as alterações para todos',
 };
