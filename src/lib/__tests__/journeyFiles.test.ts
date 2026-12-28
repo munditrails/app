@@ -93,3 +93,11 @@ describe('journey files', () => {
     expect(merged.stops[0].noPhoto).toBeUndefined();
   });
 });
+
+import { mainScript } from '../install';
+describe('new version check', () => {
+  it('finds the main script of a built page', () => {
+    expect(mainScript('<script type="module" crossorigin src="/assets/index-AbC_12-x.js"></script>')).toBe('/assets/index-AbC_12-x.js');
+    expect(mainScript('<script type="module" src="/src/main.tsx"></script>')).toBeNull();
+  });
+});

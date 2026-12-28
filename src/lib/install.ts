@@ -17,6 +17,53 @@ export function registerServiceWorker() {
   window.addEventListener('appinstalled', () => { deferred = null; notify(); });
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
   window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
+  watchForUpdates();
+}
+
+/** The built app's main script in a page's HTML (/assets/index-<hash>.js): a new one means a new version. */
+export function mainScript(html: string): string | null {
+  return html.match(/\/assets\/index-[\w-]+\.js/)?.[0] || null;
+}
+
+/** A tab left open keeps the old version: every 15 minutes, and when the tab comes back to the front, look for a new
+ *  one and offer to reload (never reloads by itself: they may be typing). */
+function watchForUpdates() {
+  const mine = mainScript(document.documentElement.innerHTML);
+  if (!mine) return;
+  let last = 0, shown = false;
+  const check = async () => {
+    if (shown || Date.now() - last < 60_000) return;
+    last = Date.now();
+    try {
+      const html = await (await fetch('/', { cache: 'no-store' })).text();
+      const live = mainScript(html);
+      if (live && live !== mine) { shown = true; showUpdateBar(); }
+    } catch { /* offline: try later */ }
+  };
+  setInterval(check, 15 * 60_000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void check(); });
+}
+
+function showUpdateBar() {
+  let lang = 'en';
+  try { lang = JSON.parse(localStorage.getItem('munditrails.settings') || '{}').language || navigator.language || 'en'; } catch { /* default */ }
+  const pt = /^pt/i.test(lang);
+  const bar = document.createElement('div');
+  bar.setAttribute('role', 'status');
+  bar.style.cssText = 'position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:9999;display:flex;gap:10px;align-items:center;'
+    + 'background:#064e3b;color:#fff;padding:8px 12px;border-radius:8px;font:600 13px system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.25)';
+  bar.textContent = pt ? 'Há uma nova versão do Munditrails.' : 'A new version of Munditrails is ready.';
+  const reload = document.createElement('button');
+  reload.textContent = pt ? 'Recarregar' : 'Reload';
+  reload.style.cssText = 'background:#fff;color:#064e3b;border:0;border-radius:6px;padding:4px 10px;font:700 12px system-ui,sans-serif;cursor:pointer';
+  reload.onclick = () => location.reload();
+  const close = document.createElement('button');
+  close.textContent = '✕';
+  close.setAttribute('aria-label', pt ? 'Fechar' : 'Close');
+  close.style.cssText = 'background:none;color:#fff;border:0;cursor:pointer;font-size:13px';
+  close.onclick = () => bar.remove();
+  bar.append(reload, close);
+  document.body.appendChild(bar);
 }
 
 /** Running as an installed app (home-screen icon), not in a browser tab. */
