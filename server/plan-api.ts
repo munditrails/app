@@ -389,15 +389,13 @@ interface UploadedFile {
   text?: string;  // decoded text, for emails and text files
 }
 
-async function runClaude(env: PlanEnv, task: string, prompt: string, schema: Record<string, unknown>, file?: UploadedFile) {
+async function runClaude(env: PlanEnv, task: string, prompt: string, schema: Record<string, unknown>, files?: UploadedFile | UploadedFile[]) {
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
   const content: Anthropic.Beta.Messages.BetaContentBlockParam[] = [];
-  if (file?.text) {
-    content.push({ type: 'text', text: `ATTACHED FILE CONTENT:\n${file.text}` });
-  } else if (file?.mimeType === 'application/pdf') {
-    content.push({ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: file.data } });
-  } else if (file) {
-    content.push({ type: 'image', source: { type: 'base64', media_type: file.mimeType as 'image/png', data: file.data } });
+  for (const file of files ? ([] as UploadedFile[]).concat(files) : []) {
+    if (file.text) content.push({ type: 'text', text: `ATTACHED FILE CONTENT:\n${file.text}` });
+    else if (file.mimeType === 'application/pdf') content.push({ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: file.data } });
+    else content.push({ type: 'image', source: { type: 'base64', media_type: file.mimeType as 'image/png', data: file.data } });
   }
   content.push({ type: 'text', text: prompt });
 
@@ -468,7 +466,8 @@ export function hedged<T>(attempts: (() => Promise<T>)[], staggerMs: number): Pr
 /** Models whose daily quota ran out: skipped until this time, so they don't cost seconds on every request. */
 const modelRestUntil = new Map<string, number>();
 
-async function runGemini(env: PlanEnv, task: string, prompt: string, responseSchema: object, file?: UploadedFile) {
+async function runGemini(env: PlanEnv, task: string, prompt: string, responseSchema: object, files?: UploadedFile | UploadedFile[]) {
+  const list = files ? ([] as UploadedFile[]).concat(files) : [];
   const ai = new GoogleGenAI({ apiKey: env.GEMINI_API_KEY! });
   const configured = [...new Set([
     env.GEMINI_MODEL || 'gemini-flash-lite-latest',
@@ -487,9 +486,9 @@ async function runGemini(env: PlanEnv, task: string, prompt: string, responseSch
       try {
         const response = await ai.models.generateContent({
           model,
-          contents: file
+          contents: list.length
             ? [{ role: 'user', parts: [
-                file.text ? { text: `ATTACHED FILE CONTENT:\n${file.text}` } : { inlineData: { mimeType: file.mimeType, data: file.data } },
+                ...list.map(file => (file.text ? { text: `ATTACHED FILE CONTENT:\n${file.text}` } : { inlineData: { mimeType: file.mimeType, data: file.data } })),
                 { text: prompt },
               ] }]
             : prompt,
@@ -566,7 +565,7 @@ export interface AiTask {
   prompt: string;
   geminiSchema: object;
   claudeSchema: Record<string, unknown>;
-  file?: UploadedFile;
+  file?: UploadedFile | UploadedFile[];
   /** Only plain trip planning can use OpenAI's JSON mode. */
   allowOpenAI?: boolean;
 }
@@ -822,7 +821,7 @@ Only use places the text supports; don't invent stops or events.`;
 
 const journeyStopProps = {
   name: { type: 'string' }, place: { type: 'string' }, date: { type: 'string' },
-  by: { type: 'string', enum: LEG_ENUM }, text: { type: 'string' },
+  by: { type: 'string', enum: LEG_ENUM }, text: { type: 'string' }, ferryFrom: { type: 'string' }, ferryTo: { type: 'string' },
 };
 export const journeyJsonSchema = {
   type: 'object',
@@ -845,9 +844,9 @@ const journeyGeminiSchema = {
         type: Type.OBJECT,
         properties: {
           name: { type: Type.STRING }, place: { type: Type.STRING }, date: { type: Type.STRING },
-          by: { type: Type.STRING, enum: LEG_ENUM }, text: { type: Type.STRING },
+          by: { type: Type.STRING, enum: LEG_ENUM }, text: { type: Type.STRING }, ferryFrom: { type: Type.STRING }, ferryTo: { type: Type.STRING },
         },
-        required: ['name', 'place', 'date', 'by', 'text'],
+        required: ['name', 'place', 'date', 'by', 'text', 'ferryFrom', 'ferryTo'],
       },
     },
   },
@@ -884,6 +883,7 @@ export function cleanJourney(raw: any, url = '') {
     .map((s: any, i: number) => ({
       name: str(s?.name, 80), place: str(s?.place, 120), date: str(s?.date, 40),
       by: i > 0 && LEG_ENUM.includes(s?.by) ? s.by : 'ride', text: str(s?.text, 1000),
+      ...(i > 0 && s?.by === 'ferry' && (str(s?.ferryFrom, 120) || str(s?.ferryTo, 120)) ? { ferryFrom: str(s?.ferryFrom, 120), ferryTo: str(s?.ferryTo, 120) } : {}),
     }))
     .filter((s: { name: string; place: string }) => s.name && s.place)
     .slice(0, 40);
@@ -1144,25 +1144,37 @@ function createHandler(env: PlanEnv): Connect.NextHandleFunction {
         .map((m: any) => ({ role: m.role, text: String(m.text).slice(0, 4000) })).slice(-14);
       const draft = body.draft && typeof body.draft === 'object' ? body.draft : null;
       const language = typeof body.language === 'string' ? body.language.slice(0, 8) : '';
-      const url = String(body.url || '').trim().slice(0, 2000);
-      let file: UploadedFile | undefined;
-      let material = '';
-      if (url) {
-        if (!/^https?:\/\//i.test(url) || isLocalUrl(url)) return sendJson(res, 400, { error: 'That link can\'t be opened.' });
-        const info = await readLink(url, 40_000);
-        if (info.unreadable) return sendJson(res, 422, { error: 'That page could not be read (it may need a login). Paste the text, or describe the route instead.' });
-        material = linkAsText(info);
-        file = { mimeType: 'text/plain', data: '', text: material };
-      } else if (body.file && typeof body.file === 'object') {
-        const fileName = String(body.file.fileName || 'file').slice(0, 200);
-        const mimeType = String(body.file.mimeType || '').toLowerCase();
-        const data = String(body.file.data || '');
-        const isText = mimeType.startsWith('text/') || /\.(txt|md|html?|gpx|kml)$/i.test(fileName);
-        if (!data) return sendJson(res, 400, { error: 'The file is empty.' });
-        if (!isText && !SUPPORTED_BINARY.has(mimeType)) return sendJson(res, 415, { error: 'Send a PDF, a text file, a GPX/KML track or an image.' });
-        file = isText ? { mimeType: 'text/plain', data, text: decodeTextFile(data).slice(0, 60_000) } : { mimeType, data };
-        material = fileName;
+      // Links (up to 3) and files (up to 8; the browser already turned tracks and Word documents into text), all read together.
+      const urls: string[] = [...new Set([String(body.url || ''), ...(Array.isArray(body.urls) ? body.urls : [])].map(u => String(u).trim().slice(0, 2000)).filter(Boolean))].slice(0, 3);
+      const url = urls[0] || '';
+      const texts: string[] = [];
+      const binaries: UploadedFile[] = [];
+      const names: string[] = [];
+      for (const u of urls) {
+        if (!/^https?:\/\//i.test(u) || isLocalUrl(u)) return sendJson(res, 400, { error: 'That link can\'t be opened.' });
+        const info = await readLink(u, 40_000);
+        if (info.unreadable) return sendJson(res, 422, { error: `That page could not be read (it may need a login): ${u}. Paste the text, or describe the route instead.` });
+        texts.push(`=== Web page ${u} ===\n${linkAsText(info)}`);
+        names.push(u);
       }
+      const sent = (Array.isArray(body.files) ? body.files : body.file && typeof body.file === 'object' ? [body.file] : []).slice(0, 8);
+      for (const f of sent) {
+        if (!f || typeof f !== 'object') continue;
+        const fileName = String(f.fileName || 'file').slice(0, 200);
+        const mimeType = String(f.mimeType || '').toLowerCase();
+        const data = String(f.data || '');
+        if (typeof f.text === 'string' && f.text.trim()) { texts.push(`=== File ${fileName} ===\n${f.text.slice(0, 60_000)}`); names.push(fileName); continue; }
+        const isText = mimeType.startsWith('text/') || /\.(txt|md|html?|gpx|kml)$/i.test(fileName);
+        if (!data) return sendJson(res, 400, { error: `The file is empty: ${fileName}.` });
+        if (!isText && !SUPPORTED_BINARY.has(mimeType)) return sendJson(res, 415, { error: `Send a PDF, Word (.docx), text, GPX/KML track or a photo (${fileName}).` });
+        if (isText) texts.push(`=== File ${fileName} ===\n${decodeTextFile(data).slice(0, 60_000)}`);
+        else binaries.push({ mimeType, data });
+        names.push(fileName);
+      }
+      const joined = texts.join('\n\n').slice(0, 150_000);
+      const files: UploadedFile[] = [...(joined ? [{ mimeType: 'text/plain', data: '', text: joined }] : []), ...binaries];
+      const file = files.length ? files : undefined;
+      const material = names.join(', ');
       if (!messages.length && !file) return sendJson(res, 400, { error: 'Say something about your journey.' });
       try {
         const { provider, result } = await runTaskResult(env, {

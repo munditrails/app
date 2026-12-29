@@ -4,8 +4,12 @@
 /** 'unknown': the sources don't say how they got there (an ocean crossing, a gap in the record): drawn dashed. */
 export type LegKind = 'ride' | 'walk' | 'truck' | 'bus' | 'train' | 'ferry' | 'boat' | 'flight' | 'unknown';
 export interface JourneyPhoto { url: string; page?: string; source?: string; credit?: string; license?: string; /** 'book': a book cover (shown whole, not cropped). */ kind?: 'book' }
+/** A ferry taken on the way to a stop (by road, then the crossing, then road on). at: the two terminals, once found. */
+export interface JourneyFerry { from: string; to: string; at?: [[number, number], [number, number]] }
 export interface JourneyStop {
   name: string;
+  /** "Road with a ferry crossing": where the ferry left from and arrived (empty: a known ferry on the way). */
+  ferry?: JourneyFerry;
   /** What to look up to plan a trip from here (a geocodable place). */
   place?: string;
   at: [number, number];
@@ -19,7 +23,8 @@ export interface JourneyStop {
   /** The video episode filmed here (travellers' channels). */
   video?: { label: string; url: string };
 }
-export interface JourneyLeg { by: LegKind; km: number; line: [number, number][] }
+/** track: drawn from the traveller's own GPX/KML (kept as it is when the lines are drawn again). */
+export interface JourneyLeg { by: LegKind; km: number; line: [number, number][]; track?: true; /** The ferry it was drawn with ('from|to'). */ via?: string }
 export interface JourneySummary {
   id: string;
   title: string;

@@ -33,8 +33,14 @@ ${talk || '(none)'}
 Current version of the journey (JSON, empty if none yet):
 ${draft ? JSON.stringify(draft).slice(0, 20000) : '{}'}
 ${material ? (again
-    ? '\nThe material the traveller shared earlier (a page or a document) is attached again so you can go back to it: use it for what they ask now (e.g. more detail from it), keeping the journey as drafted unless they ask for changes.\n'
-    : '\nThe traveller just shared the attached material (a page or a document): read the journey from it.\n') : ''}
+    ? `\nThe material the traveller shared earlier (${material}) is attached again so you can go back to it: use it for what they ask now (e.g. more detail from it), keeping the journey as drafted unless they ask for changes.\n`
+    : `\nThe traveller just shared the attached material (${material}): read the journey from all of it together, and from
+the current version if there is one (add to it; don't start again). Pages and documents tell the story; GPS tracks (GPX,
+KML) give the real route: points along it with dates when the file has them, and named places. Use a track for the order
+of the stops, where it started and ended, and the dates; name places from the story or, for a track alone, the towns at
+those coordinates. Where they disagree, ask the traveller.\n`) : ''}
+The traveller can also edit the journey by hand (names, texts, dates, how they got to each stop): the current version
+includes those edits, so keep them exactly unless they ask you to change them.
 Answer with:
 - reply: a short, friendly message (1-4 sentences) in the traveller's language (${language || 'the language they write in'}).
   Say what you drew and ask for the single most useful missing or doubtful thing (the order of places, where it started or
@@ -47,7 +53,10 @@ Answer with:
   - sourceLabel: e.g. "Told by the traveller", or the blog's name,
   - stops in travel order (3 to 40): name (short label), place (a geocodable modern place with its country, e.g.
     "Khorog, Tajikistan"; for a road or region, the town in its middle), date ("" if unknown), by (how they got there
-    from the previous stop: "ride", "walk", "truck", "bus", "train", "ferry", "boat" or "flight"; the first stop "ride"),
+    from the previous stop: "ride", "walk", "truck", "bus", "train", "ferry", "boat" or "flight"; the first stop "ride";
+    "ferry" when they rode there but crossed water on a ferry on the way, e.g. a bay or a strait),
+    ferryFrom and ferryTo (for "ferry" legs, when known: the ferry terminals or towns, geocodable with their country,
+    e.g. "Cujupe, Maranhão, Brazil" and "Ponta da Espera, São Luís, Brazil"; otherwise ""),
     text (1-3 sentences in your own words about that stop, from what the traveller said; up to 6 when they ask
     for more detail and their material has it: what happened there, the road, the weather, who they met).
 Only use what the traveller or their material says; never invent places, dates or events.
