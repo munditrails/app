@@ -1314,6 +1314,8 @@ const App: React.FC = () => {
     setShareLink(route.shared && route.id ? `${window.location.origin}${window.location.pathname}?trip=${route.id}` : null);
     setShowSaved(false);
     setShowWelcome(false);
+    // Opened from the Mappa Mundi (or Ride): show it in the planner.
+    setView('route');
     setHasChanges(false);
     setError(null);
     // Keep the saved recommendations; distance '...' makes the route recalculate on the map.
