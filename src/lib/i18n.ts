@@ -1125,6 +1125,12 @@ export const PT: Record<string, string> = {
   'See map': 'Ver mapa',
   'Road with a ferry crossing': 'Estrada com travessia de ferry',
   'Boat or river, all the way': 'Barco ou rio, todo o caminho',
+  'Logo': 'Logótipo',
+  'Change every day': 'Mudar todos os dias',
+  'Alpine': 'Alpino',
+  'Autumn forest': 'Floresta de outono',
+  'Desert': 'Deserto',
+  'Jungle': 'Selva',
 };
 
 /** Brazilian Portuguese: the European text, except where Brazil says it differently. */
@@ -1607,4 +1613,10 @@ export const PT_BR: Record<string, string> = {
   'See map': 'Ver mapa',
   'Road with a ferry crossing': 'Estrada com travessia de balsa',
   'Boat or river, all the way': 'Barco ou rio, todo o caminho',
+  'Logo': 'Logotipo',
+  'Change every day': 'Mudar todo dia',
+  'Alpine': 'Alpino',
+  'Autumn forest': 'Floresta de outono',
+  'Desert': 'Deserto',
+  'Jungle': 'Selva',
 };

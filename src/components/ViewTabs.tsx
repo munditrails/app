@@ -9,6 +9,7 @@ import { PLANS } from '../lib/plans';
 import { openPrivacy } from './ConsentBanner';
 import InstallHint from './InstallHint';
 import TravelProfile from './TravelProfile';
+import { BRAND_LABELS, BrandChoice, currentBrandTheme, logoSrc } from '../lib/brand';
 
 export type AppView = 'route' | 'budget' | 'documents' | 'ride' | 'inspire';
 
@@ -72,6 +73,14 @@ const SettingsPanel: React.FC<{ onClose: () => void; onCheck: () => void; title?
           <label className="block space-y-1">
             <span className="font-semibold text-slate-600">{t('Passport')}</span>
             <PassportSelect className={field} />
+          </label>
+          <label className="block space-y-1">
+            <span className="flex items-center justify-between font-semibold text-slate-600">{t('Logo')}
+              <img src={logoSrc(currentBrandTheme(settings.brandTheme), false)} srcSet={`${logoSrc(currentBrandTheme(settings.brandTheme), false, 2)} 2x`} alt="" className="h-5 w-auto" />
+            </span>
+            <select value={settings.brandTheme || 'auto'} onChange={(e) => update({ brandTheme: e.target.value })} className={field}>
+              {(Object.keys(BRAND_LABELS) as BrandChoice[]).map(id => <option key={id} value={id}>{t(BRAND_LABELS[id])}</option>)}
+            </select>
           </label>
           <p className="text-[10px] text-muted-foreground">{t('Set from your browser’s region at first; saved on this device.')}</p>
           <div className="flex items-center justify-between border-t pt-2">
