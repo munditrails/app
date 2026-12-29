@@ -3,13 +3,13 @@
 // and each stop gets the free-licence lead photo of its town's Wikipedia article (Wikimedia Commons only).
 import { geocodeAddress } from './geocode';
 import { SERVICES } from './services';
-import type { Journey, JourneyLeg, JourneyPhoto, JourneyStop, LegKind } from './inspiration';
+import type { Journey, JourneyFerry, JourneyLeg, JourneyPhoto, JourneyStop, LegKind } from './inspiration';
 import { ON_ROAD } from './inspiration';
 
 export interface JourneyDraft {
   title: string; who: string; when: string; vehicle: string; kind: string; summary: string;
   sources: { label: string; url: string }[];
-  stops: { name: string; place: string; date: string; by: LegKind; text: string; noPhoto?: boolean }[];
+  stops: { name: string; place: string; date: string; by: LegKind; text: string; noPhoto?: boolean; ferryFrom?: string; ferryTo?: string }[];
 }
 
 type Pt = [number, number];
@@ -57,7 +57,16 @@ const round = (line: Pt[]) => line.map(([lat, lng]) => [Math.round(lat * 1e4) / 
 
 async function osrmLine(a: Pt, b: Pt, profile = 'routed-car/route/v1/driving'): Promise<{ km: number; waterKm: number; line: Pt[] } | null> {
   try {
-    const res = await fetch(`${SERVICES.osrm}/${profile}/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson&steps=true`, { signal: AbortSignal.timeout(30000) });
+    // The free routing service sometimes answers "busy" (429/5xx) or not at all: try again, a little later.
+    let res: Response | null = null;
+    for (const wait of [0, 1500, 4000]) {
+      if (wait) await new Promise(r => setTimeout(r, wait));
+      try {
+        res = await fetch(`${SERVICES.osrm}/${profile}/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson&steps=true`, { signal: AbortSignal.timeout(30000) });
+        if (res.ok || (res.status !== 429 && res.status < 500)) break;
+      } catch { res = null; }
+    }
+    if (!res) return null;
     const r = res.ok ? (await res.json()).routes?.[0] : null;
     if (!r) return null;
     const waterKm = (r.legs || []).flatMap((l: { steps?: { mode?: string; distance: number }[] }) => l.steps || [])
@@ -99,6 +108,26 @@ async function viaCrossing(a: Pt, b: Pt): Promise<{ km: number; line: Pt[] } | n
   return best;
 }
 
+/** The two ferry terminals a traveller named for a leg, found on the map near it (else an error naming the place). */
+export async function ferryTerminals(f: JourneyFerry, a: Pt, b: Pt): Promise<[Pt, Pt]> {
+  if (f.at) return f.at;
+  const near = Math.max(150, kmBetween(a, b));
+  const find = async (name: string): Promise<Pt> => {
+    const hit = await geocodeAddress(name).catch(() => null);
+    const at: Pt | null = hit ? [Math.round(hit.lat * 1e4) / 1e4, Math.round(hit.lng * 1e4) / 1e4] : null;
+    if (!at || Math.min(kmBetween(at, a), kmBetween(at, b)) > near) throw new Error(`ferry:${name}`);
+    return at;
+  };
+  return [await find(f.from), await find(f.to)];
+}
+
+/** Road, the ferry between the two terminals, road on. */
+async function viaFerry(a: Pt, b: Pt, p: Pt, q: Pt): Promise<{ km: number; line: Pt[] }> {
+  const [x, y] = await Promise.all([kmBetween(a, p) < 1 ? null : roadLine(a, p), kmBetween(q, b) < 1 ? null : roadLine(q, b)]);
+  const first = x || { km: kmBetween(a, p), line: [a, p] }, last = y || { km: kmBetween(q, b), line: [q, b] };
+  return { km: first.km + kmBetween(p, q) + last.km, line: [...first.line, ...arc(p, q, 4), ...last.line] };
+}
+
 /** The piece of one of the traveller's own tracks (GPX/KML) that joins two stops, if one passes near both. */
 export function trackPiece(tracks: Pt[][], a: Pt, b: Pt, nearKm = 15): { km: number; line: Pt[] } | null {
   const nearest = (t: Pt[], to: Pt, from = 0) => {
@@ -132,14 +161,36 @@ export function trackPiece(tracks: Pt[][], a: Pt, b: Pt, nearKm = 15): { km: num
 /** The line of each leg between stops: the traveller's own track where it covers the leg; roads for riding legs; river
  *  and sea ferry lines for boat legs; for a "ferry" leg with no ferry line, road to a known ferry and across, else road;
  *  else a gentle curve. keep: legs drawn from a track before, kept as they are. */
-export async function routeLegs(stops: Pick<JourneyStop, 'at' | 'by'>[], onProgress: (step: string) => void = () => undefined,
-  tracks: Pt[][] = [], keep: (JourneyLeg | undefined)[] = []): Promise<JourneyLeg[]> {
+export const ferryKey = (f?: JourneyFerry) => (f && (f.from.trim() || f.to.trim()) ? `${f.from.trim()}|${f.to.trim()}` : undefined);
+
+/** Legs to draw again after hand edits: those whose way of travel or ferry changed; none changed, all of them. */
+export function legsToRedraw(stops: Pick<JourneyStop, 'by' | 'ferry'>[], legs: JourneyLeg[]): number[] {
+  const changed = stops.slice(1).map((s, k) => k)
+    .filter(k => !legs[k] || (stops[k + 1].by || 'ride') !== legs[k].by || ((stops[k + 1].by || 'ride') === 'ferry' && ferryKey(stops[k + 1].ferry) !== legs[k].via));
+  return changed.length ? changed : stops.slice(1).map((_, k) => k);
+}
+
+export async function routeLegs(stops: Pick<JourneyStop, 'at' | 'by' | 'ferry'>[], onProgress: (step: string) => void = () => undefined,
+  tracks: Pt[][] = [], keep: (JourneyLeg | undefined)[] = [], only?: number[], onMissing: (place: string) => void = () => undefined): Promise<JourneyLeg[]> {
   const legs: JourneyLeg[] = [];
   for (let i = 1; i < stops.length; i++) {
-    onProgress(`routes ${i}/${stops.length - 1}`);
     const a = stops[i - 1].at, b = stops[i].at, by = stops[i].by || 'ride';
     const old = keep[i - 1];
+    if (old && only && !only.includes(i - 1)) { legs.push(old); continue; }
+    onProgress(`routes ${i}/${stops.length - 1}`);
     if (old?.track && old.by === by) { legs.push(old); continue; }
+    const named = by === 'ferry' ? ferryKey(stops[i].ferry) : undefined;
+    if (named) {
+      try {
+        const [p, q] = await ferryTerminals(stops[i].ferry!, a, b);
+        const r = await viaFerry(a, b, p, q);
+        legs.push({ by, km: Math.round(r.km), line: round(simplify(r.line, 0.01)), via: named });
+        continue;
+      } catch (err) {
+        // A ferry place not found near the leg: say which, and look for a known ferry instead.
+        onMissing(String(err instanceof Error ? err.message : err).replace(/^ferry:/, ''));
+      }
+    }
     const own = tracks.length ? trackPiece(tracks, a, b) : null;
     if (own) { legs.push({ by, km: Math.round(own.km), line: round(simplify(own.line, 0.005)), track: true }); continue; }
     const straight = kmBetween(a, b);
@@ -212,10 +263,11 @@ export async function buildJourney(draft: JourneyDraft, onProgress: (step: strin
     onProgress(`places ${i + 1}/${draft.stops.length}`);
     const at = await geocodeAddress(s.place).catch(() => null);
     if (!at) { skipped.push(s.place); continue; }
-    stops.push({ name: s.name, place: s.place, at: [Math.round(at.lat * 1e4) / 1e4, Math.round(at.lng * 1e4) / 1e4], text: s.text, ...(s.date ? { date: s.date } : {}), ...(i > 0 && s.by !== 'ride' ? { by: s.by } : {}) });
+    const ferry = i > 0 && s.by === 'ferry' && (s.ferryFrom?.trim() || s.ferryTo?.trim()) ? { ferry: { from: s.ferryFrom?.trim() || '', to: s.ferryTo?.trim() || '' } } : {};
+    stops.push({ name: s.name, place: s.place, at: [Math.round(at.lat * 1e4) / 1e4, Math.round(at.lng * 1e4) / 1e4], text: s.text, ...(s.date ? { date: s.date } : {}), ...(i > 0 && s.by !== 'ride' ? { by: s.by } : {}), ...ferry });
   }
   if (stops.length < 2) throw new Error('Fewer than two places could be found on the map.');
-  const legs = await routeLegs(stops, onProgress, tracks);
+  const legs = await routeLegs(stops, onProgress, tracks, [], undefined, place => skipped.push(`ferry: ${place}`));
   for (const [i, s] of stops.entries()) {
     onProgress(`photos ${i + 1}/${stops.length}`);
     // A photo they removed stays removed.

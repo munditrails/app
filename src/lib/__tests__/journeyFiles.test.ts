@@ -101,3 +101,22 @@ describe('new version check', () => {
     expect(mainScript('<script type="module" src="/src/main.tsx"></script>')).toBeNull();
   });
 });
+
+import { legsToRedraw } from '../journeyBuild';
+describe('redrawing after hand edits', () => {
+  const legs = [{ by: 'ride', km: 10, line: [] }, { by: 'ride', km: 789, line: [] }, { by: 'ferry', km: 50, line: [], via: 'A|B' }] as never[];
+  it('only the legs whose way of travel or ferry changed; none changed, all', () => {
+    expect(legsToRedraw([{}, {}, { by: 'ferry' }, { by: 'ferry', ferry: { from: 'A', to: 'B' } }], legs)).toEqual([1]);
+    expect(legsToRedraw([{}, {}, {}, { by: 'ferry', ferry: { from: 'A', to: 'C' } }], legs)).toEqual([2]);
+    expect(legsToRedraw([{}, {}, {}, { by: 'ferry', ferry: { from: 'A', to: 'B' } }], legs)).toEqual([0, 1, 2]);
+  });
+  it('a leg with its two ferry terminals: road, the crossing, road', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (u: string) => {
+      const [lng1, lat1, lng2, lat2] = u.match(/\/(-?[\d.]+),(-?[\d.]+);(-?[\d.]+),(-?[\d.]+)\?/)!.slice(1).map(Number);
+      return { ok: true, json: async () => ({ routes: [{ distance: (Math.abs(lng2 - lng1) + Math.abs(lat2 - lat1)) * 111000, geometry: { coordinates: [[lng1, lat1], [lng2, lat2]] }, legs: [] }] }) };
+    }));
+    const [leg] = await routeLegs([{ at: [-1.456, -48.49] }, { at: [-2.53, -44.3], by: 'ferry', ferry: { from: 'Cujupe', to: 'Ponta da Espera', at: [[-2.5054, -44.5206], [-2.5355, -44.3556]] } }]);
+    expect(leg.via).toBe('Cujupe|Ponta da Espera');
+    expect(leg.line.some(([lat, lng]) => lat === -2.5054 && lng === -44.5206)).toBe(true);
+  });
+});

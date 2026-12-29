@@ -821,7 +821,7 @@ Only use places the text supports; don't invent stops or events.`;
 
 const journeyStopProps = {
   name: { type: 'string' }, place: { type: 'string' }, date: { type: 'string' },
-  by: { type: 'string', enum: LEG_ENUM }, text: { type: 'string' },
+  by: { type: 'string', enum: LEG_ENUM }, text: { type: 'string' }, ferryFrom: { type: 'string' }, ferryTo: { type: 'string' },
 };
 export const journeyJsonSchema = {
   type: 'object',
@@ -844,9 +844,9 @@ const journeyGeminiSchema = {
         type: Type.OBJECT,
         properties: {
           name: { type: Type.STRING }, place: { type: Type.STRING }, date: { type: Type.STRING },
-          by: { type: Type.STRING, enum: LEG_ENUM }, text: { type: Type.STRING },
+          by: { type: Type.STRING, enum: LEG_ENUM }, text: { type: Type.STRING }, ferryFrom: { type: Type.STRING }, ferryTo: { type: Type.STRING },
         },
-        required: ['name', 'place', 'date', 'by', 'text'],
+        required: ['name', 'place', 'date', 'by', 'text', 'ferryFrom', 'ferryTo'],
       },
     },
   },
@@ -883,6 +883,7 @@ export function cleanJourney(raw: any, url = '') {
     .map((s: any, i: number) => ({
       name: str(s?.name, 80), place: str(s?.place, 120), date: str(s?.date, 40),
       by: i > 0 && LEG_ENUM.includes(s?.by) ? s.by : 'ride', text: str(s?.text, 1000),
+      ...(i > 0 && s?.by === 'ferry' && (str(s?.ferryFrom, 120) || str(s?.ferryTo, 120)) ? { ferryFrom: str(s?.ferryFrom, 120), ferryTo: str(s?.ferryTo, 120) } : {}),
     }))
     .filter((s: { name: string; place: string }) => s.name && s.place)
     .slice(0, 40);

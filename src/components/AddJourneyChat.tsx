@@ -37,7 +37,8 @@ export function withEdits(draft: JourneyDraft | null, shown: Journey | null): Jo
     ...draft, title: shown.title, who: shown.who, when: shown.when, vehicle: shown.vehicle, summary: shown.summary,
     stops: same ? draft.stops.map((d, i) => {
       const s = shown.stops[i];
-      return { ...d, name: s.name, date: s.date || '', by: i === 0 ? d.by : (s.by || 'ride'), text: s.text, ...(s.photo ? {} : { noPhoto: true }) };
+      const ferry = s.by === 'ferry' && s.ferry ? { ferryFrom: s.ferry.from, ferryTo: s.ferry.to } : {};
+      return { ...d, name: s.name, date: s.date || '', by: i === 0 ? d.by : (s.by || 'ride'), text: s.text, ...(s.photo ? {} : { noPhoto: true }), ...ferry };
     }) : draft.stops,
   };
 }
@@ -171,7 +172,7 @@ const AddJourneyChat: React.FC<Props> = ({ preview, onPreview, onClose, onLogin 
       {editing && preview && !sent ? (
         <div className="min-h-[90px] flex-1 overflow-y-auto px-3 py-2">
           <p className="mb-1.5 text-[11px] text-slate-600">{t('Change anything by hand; the map follows. The assistant keeps your changes when you go back to the chat.')}</p>
-          <JourneyEditor journey={preview} onChange={j => onPreview(j)} tracks={tracks.current} />
+          <JourneyEditor journey={preview} onChange={j => onPreview(j)} tracks={tracks.current} onRedrawn={() => { if (window.matchMedia?.('(max-width: 767px)').matches) setFolded(true); }} />
         </div>
       ) : (
       <div ref={list} className="min-h-[90px] flex-1 space-y-2 overflow-y-auto px-3 py-2">

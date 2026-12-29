@@ -248,6 +248,12 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin, open }) => {
   // Phones: the list panel at the bottom is small ('peek', about a third) or tall ('full'); tap its handle.
   const [sheet, setSheet] = useState<'peek' | 'full'>('peek');
   useEffect(() => { const peek = () => setSheet('peek'); window.addEventListener('mappa-sheet-peek', peek); return () => window.removeEventListener('mappa-sheet-peek', peek); }, []);
+  // The journey editor's redraw: frame the legs that changed.
+  useEffect(() => {
+    const focus = (e: Event) => { const b = (e as CustomEvent).detail as [number, number, number, number]; if (mapRef.current && b) fitTo(mapRef.current, b); };
+    window.addEventListener('mappa-focus', focus);
+    return () => window.removeEventListener('mappa-focus', focus);
+  }, []);
   addingRef.current = adding;
   const [reviewing, setReviewing] = useState<Submission | null>(null);
   const [queue, setQueue] = useState<Submission[]>([]);
@@ -684,13 +690,13 @@ const InspirationView: React.FC<Props> = ({ onPlan, onLogin, open }) => {
               </p>
             )}
             {fixing && (
-              <div className="space-y-2 rounded-md border border-emerald-300 bg-emerald-50/50 p-2">
-                <JourneyEditor journey={fixing.now} onChange={j => { setFixing(f => (f ? { ...f, now: j } : f)); setJourney(j); }} />
-                <div className="flex gap-2">
-                  <button onClick={() => { setJourney(fixing.before); setFixing(null); setFixBusy(''); }} className="flex-1 rounded-md border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-white">{t('Cancel')}</button>
-                  <button onClick={() => void saveFix()} disabled={Boolean(fixBusy) && fixBusy === t('Saving…')} className="flex-[2] rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-800 disabled:opacity-50">{t('Save changes for everyone')}</button>
-                </div>
-                {fixBusy && <p className="text-[11px] text-slate-600">{fixBusy}</p>}
+              <div className="rounded-md border border-emerald-300 bg-emerald-50/50 p-2">
+                <JourneyEditor journey={fixing.now} onChange={j => { setFixing(f => (f ? { ...f, now: j } : f)); setJourney(j); }}
+                  actions={<>
+                    <button onClick={() => void saveFix()} disabled={fixBusy === t('Saving…')} className="rounded-md bg-emerald-700 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-800 disabled:opacity-50">{fixBusy === t('Saving…') ? fixBusy : t('Save for everyone')}</button>
+                    <button onClick={() => { setJourney(fixing.before); setFixing(null); setFixBusy(''); }} className="rounded-md border border-slate-300 bg-white px-2 py-1.5 text-[11px] font-semibold text-slate-700">{t('Cancel')}</button>
+                    {fixBusy && fixBusy !== t('Saving…') && <p className="w-full text-[11px] text-red-600">{fixBusy}</p>}
+                  </>} />
               </div>
             )}
             <p className="flex flex-wrap gap-x-3 text-[10.5px]">

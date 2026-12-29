@@ -55,6 +55,8 @@ Answer with:
     "Khorog, Tajikistan"; for a road or region, the town in its middle), date ("" if unknown), by (how they got there
     from the previous stop: "ride", "walk", "truck", "bus", "train", "ferry", "boat" or "flight"; the first stop "ride";
     "ferry" when they rode there but crossed water on a ferry on the way, e.g. a bay or a strait),
+    ferryFrom and ferryTo (for "ferry" legs, when known: the ferry terminals or towns, geocodable with their country,
+    e.g. "Cujupe, Maranhão, Brazil" and "Ponta da Espera, São Luís, Brazil"; otherwise ""),
     text (1-3 sentences in your own words about that stop, from what the traveller said; up to 6 when they ask
     for more detail and their material has it: what happened there, the road, the weather, who they met).
 Only use what the traveller or their material says; never invent places, dates or events.
