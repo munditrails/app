@@ -888,8 +888,8 @@ export const MORE = [
     vehicle: 'Motorcycles, cars and trucks, about two weeks',
     kind: 'rally',
     color: '#facc15',
-    summary: 'Created after the Dakar Rally left Africa: from Monaco by ferry to Morocco, then across the Moroccan desert, Western Sahara and the dunes of Mauritania to finish on the shore of Lac Rose near Dakar. The stage towns change every year.',
-    sources: [WIKI('Africa Eco Race')],
+    summary: 'Created after the Dakar Rally left Africa: from Monaco by ferry to Morocco, then across the Moroccan desert, Western Sahara and the dunes of Mauritania to finish on the shore of Lac Rose near Dakar. The stage towns change every year. In 2026 Kevin Gallas won the bikes by just 41 seconds from Gautier Paulin after a duel to the last stage, Yamaha\'s first win in the race.',
+    sources: [{ label: 'Enduro21: Gallas secures a Yamaha one-two (2026)', url: 'https://enduro21.com/en/racing/latest/rally/africa-eco-race-2026-kevin-gallas-secures-one-two-for-tenere-yamaha-rally-team' }, { label: 'Africanews: 2026 Africa Eco Race ends in Dakar', url: 'https://www.africanews.com/2026/02/07/2026-edition-of-africa-eco-race-comes-to-an-end-in-dakar/' }, WIKI('Africa Eco Race')],
     approximate: 'Typical stage areas; the route changes every year.',
     stops: [
       { q: 'Monaco', name: 'Monaco', wiki: 'Monaco', text: 'Scrutineering and the start.' },
@@ -909,8 +909,8 @@ export const MORE = [
     vehicle: 'Motorcycle, 7–10 days',
     kind: 'moto',
     color: '#f97316',
-    summary: 'From the north down the length of Lake Malawi: the hairpins up to Livingstonia, Nkhata Bay, lakeside beaches, Cape Maclear\'s cichlid fish, the Zomba Plateau and the tea estates under Mount Mulanje.',
-    sources: [WIKI('Lake Malawi'), WIKI('Livingstonia, Malawi')],
+    summary: 'From the north down the length of Lake Malawi: the hairpins up to Livingstonia, Nkhata Bay, lakeside beaches, Cape Maclear\'s cichlid fish, the Zomba Plateau and the tea estates under Mount Mulanje. Through 2026 a fuel shortage, caused by a lack of foreign currency, left drivers queuing for hours or overnight; carry spare fuel and fill up whenever you can.',
+    sources: [{ label: 'Al Jazeera: Malawi\'s fuel crisis causes chaos (Nov 2026)', url: 'https://aljazeera.com/news/2026/11/20/completely-messed-up-everything-malawis-fuel-crisis-causes-chaos' }, { label: 'Africanews: fuel shortages push Malawians into endless queues (Oct 2026)', url: 'https://www.africanews.com/2026/10/30/fuel-shortages-push-malawians-into-endless-queues-and-rising-costs/' }, WIKI('Lake Malawi'), WIKI('Livingstonia, Malawi')],
     approximate: USUAL,
     stops: [
       { q: 'Karonga, Malawi', name: 'Karonga', wiki: 'Karonga', text: 'Northern lakeshore near the Tanzanian border.' },
@@ -1025,8 +1025,8 @@ export const MORE = [
     vehicle: 'On foot, about 40 days (or in sections)',
     kind: 'walk',
     color: '#b91c1c',
-    summary: 'About 650 km from Umm Qais in the far north to the Red Sea at Aqaba: Roman ruins, Ajloun\'s oak forests, Bedouin villages, the canyon of Dana, the back way into Petra and the red sands of Wadi Rum.',
-    sources: [WIKI('Jordan Trail')],
+    summary: 'About 650 km from Umm Qais in the far north to the Red Sea at Aqaba: Roman ruins, Ajloun\'s oak forests, Bedouin villages, the canyon of Dana, the back way into Petra and the red sands of Wadi Rum. The Jordan Trail Association ran its ninth group thru-hike in 2026 and plans a 43-day one for 2027; in October 2026 Matt Schulman ran Petra to Wadi Rum in 14 h 26 min.',
+    sources: [{ label: 'FKT: Matt Schulman, Petra to Wadi Rum (Oct 2026)', url: 'https://fastestknowntime.com/fkt/matt-schulman-jordan-trail-petra-wadi-rum-2026-10-23' }, { label: 'Jordan Trail Association: 2027 thru-hike booklet', url: 'https://www.jordantrail.org/wp-content/uploads/2026/08/JTA-Thru-Hike-2027-Booklet-EN-Spring-Preview.pdf' }, WIKI('Jordan Trail')],
     approximate: USUAL,
     stops: [
       { q: 'Umm Qais, Jordan', name: 'Umm Qais', wiki: 'Gadara', text: 'Ruins of Gadara over the Sea of Galilee and Golan.' },
@@ -1069,8 +1069,8 @@ export const MORE = [
     vehicle: 'Car or bus, 10–14 days',
     kind: 'car',
     color: '#0891b2',
-    summary: 'The route most visitors to Iran take: Persian gardens in Kashan, the great square of Isfahan, the windcatchers and Zoroastrian fire temple of Yazd, the ruins of Persepolis and Pasargadae, and poets\' tombs in Shiraz.',
-    sources: [WIKI('Persepolis'), WIKI('Naqsh-e Jahan Square')],
+    summary: 'The route most visitors to Iran take: Persian gardens in Kashan, the great square of Isfahan, the windcatchers and Zoroastrian fire temple of Yazd, the ruins of Persepolis and Pasargadae, and poets\' tombs in Shiraz. As of late 2026 the UK, US and Canada all advise against all travel to Iran, citing the risk of arbitrary detention.',
+    sources: [{ label: 'UK FCDO: Iran safety and security', url: 'https://www.gov.uk/foreign-travel-advice/iran/safety-and-security' }, { label: 'Government of Canada: Iran travel advice', url: 'https://travel.gc.ca/destinations/iran' }, WIKI('Persepolis'), WIKI('Naqsh-e Jahan Square')],
     approximate: USUAL,
     stops: [
       { q: 'Tehran, Iran', name: 'Tehran', wiki: 'Golestan Palace', text: 'Golestan Palace and the bazaar.' },
