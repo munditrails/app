@@ -33,6 +33,7 @@ import Itinerary from './Itinerary';
 import { ScheduleDay, BookingWarning } from '../lib/schedule';
 import { RouteOptions } from '../lib/routing';
 import { useSettings } from '../lib/settings';
+import { logoSrc, useBrandTheme } from '../lib/brand';
 import { useAccount, openPlans } from '../lib/account';
 import { rentalUrl } from '../lib/affiliate';
 import { PLANS } from '../lib/plans';
@@ -175,6 +176,7 @@ const Sidebar: React.FC<SidebarProps> = ({
   const tripWeather = useTripWeather(schedule || [], dayEnds, startDate || '');
   const weatherText = useWeatherSentence(tripWeather);
   const { t, localizeText } = useSettings();
+  const brand = useBrandTheme();
   const account = useAccount();
   const reservationInput = useRef<HTMLInputElement>(null);
   const [sheet, setSheet] = useState<SheetHeight>('half');
@@ -241,10 +243,9 @@ const Sidebar: React.FC<SidebarProps> = ({
       {/* Phones: the account and saved trips are in the bar at the top (person icon, ☰ menu). */}
       <div className="mb-4 hidden items-center justify-between gap-2 md:flex">
         <div className="flex min-w-0 items-center gap-2">
-          <div className="rounded-lg bg-emerald-600 p-1.5 text-white shadow-lg shadow-emerald-900/20">
-            <Navigation size={20} />
-          </div>
-          <h1 className="truncate text-sm font-semibold uppercase text-emerald-950">Munditrails</h1>
+          <h1 className="min-w-0">
+            <img src={logoSrc(brand, false)} srcSet={`${logoSrc(brand, false, 2)} 2x`} alt="MundiTrails" height={46} className="h-[46px] w-auto" />
+          </h1>
         </div>
         <div className="relative flex shrink-0 items-center gap-1">
           <button

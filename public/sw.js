@@ -8,7 +8,7 @@ const PAGES = `pages-${VERSION}`;
 const ASSETS = `assets-${VERSION}`;
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(PAGES).then(c => c.addAll(['/', '/manifest.webmanifest', '/icon-192.png'])).catch(() => {}));
+  event.waitUntil(caches.open(PAGES).then(c => c.addAll(['/', '/manifest.webmanifest', '/brand/alpine/favicon-192.png'])).catch(() => {}));
   self.skipWaiting();
 });
 

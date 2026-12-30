@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useRef, useEffect, useMemo, lazy, Suspense } from 'react';
+import { applyBrandIcons, logoSrc, useBrandTheme } from './lib/brand';
 import { vehicleOf } from './lib/replan';
 // The map (MapLibre, OpenStreetMap) is loaded after the first paint.
 const MapView = lazy(() => import('./components/Map'));
@@ -34,7 +35,7 @@ import { bestInsertIndex, haversineKm, LatLng } from './lib/geo';
 import { mergeSuggestions, keepReservations, isOwn } from './lib/suggestions';
 import { storeAttachment, readAsBase64, fileMimeType, attachmentFile } from './lib/attachments';
 import { formatDistance, formatDuration } from './lib/utils';
-import { Sparkles, MapPin, Compass } from 'lucide-react';
+import { MapPin, Compass } from 'lucide-react';
 import { db, auth, storage, handleFirestoreError, OperationType } from './firebase';
 import { collection, addDoc, query, where, onSnapshot, deleteDoc, doc, setDoc, updateDoc, getDoc } from 'firebase/firestore';
 import { ref as storageRef, uploadBytes, getDownloadURL } from 'firebase/storage';
@@ -84,6 +85,7 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { has
 
 const WelcomeDialog: React.FC<{ onStart: (prompt: string) => void; onInspire: () => void }> = ({ onStart, onInspire }) => {
   const { t, settings } = useSettings();
+  const brand = useBrandTheme();
   const [prompt, setPrompt] = useState('');
   // A different famous trip as the hint each visit, changing every few seconds (src/lib/examples.ts).
   const [example, setExample] = useState(() => randomExample(settings.language));
@@ -134,10 +136,8 @@ const WelcomeDialog: React.FC<{ onStart: (prompt: string) => void; onInspire: ()
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
       <div className="max-h-full w-full max-w-lg overflow-y-auto animate-in zoom-in-95 duration-300 rounded-2xl border border-emerald-200 bg-white p-6 shadow-2xl sm:p-8">
         <div className="mb-6 text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-900/50 dark:text-emerald-400">
-            <Sparkles size={32} />
-          </div>
-          <h2 className="mb-2 text-2xl font-bold text-emerald-900">{t('Welcome to Munditrails')}</h2>
+          <img src={logoSrc(brand, false, 2)} alt="MundiTrails" className="mx-auto mb-3 h-[60px] w-auto" />
+          <h2 className="mb-2 text-xl font-bold text-emerald-900">{t('Welcome to Munditrails')}</h2>
           <p className="text-muted-foreground">{t("Describe your next multi-day roadtrip or adventure. I'll help you plan it!")}</p>
         </div>
 
@@ -213,6 +213,9 @@ const App: React.FC = () => {
   // A planner request from the Inspiration map ("plan this stretch").
   const [plannerRequest, setPlannerRequest] = useState<{ text: string; n: number } | null>(null);
   const [mapReady, setMapReady] = useState(false);
+  // Tab and home-screen icons follow the day's logo theme.
+  const brandTheme = useBrandTheme();
+  useEffect(() => { applyBrandIcons(brandTheme); }, [brandTheme]);
   const [showLogin, setShowLogin] = useState(false);
   const [lodging, setLodging] = useState<LodgingPreference>('any');
   // Units, currency and language (Settings button); re-renders the app when they change.

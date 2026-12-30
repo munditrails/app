@@ -12,6 +12,8 @@ export interface AppSettings {
   language: Language;
   /** The traveller's passport (ISO two-letter code), for visa rules along a route; '' until they choose. */
   passport?: string;
+  /** Logo theme: 'auto' changes daily; or alpine / autumn / desert / jungle. */
+  brandTheme?: string;
 }
 
 export const LANGUAGES: { id: Language; label: string }[] = [
