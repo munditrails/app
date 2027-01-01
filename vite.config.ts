@@ -34,8 +34,9 @@ export default defineConfig(({ mode, command }) => {
   const maptilerKey = /^[A-Za-z0-9]{8,64}$/.test((env.MAPTILER_KEY || '').trim()) ? env.MAPTILER_KEY.trim() : undefined;
   // Geoapify Places (places near stops) is a browser key too: restrict it to the app's sites in the Geoapify dashboard.
   const geoapifyKey = /^[A-Za-z0-9]{16,64}$/.test((env.GEOAPIFY_KEY || '').trim()) ? env.GEOAPIFY_KEY.trim() : undefined;
-  // Who sees the Feedback button: 'testers' (Pro plan, e.g. friends in PLAN_OVERRIDES; the default), 'all' (logged-in) or 'off'.
-  const feedback = ['all', 'testers', 'off'].includes((env.FEEDBACK_BUTTON || '').trim()) ? env.FEEDBACK_BUTTON.trim() : 'testers';
+  // The Feedback button: shown to everyone (visitors too) unless FEEDBACK_BUTTON is 'off'. ('testers' and 'all', the old
+  // values, both mean everyone now.)
+  const feedback = (env.FEEDBACK_BUTTON || '').trim() === 'off' ? 'off' : 'all';
   // The deployed version (Render sets RENDER_GIT_COMMIT), so feedback says which version it's about.
   const version = (env.RENDER_GIT_COMMIT || process.env.RENDER_GIT_COMMIT || '').slice(0, 7);
   const appConfig = JSON.stringify({ authProviders, checkout, affiliates, services, maptilerKey, geoapifyKey, feedback, version }).replace(/</g, '\\u003c');

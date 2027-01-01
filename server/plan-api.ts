@@ -7,7 +7,7 @@ import firebaseConfig from '../firebase-applet-config.json';
 import { verifyIdToken, readPlanRecord, isAdmin, Caller } from './auth';
 import { PlanId, UsageKind, UsageCounter, effectivePlan, limitsFor, parsePlanOverrides, Limits } from '../src/lib/plans';
 import { isLocalUrl, readLink, linkAsText } from './link';
-import { readFeedback, sendFeedback, type FeedbackEnv } from './feedback';
+import { buildTriagePrompt, readFeedback, readTriage, sendFeedback, triageJsonSchema, type FeedbackEnv, type Triage } from './feedback';
 import { parseQuickIntent, placeLike, isBareCountry, quickReply } from './quickIntent';
 import { applyKnownRoute, findKnownRoute, knownRouteHint } from './knownRoutes';
 import { beacon, recordAi, recordEvent, startUsageMonitor } from './usageMonitor';
@@ -872,6 +872,18 @@ const journeyChatGeminiSchema = {
   properties: { reply: { type: Type.STRING }, ready: { type: Type.BOOLEAN }, journey: journeyGeminiSchema },
   required: ['reply', 'ready', 'journey'],
 };
+const triageGeminiSchema = {
+  type: Type.OBJECT,
+  properties: {
+    category: { type: Type.STRING, enum: ['bug', 'plan', 'idea', 'question', 'praise', 'spam'] },
+    severity: { type: Type.STRING, enum: ['low', 'medium', 'high'] },
+    area: { type: Type.STRING },
+    summary: { type: Type.STRING },
+    steps: { type: Type.STRING },
+    reply: { type: Type.STRING },
+  },
+  required: ['category', 'severity', 'area', 'summary', 'steps', 'reply'],
+};
 const screeningGeminiSchema = {
   type: Type.OBJECT,
   properties: {
@@ -989,26 +1001,35 @@ function createHandler(env: PlanEnv): Connect.NextHandleFunction {
 
     let body: any;
     try {
-      body = JSON.parse(await readBody(req, req.url === '/api/extract-reservation' || req.url === '/api/journey-chat' ? 15_000_000 : req.url === '/api/feedback' ? 3_000_000 : 100_000));
+      body = JSON.parse(await readBody(req, req.url === '/api/extract-reservation' || req.url === '/api/journey-chat' ? 15_000_000 : req.url === '/api/feedback' ? 9_000_000 : 100_000));
     } catch {
       return sendJson(res, 400, { error: 'Invalid or too large request body' });
     }
 
     const acct = await account(env, req);
-    // Feedback from testers: an issue in the private feedback repository (server/feedback.ts).
+    // Feedback from anyone: the AI reads it first, then it goes to the admin by email (and an issue, if set up).
     if (req.url === '/api/feedback') {
-      if (!acct.caller) return sendJson(res, 401, { error: 'Log in to send feedback.' });
       const today = new Date().toISOString().slice(0, 10);
       const sent = feedbackCount.get(acct.who);
       const n = sent?.day === today ? sent.n : 0;
-      if (n >= 30) return sendJson(res, 429, { error: "That's a lot of feedback for one day, thank you! More tomorrow." });
+      if (n >= (acct.caller ? 30 : 5)) return sendJson(res, 429, { error: "That's a lot of feedback for one day, thank you! More tomorrow." });
       const f = readFeedback(body);
       if (!f) return sendJson(res, 400, { error: 'Write a few words first.' });
+      feedbackCount.set(acct.who, { day: today, n: n + 1 });
+      let triage: Triage | undefined;
       try {
-        const issue = await sendFeedback(env, f, acct.caller, acct.plan);
-        if (issue === null) return sendJson(res, 503, { error: "Feedback isn't set up on the server yet." });
-        feedbackCount.set(acct.who, { day: today, n: n + 1 });
-        return sendJson(res, 200, { ok: true, issue });
+        const { result } = await runTaskResult(env, {
+          name: 'feedback', prompt: buildTriagePrompt(f, String(body.language || '')), geminiSchema: triageGeminiSchema, claudeSchema: triageJsonSchema,
+          file: f.images.map(img => ({ mimeType: img.slice(5, img.indexOf(';')), data: img.slice(img.indexOf(',') + 1) })),
+        });
+        triage = readTriage(result, f);
+      } catch (err) {
+        console.warn('[feedback] AI reading unavailable:', err instanceof Error ? err.message : err);
+      }
+      try {
+        const out = await sendFeedback(env, f, acct.caller, acct.plan, triage);
+        if (!out.sent) return sendJson(res, 503, { error: "Feedback isn't set up on the server yet." });
+        return sendJson(res, 200, { ok: true, issue: out.issue, reply: triage?.reply || '', category: triage?.category || f.kind });
       } catch (err) {
         console.error('[feedback] failed:', err instanceof Error ? err.message : err);
         return sendJson(res, 502, { error: "Couldn't send it right now. Please try again in a minute." });
