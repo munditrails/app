@@ -159,6 +159,9 @@ Return the complete plan:
 - dailyKm: the daily distance if the user gives one (e.g. "about 60 km per day"), otherwise 0 (or the current plan's value).
 - route: places in travel order between origin and destination that the route must pass through, each with its country
   so the map finds the right one (e.g. "Trient, Switzerland", not "Trient", which is also Trento in Italy).
+  A place inside a town or city (a beach, district, neighbourhood or landmark) or a common name that exists in many
+  places: add the town or city and the state/region too, e.g. "Praia Mole, Florianópolis, Santa Catarina, Brazil",
+  "Coqueiros, Florianópolis, Brazil", "Sagres, Vila do Bispo, Portugal"; never just "Place, Country" for those.
   Include a place only if the user names it, or if the requested style needs it.
   For "along the coast" / "by the coast": list coastal towns about every 100-150 km along that stretch, in order, so the
   whole stretch stays on the coast (e.g. Cádiz → Valencia along the coast: Tarifa, Algeciras, Marbella, Málaga, Motril,
@@ -683,7 +686,10 @@ export function buildLoopPrompt(intent: any, request: string) {
   return `A ${String(intent.travelMode).toLowerCase()} trip starts and ends at ${intent.origin}: the traveller asked for "${request}".
 It is a loop or round trip. Return the places it passes, in travel order (clockwise unless the request says otherwise):
 4-10 towns, villages or landmarks spread all the way round the loop (for an island or lake, near its shore), so that
-following them goes right round. Never include ${intent.origin} itself. Use "Place, Country" names.`;
+following them goes right round. Never include ${intent.origin} itself. Use "Place, Country" names; for a beach,
+district or landmark inside a town or city, or a name shared by other places, add the town or city and the state/region
+(e.g. "Praia Mole, Florianópolis, Santa Catarina, Brazil"). For a small loop (an island, a lake or a city's
+surroundings) keep every place close to it: no places far away.`;
 }
 
 function buildCoastPrompt(intent: any) {
@@ -695,7 +701,8 @@ Return the complete, ordered list of places to pass for the whole trip:
 - For the stretch from ${intent.coastFrom} to ${intent.coastTo}: towns directly on the sea, about every 80-120 km, in travel order,
   following the coastline (include the stretch's end points if they are not the trip's origin or destination).
 - Keep the other places from the current list (outside that stretch) in their order, and keep their overnight flags.
-- Never include the trip's origin or destination themselves. Use "Town, Country" names.`;
+- Never include the trip's origin or destination themselves. Use "Town, Country" names; for a beach or district inside
+  a town, add the town and the state/region (e.g. "Campeche, Florianópolis, Santa Catarina, Brazil").`;
 }
 
 const reservationFields = ['category', 'name', 'address', 'checkIn', 'checkOut', 'checkInDate', 'checkOutDate', 'price', 'currency', 'confirmation', 'notes', 'stopIndex'] as const;
@@ -1051,7 +1058,10 @@ function createHandler(env: PlanEnv): Connect.NextHandleFunction {
         // Places that are just the origin or destination again (the AI sometimes repeats them) make empty days.
         const town = (p: string) => String(p || '').split(',')[0].trim().toLowerCase();
         if (Array.isArray(intent.route)) intent.route = intent.route.filter((r: any) => ![town(intent.origin), town(intent.destination)].includes(town(r.place)));
-        if (intent.coastFrom && intent.coastTo) {
+        // A loop along its own coast (round an island: coastFrom = coastTo) is handled by the loop places below:
+        // the coast step's "towns every 80-120 km" would send a small island loop far along the mainland coast.
+        const coastLoop = town(intent.coastFrom) === town(intent.coastTo);
+        if (intent.coastFrom && intent.coastTo && !coastLoop) {
           try {
             const { result } = await runTaskResult(env, {
               name: 'coast', prompt: buildCoastPrompt(intent), geminiSchema: coastGeminiSchema, claudeSchema: coastJsonSchema,
