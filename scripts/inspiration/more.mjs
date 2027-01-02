@@ -1660,8 +1660,8 @@ export const MORE = [
     vehicle: 'Mountain bike, about 8 days · 502 km, 85% unpaved, high point 3,246 m',
     kind: 'bike',
     color: '#1d4ed8',
-    summary: 'Across the mountain kingdom from west to east on two-track and footpaths: out of the capital Maseru to trading-post lodges, up to Semonkong and the Maletsunyane Falls, along river valleys to Thaba-Tseka, deep into the mountains to Mokhotlong, and a last climb to the top of Sani Pass before its famous plunge into South Africa. High, vast and otherworldly, with village hospitality all the way.',
-    sources: [REPORT('bikepacking.com: The Lesotho Traverse (Logan Watts)', 'https://bikepacking.com/routes/lesotho-traverse/')],
+    summary: 'Across the mountain kingdom from west to east on two-track and footpaths: out of the capital Maseru to trading-post lodges, up to Semonkong and the Maletsunyane Falls, along river valleys to Thaba-Tseka, deep into the mountains to Mokhotlong, and a last climb to the top of Sani Pass before its famous plunge into South Africa. High, vast and otherworldly, with village hospitality all the way. The road from Mokhotlong to Sani Pass is being upgraded, and the new Senqu Bridge, opened in 2026, keeps Mokhotlong reachable when the river is high.',
+    sources: [{ label: 'SAnews: Senqu Bridge opens access to Mokhotlong and Sani Pass (2026)', url: 'https://www.sanews.gov.za/south-africa/senqu-bridge-launch-key-achievement-lesotho-highlands-water-project' }, REPORT('bikepacking.com: The Lesotho Traverse (Logan Watts)', 'https://bikepacking.com/routes/lesotho-traverse/')],
     approximate: 'Main places only; the published route follows tracks our line does not. Get the GPS track from bikepacking.com.',
     stops: [
       { q: 'Maseru, Lesotho', name: 'Maseru', wiki: 'Maseru', text: 'The capital, then quickly into the countryside.' },
