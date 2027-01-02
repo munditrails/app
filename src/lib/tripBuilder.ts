@@ -8,6 +8,7 @@ import { t } from './settings';
 import { lodgingNear, settlementAt } from './overpass';
 import { progressOn } from './ride';
 import { geocodeAddress, namesakeNear } from './geocode';
+import { recallPlace, rememberPlace } from './placeMemory';
 import { computeTrip, RouteOptions, RoutedLeg } from './routing';
 import { haversineKm, pathWithDistances, pointAt, LatLng, downsample } from './geo';
 import { EFFORT_KM_PER_1000M, effortKm, elevationsAlong, splitByEffort, KmRange } from './elevation';
@@ -95,13 +96,44 @@ async function withoutDetours(intent: TripIntent): Promise<TripIntent['route']> 
     const lineRatio = (haversineKm(start, r.at) + haversineKm(r.at, end)) / Math.max(1, haversineKm(start, end));
     const suspect = (!r.place.includes(',') && gap > 60) || (haversineKm(start, end) >= 15 && lineRatio > 2.5);
     if (!suspect) continue;
-    const near = await namesakeNear(r.place, prev, Math.min(gap / 2, 150)).catch(() => null);
+    const maxKm = Math.min(gap / 2, 150);
+    const remembered = await recallPlace(r.place, prev, maxKm).catch(() => null);
+    const near = remembered || await namesakeNear(r.place, prev, maxKm).catch(() => null);
     if (near) {
-      console.info(`"${r.place}": using ${near.name}, near the route, instead of a namesake ${Math.round(gap)} km away`);
+      console.info(`"${r.place}": using ${near.name}, near the route, instead of a namesake ${Math.round(gap)} km away${remembered ? ' (remembered)' : ''}`);
+      if (!remembered) rememberPlace(r.place, near.name, near.at);
       found[i] = { ...r, place: near.name, at: near.at };
     }
   }
+  // A loop (back to where it started): places far outside the loop's size are far-off namesakes ("Coqueiros, Brazil"
+  // is a district of Florianópolis and a town 500 km away). Look for the same name near the start, else drop it.
+  const far = new Set<number>();
+  if (haversineKm(start, end) < 15) {
+    const radius = loopRadiusKm(intent, found.filter(r => r.at).map(r => haversineKm(start, r.at!)));
+    const town = intent.origin.split(',').slice(0, -1).join(',').trim() || intent.origin;
+    for (let i = 0; i < found.length; i++) {
+      const r = found[i];
+      if (!r.at || haversineKm(start, r.at) <= radius) continue;
+      const name = r.place.split(',')[0].trim();
+      const remembered = await recallPlace(r.place, start, radius).catch(() => null);
+      let near = remembered || await namesakeNear(r.place, start, radius).catch(() => null);
+      if (!near) {
+        const qualified = `${name}, ${town}`;
+        const at = await geocodeAddress(qualified).catch(() => null);
+        if (at && haversineKm(start, at) <= radius) near = { name: qualified, at };
+      }
+      if (near) {
+        console.info(`"${r.place}": using ${near.name}, near the start of the loop, instead of a namesake ${Math.round(haversineKm(start, r.at))} km away${remembered ? ' (remembered)' : ''}`);
+        if (!remembered) rememberPlace(r.place, near.name, near.at);
+        found[i] = { ...r, place: near.name, at: near.at };
+      } else {
+        console.info(`Skipping ${r.place}: ${Math.round(haversineKm(start, r.at))} km from the start of a loop of about ${Math.round(radius)} km around it`);
+        far.add(i);
+      }
+    }
+  }
   const located = found
+    .filter((_, i) => !far.has(i))
     // The origin or destination listed again (within 3 km) would only make an empty day.
     .filter(r => !r.at || (haversineKm(r.at, start) > 3 && haversineKm(r.at, end) > 3));
   const kept: typeof located = [];
@@ -127,6 +159,15 @@ async function withoutDetours(intent: TripIntent): Promise<TripIntent['route']> 
     else console.info(`Skipping detour via ${r.place} (${Math.round(via)} km instead of ${Math.round(direct)} km)`);
   });
   return kept.map(({ place, overnight }) => ({ place, overnight }));
+}
+
+/** How far from its start a loop's places may be: half the planned distance when days and a daily distance are known,
+ *  else three times the median distance of its places (at least 60 km), so one far-off namesake stands out. */
+export function loopRadiusKm(intent: Pick<TripIntent, 'days' | 'dailyKm'>, distancesKm: number[]): number {
+  if (intent.days && intent.dailyKm) return Math.max(30, (intent.days * intent.dailyKm) / 2);
+  const sorted = [...distancesKm].sort((a, b) => a - b);
+  const median = sorted.length ? sorted[Math.floor((sorted.length - 1) / 2)] : 0;
+  return Math.max(60, 3 * median);
 }
 
 const SPUR_KM = 1.5;

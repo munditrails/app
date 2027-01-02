@@ -1131,6 +1131,9 @@ export const PT: Record<string, string> = {
   'Autumn forest': 'Floresta de outono',
   'Desert': 'Deserto',
   'Jungle': 'Selva',
+  'Capture this screen': 'Capturar este ecrã',
+  'Send something else': 'Enviar outra coisa',
+  'Tip: take a screenshot with your phone, then add it here. The page you are on is added automatically.': 'Dica: tire uma captura de ecrã no telemóvel e junte-a aqui. A página onde está é adicionada automaticamente.',
 };
 
 /** Brazilian Portuguese: the European text, except where Brazil says it differently. */
@@ -1619,4 +1622,7 @@ export const PT_BR: Record<string, string> = {
   'Autumn forest': 'Floresta de outono',
   'Desert': 'Deserto',
   'Jungle': 'Selva',
+  'Capture this screen': 'Capturar esta tela',
+  'Send something else': 'Enviar outra coisa',
+  'Tip: take a screenshot with your phone, then add it here. The page you are on is added automatically.': 'Dica: tire um print no celular e adicione aqui. A página em que você está é adicionada automaticamente.',
 };

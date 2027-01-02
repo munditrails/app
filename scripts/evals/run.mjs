@@ -4,7 +4,7 @@
 //   node scripts/evals/run.mjs [baseUrl] [--only id1,id2] [--delay 2000]
 // Each case is one AI call (counts against the AI quota).
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { check } from './check.mjs';
+import { check, farPlaces } from './check.mjs';
 
 const args = process.argv.slice(2);
 const base = (args.find(a => /^https?:/.test(a)) || 'http://localhost:5173').replace(/\/$/, '');
@@ -20,7 +20,7 @@ for (const c of cases) {
   try {
     const res = await fetch(`${base}/api/plan`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt: c.prompt, history: [], current: c.current || null, language: c.lang || 'en', timeZone: 'Europe/Lisbon' }),
+      body: JSON.stringify({ prompt: c.prompt, history: c.history || [], current: c.current || null, language: c.lang || 'en', timeZone: 'Europe/Lisbon' }),
       signal: AbortSignal.timeout(90_000),
     });
     const data = await res.json().catch(() => ({}));
@@ -28,6 +28,8 @@ for (const c of cases) {
     plan = data.plan || null; provider = data.provider || '';
   } catch (err) { error = err instanceof Error ? err.message : String(err); }
   const failed = plan ? check(plan, c.expect) : [`no plan: ${error}`];
+  // Real-failure cases: every place must be found near the trip (as the map finds it), not at a namesake far away.
+  if (plan && c.expect?.within) failed.push(...await farPlaces(plan, c.expect.within));
   results.push({ id: c.id, prompt: c.prompt, ok: failed.length === 0, failed, provider, ms: Date.now() - t0, plan });
   console.log(`${failed.length ? '✗' : '✓'} ${c.id}${failed.length ? `: ${failed.join('; ')}` : ''}`);
   await sleep(delay);

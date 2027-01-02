@@ -45,3 +45,29 @@ export function check(plan, expect) {
   if (e.replyHedge) ok(/check|confirm|official|verify|embassy|consulate|change|before you go|e-?visa/.test(reply), 'reply states a rule without saying to check it');
   return fail;
 }
+
+// Where the map (Nominatim) finds each place of the plan, as the app would with the names the AI wrote.
+const located = new Map();
+async function locate(q) {
+  if (!located.has(q)) {
+    await new Promise(r => setTimeout(r, 1100)); // Nominatim's limit: one request a second
+    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`, { headers: { 'User-Agent': 'trip-planner-evals/1.0' }, signal: AbortSignal.timeout(20000) }).catch(() => null);
+    const hit = res?.ok ? (await res.json())[0] : null;
+    located.set(q, hit ? { lat: +hit.lat, lng: +hit.lon } : null);
+  }
+  return located.get(q);
+}
+const km = (a, b) => { const r = Math.PI / 180, x = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lng - a.lng) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
+
+/** Places of the plan that the map finds more than `within.km` from `within.near` (or can't find). */
+export async function farPlaces(plan, within) {
+  const centre = await locate(within.near);
+  if (!centre) return [`couldn't find ${within.near}`];
+  const fail = [];
+  for (const r of plan.route || []) {
+    const at = await locate(r.place);
+    if (!at) fail.push(`"${r.place}" not found`);
+    else if (km(centre, at) > within.km) fail.push(`"${r.place}" found ${Math.round(km(centre, at))} km away`);
+  }
+  return fail;
+}

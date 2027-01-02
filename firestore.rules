@@ -111,6 +111,27 @@ service cloud.firestore {
       allow delete: if isAdmin() || (isAuthenticated() && resource.data.createdBy == request.auth.uid);
     }
 
+    // Place memory (src/lib/placeMemory.ts): names the planner corrected ("Coqueiros" near Florianópolis), shared so the
+    // next traveller gets the right place. Anyone reads; signed-in users add an entry or confirm one (count + 1); an
+    // entry is never moved or renamed; admins delete wrong ones.
+    match /places/{placeId} {
+      allow read: if true;
+      allow create: if isAuthenticated()
+                    && request.resource.data.keys().hasOnly(['name', 'label', 'lat', 'lng', 'n', 'by', 'at'])
+                    && request.resource.data.name is string && request.resource.data.name.size() >= 3 && request.resource.data.name.size() <= 80
+                    && request.resource.data.label is string && request.resource.data.label.size() <= 150
+                    && request.resource.data.lat is number && request.resource.data.lat >= -90 && request.resource.data.lat <= 90
+                    && request.resource.data.lng is number && request.resource.data.lng >= -180 && request.resource.data.lng <= 180
+                    && request.resource.data.n == 1
+                    && request.resource.data.by == request.auth.uid
+                    && request.resource.data.at is int;
+      allow update: if isAuthenticated()
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n', 'at'])
+                    && request.resource.data.n == resource.data.n + 1
+                    && request.resource.data.at is int;
+      allow delete: if isAdmin();
+    }
+
     match /trips/{tripId} {
       // Owners can read and list their trips; anyone with the link can open a shared one.
       allow get: if resource == null || resource.data.get('shared', false) == true

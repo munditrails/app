@@ -171,18 +171,29 @@ const AIAgent: React.FC<AIAgentProps> = ({ onPlanTrip, initialPrompt, startDate,
     learnedTripRef.current = trip;
   };
 
+  // Each plan gets a number: a slow one that finishes after a newer request was sent is not reported.
+  const planSeqRef = useRef(0);
   const runPlan = async (intent: TripIntent) => {
-    // Never spin forever: if the map services are this slow, say so (the plan may still finish and draw).
+    const seq = ++planSeqRef.current;
+    // Never spin forever: if the map services are this slow, say so, and report the plan when it does arrive, so the
+    // conversation carries on from it.
     const TOO_LONG = Symbol('too long');
-    const plan = await Promise.race([onPlanTrip(intent), new Promise<typeof TOO_LONG>(r => setTimeout(() => r(TOO_LONG), 120_000))]);
-    if (plan === TOO_LONG) {
+    const planning = onPlanTrip(intent);
+    const first = await Promise.race([planning, new Promise<typeof TOO_LONG>(r => setTimeout(() => r(TOO_LONG), 120_000))]);
+    if (first === TOO_LONG) {
       say({ text: `${t('The map services are very slow right now, so this is taking longer than usual. The route will appear when they answer; or try again in a minute.')}${whoIsDown()}` });
+      planning.then(late => { if (late && seq === planSeqRef.current) finishPlan(intent, late); }).catch(() => {});
       return;
     }
+    const plan = first;
     if (!plan) {
       say({ text: `${t("I understood {from} → {to}, but the map couldn't draw that route. Try more specific place names.", { from: intent.origin, to: intent.destination })}${whoIsDown()}` });
       return;
     }
+    finishPlan(intent, plan);
+  };
+
+  const finishPlan = (intent: TripIntent, plan: PlanSummary) => {
     // The AI's answer belongs to the message it answered: not repeated when a quick reply re-plans.
     intentRef.current = { ...intent, reply: '', fromProfile: [], preferences: [] };
     learn(intent);

@@ -72,11 +72,12 @@ services:
       # Geoapify browser key: places near stops (hotels, food, shops, sights) before Overpass. Restrict it to this site.
       - key: GEOAPIFY_KEY
         sync: false
-      # Tester feedback (the Feedback button) -> issues in a PRIVATE repository. A fine-grained GitHub token for that
-      # repository only (Issues + Contents: read and write). FEEDBACK_BUTTON: testers (Pro, default) / all / off.
+      # Feedback (the Feedback button, for everyone): the AI reads it, then it is emailed to ADMIN_EMAIL with the screenshots
+      # (needs RESEND_API_KEY). Optional: also an issue in a PRIVATE repository, with a fine-grained GitHub token for that
+      # repository only (Issues + Contents: read and write). FEEDBACK_BUTTON: all (default) / off.
       - key: FEEDBACK_GITHUB_TOKEN
         sync: false
       - key: FEEDBACK_REPO
         value: munditrails/feedback
       - key: FEEDBACK_BUTTON
-        value: testers
+        value: all
